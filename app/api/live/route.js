@@ -67,6 +67,15 @@ export async function GET(req) {
     if (!auth) return json({ error: 'Inicia sesión' }, 401);
     const db = adminClient();
     const params = new URL(req.url).searchParams;
+    if (params.get('mode') === 'gift_totals') {
+      const room=await getRoom(db,params.get('room'));
+      if(!room||room.status!=='live')return json({error:'El LIVE ya terminó'},404);
+      const {data:blocked,error:be}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',auth.user.id).maybeSingle();
+      if(be)throw be;if(blocked)return json({error:'No autorizado'},403);
+      const {data,error}=await db.rpc('rivyza_live_test_gift_totals',{p_room:room.id});
+      if(error)throw error;
+      return json({totals:Object.fromEntries((data||[]).map(x=>[x.recipient_id,Number(x.coins)]))});
+    }
     if (params.get('mode') === 'layout') {
       const room = await getRoom(db, params.get('room'));
       if (!room || room.status !== 'live') return json({error:'El LIVE ya terminó'},404);
@@ -278,7 +287,12 @@ export async function POST(req) {
       if(!targets.length)return json({error:'Selecciona un destinatario'},400);
       const requestId=typeof input.requestId==='string'&&/^[a-f0-9-]{36}$/i.test(input.requestId)?input.requestId:crypto.randomUUID();
       const event={type:'star',id:uid+':'+requestId,senderId:uid,sender:sender.name||'Usuario',targets,coinValue:1};
-      await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-test-gift-server-v1'});
+      const {error:giftError}=await db.from('rivyza_live_test_gifts').upsert(targets.map(id=>({room_id:room.id,event_id:event.id,recipient_id:id,coins:1})),{onConflict:'room_id,event_id,recipient_id',ignoreDuplicates:true});
+      if(giftError)throw giftError;
+      const {data:totals,error:totalsError}=await db.rpc('rivyza_live_test_gift_totals',{p_room:room.id});
+      if(totalsError)throw totalsError;
+      event.totals=Object.fromEntries((totals||[]).map(x=>[x.recipient_id,Number(x.coins)]));
+      try{await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-test-gift-server-v1'});}catch{}
       return json({event});
     }
     const isHost = room.host_id === uid;
