@@ -2223,12 +2223,21 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         <button type="button" className="rivyza-v32-icon" onClick={() => { setRequestsOpen(false); setDrawer(x => !x); }} aria-label={tr.options} aria-expanded={drawer}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg></button>
       </>}
     </div>
-    {(isHost || isModerator) && requestsOpen && <div className="rivyza-v32-popover rivyza-v32-request-panel" role="dialog" aria-label="Solicitudes para subir">
-      <div className="rivyza-v32-panel-heading"><strong>{inviteSlot!==null?`${tr.camera} ${inviteSlot+1} · ${lang==='es'?'Invitar':'Invite'}`: `✋ ${tr.requests}`} ({requests.filter(r => r.status === 'pending').length})</strong><button type="button" onClick={() => setRequestsOpen(false)} aria-label="Cerrar">✕</button></div>
+    {(isHost || isModerator) && requestsOpen && <div className="rivyza-v32-popover rivyza-v32-request-panel rivyza-request-premium" role="dialog" aria-label="Solicitudes para subir">
+      <style>{`
+.rivyza-request-premium.rivyza-v32-request-panel{background:linear-gradient(145deg,#101c35,#080d1d 65%,#24112d)!important;border:1px solid transparent!important;background-image:linear-gradient(145deg,#101c35,#080d1d 65%,#24112d),linear-gradient(120deg,#38a8ff,#39456d 50%,#ec45b7)!important;background-origin:border-box!important;background-clip:padding-box,border-box!important;border-radius:20px!important;padding:14px!important;box-shadow:0 10px 30px #0008!important;}
+.rivyza-request-premium .rivyza-v32-panel-heading{padding-bottom:10px;border-bottom:1px solid #ffffff18;margin-bottom:12px;gap:8px;}
+.rivyza-request-premium .rivyza-v32-panel-heading strong{font-size:16px;letter-spacing:.1px;}
+.rivyza-request-premium .rivyza-v32-panel-heading button{border-radius:50%!important;background:#253653!important;color:white!important;}
+.rivyza-request-premium button[aria-pressed]{flex:1;min-width:0;font-weight:650;font-size:13px;border:1px solid #ffffff40;opacity:.78;box-shadow:inset 0 1px 0 #ffffff25;}
+.rivyza-request-premium button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px #ffffff45,inset 0 1px 0 #ffffff45;}
+.rivyza-request-premium .rivyza-v32-request-scroll>p{text-align:center;color:#b9c5db;font-size:13px;padding:14px 4px;margin:0;}
+.rivyza-request-premium .rivyza-v32-request-row{border-radius:12px;background:#ffffff09;padding:8px;margin:5px 0;}
+`}</style><div className="rivyza-v32-panel-heading"><strong>{inviteSlot!==null?`${tr.camera} ${inviteSlot+1} · ${lang==='es'?'Invitar':'Invite'}`: `✋ ${tr.requests}`} ({requests.filter(r => r.status === 'pending').length})</strong><button type="button" onClick={() => setRequestsOpen(false)} aria-label="Cerrar">✕</button></div>
       {isModerator && !publish && <button type="button" disabled={inviteBusy || camerasFull} style={{background:'#8e38d0',color:'#fff',padding:10,borderRadius:10,marginBottom:8}} onClick={async()=>{setInviteBusy(true);try{await onModerate('moderator_join');setRequestsOpen(false);}catch(e){onError?.(e.message);}finally{setInviteBusy(false);}}}>{lang==='es'?'Subir a cámara':'Join camera'}</button>}
       <div style={{display:'flex',gap:8,marginBottom:8}}>
-        <button type="button" onClick={()=>setRequestTab('requests')} style={{background:requestTab==='requests'?'#8e38d0':'#49315b',color:'#fff',padding:8,borderRadius:8}} aria-pressed={requestTab==='requests'}>{lang==='es'?'Solicitudes':'Requests'} ({requests.filter(r=>r.status==='pending').length})</button>
-        <button type="button" onClick={()=>setRequestTab('invite')} style={{background:requestTab==='invite'?'#8e38d0':'#49315b',color:'#fff',padding:8,borderRadius:8}} aria-pressed={requestTab==='invite'}>{lang==='es'?'Invitar':'Invite'} ({visibleViewers.filter(p=>p.identity!==hostId && p.identity!==room.localParticipant.identity && !p.permissions?.canPublish).length})</button>
+        <button type="button" onClick={()=>setRequestTab('requests')} style={{background:'linear-gradient(135deg,#073b86,#087ed1)',color:'#fff',padding:10,borderRadius:22}} aria-pressed={requestTab==='requests'}>{lang==='es'?'Solicitudes':'Requests'} ({requests.filter(r=>r.status==='pending').length})</button>
+        <button type="button" onClick={()=>setRequestTab('invite')} style={{background:'linear-gradient(135deg,#851276,#d91b91)',color:'#fff',padding:10,borderRadius:22}} aria-pressed={requestTab==='invite'}>{lang==='es'?'Invitar':'Invite'} ({visibleViewers.filter(p=>p.identity!==hostId && p.identity!==room.localParticipant.identity && !p.permissions?.canPublish).length})</button>
       </div>
       {camerasFull && <p role="status" style={{color:'#fff',fontSize:13,margin:'6px 0'}}>{lang==='es'?'Cámaras llenas. Las solicitudes siguen pendientes.':'Camera slots full. Requests remain pending.'}</p>}
       <div className="rivyza-v32-request-scroll">
