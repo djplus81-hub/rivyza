@@ -266,6 +266,20 @@ export async function POST(req) {
     if (!input.roomId || typeof input.roomId !== 'string') return json({ error: 'Sala inválida' }, 400);
     const room = await getRoom(db, input.roomId);
     if (!room || room.status !== 'live') return json({ error: 'El LIVE ya terminó' }, 404);
+    if(input.action==='test_star'){
+      const {data:blocked,error}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',uid).maybeSingle();
+      if(error)throw error;
+      if(blocked)return json({error:'No autorizado'},403);
+      const svc=roomService(), name=`rivyza-${room.id}`;
+      const members=await svc.listParticipants(name);
+      const sender=members.find(p=>p.identity===uid);
+      if(!sender)return json({error:'Debes estar dentro del LIVE'},403);
+      const targets=[...new Set(Array.isArray(input.targets)?input.targets:[])].filter(id=>id!==uid&&members.some(p=>p.identity===id&&(id===room.host_id||p.permission?.canPublish))).slice(0,14);
+      if(!targets.length)return json({error:'Selecciona un destinatario'},400);
+      const event={type:'star',id:crypto.randomUUID(),sender:sender.name||'Usuario',targets};
+      await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-test-gift-server-v1'});
+      return json({event});
+    }
     const isHost = room.host_id === uid;
     const moderator = !isHost && await isModerator(db, room.host_id, uid);
     const canModerate = isHost || moderator;
