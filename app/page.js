@@ -5085,7 +5085,7 @@ async function applyPostCrop(){
       {renderShareSheet()}
     </main>;;
 
-  if(view==="obsPilot") return <ObsPilot supabase={supabase} onExit={()=>setView("livePreview")}/>;
+  if(view==="obsPilot") return <ObsPilot language={appLanguage} supabase={supabase} onExit={()=>setView("livePreview")}/>;
   if((view==="obsViewer" || view==="liveStudio" || profileFromLive) && selectedLiveRoom?.startsWith('obs-'))return <ObsViewer hostId={selectedLiveRoom.slice(4)} supabase={supabase} onExit={()=>{setProfileFromLive(false);setSelectedLiveRoom(null);setView('home');}}/>;
   if(!selectedLiveRoom?.startsWith("obs-") && (view==="liveStudio" || (profileFromLive && (view==="otherProfile" || view==="publicProfile")))){
     const showingProfile=profileFromLive && (view==="publicProfile" || (view==="otherProfile" && viewedProfile));
