@@ -1700,7 +1700,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         const r=el.getBoundingClientRect();
         return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width/2,y:r.top-base.top+r.height/2};
       });
-      setGiftGeometry({stage,tiles,size:Math.min(base.width*.78,340),noticeY:chatBox?chatBox.top+chatBox.height*.12:window.innerHeight-220,noticeX:chatBox?chatBox.left:8});
+      setGiftGeometry({stage,tiles,size:Math.min(base.width*1.25,520),noticeY:chatBox?chatBox.top+chatBox.height*.12:window.innerHeight-220,noticeX:chatBox?chatBox.left:8});
     };
     measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);if(chatRef.current)observer.observe(chatRef.current);
     const mutation=new MutationObserver(measure);mutation.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['data-gift-recipient','class']});
