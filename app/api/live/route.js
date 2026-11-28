@@ -276,7 +276,8 @@ export async function POST(req) {
       if(!sender)return json({error:'Debes estar dentro del LIVE'},403);
       const targets=[...new Set(Array.isArray(input.targets)?input.targets:[])].filter(id=>id!==uid&&members.some(p=>p.identity===id&&(id===room.host_id||p.permission?.canPublish))).slice(0,14);
       if(!targets.length)return json({error:'Selecciona un destinatario'},400);
-      const event={type:'star',id:crypto.randomUUID(),sender:sender.name||'Usuario',targets};
+      const requestId=typeof input.requestId==='string'&&/^[a-f0-9-]{36}$/i.test(input.requestId)?input.requestId:crypto.randomUUID();
+      const event={type:'star',id:uid+':'+requestId,senderId:uid,sender:sender.name||'Usuario',targets};
       await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-test-gift-server-v1'});
       return json({event});
     }
