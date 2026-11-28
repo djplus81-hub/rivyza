@@ -1682,6 +1682,24 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const [drawer, setDrawer] = useState(false);
   const [giftsOpen, setGiftsOpen] = useState(false);
   const [testGift,setTestGift]=useState(null);
+  const [giftGeometry,setGiftGeometry]=useState(null);
+  useEffect(()=>{
+    if(!testGift){setGiftGeometry(null);return;}
+    const grid=gridRef.current,stage=grid?.closest('.rivyza-live-stage');
+    if(!grid||!stage)return;
+    const measure=()=>{
+      const base=stage.getBoundingClientRect(),g=grid.getBoundingClientRect();
+      const tiles=Array.from(grid.querySelectorAll('[data-gift-recipient]')).filter(el=>testGift.targets.includes(el.dataset.giftRecipient)).map(el=>{
+        const r=el.getBoundingClientRect();
+        return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width/2,y:r.top-base.top+r.height/2};
+      });
+      setGiftGeometry({stage,tiles,size:Math.min(base.width*.78,340),noticeY:Math.max(8,g.top-base.top+g.height*.34)});
+    };
+    measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);
+    const mutation=new MutationObserver(measure);mutation.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['data-gift-recipient','class']});
+    window.addEventListener('resize',measure);
+    return()=>{observer.disconnect();mutation.disconnect();window.removeEventListener('resize',measure);};
+  },[testGift]);
   const [giftSending,setGiftSending]=useState(false);
   const giftLastRef=useRef(0);
   useEffect(()=>{
@@ -2024,17 +2042,19 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
           return <span key={i} className="rivyza-v358-particle" style={{left:`${x}%`,top:`${y}%`,fontSize:`${size}px`,animationDuration:`${duration}s`,animationDelay:`-${fract(i*.731)*duration}s`,opacity:.5+fract(i*.293)*.48}}>{symbol}</span>;
         })}
       </div>,document.querySelector('.rivyza-live-stage'))}
+    {testGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
+      {giftGeometry.tiles.map(p=><video key={testGift.id+':'+p.id} src="https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.webm" autoPlay muted playsInline onEnded={e=>{e.currentTarget.style.display='none';}} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none'}}/>)}
+      <div key={testGift.id} role="status" style={{position:'absolute',top:giftGeometry.noticeY,left:8,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>
+    </div>,giftGeometry.stage)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
     <div ref={gridRef} style={!layoutReady?{visibility:"hidden"}:undefined} className={`rivyza-live-grid rivyza-live-grid-square rivyza-live-layout-${slots} ${slots === 1 ? "rivyza-live-solo" : ""} rivyza-v356-bg-${liveBackground}`}>
-      {ordered.map((t, i) => <div key={i}
+      {ordered.map((t, i) => <div key={i} data-gift-recipient={t?.identity||undefined}
         className={`rivyza-live-tile rivyza-live-square ${!t ? 'rivyza-live-vacant' : ''} ${selected === i ? 'rivyza-live-picked' : ''} ${speakers.includes(t?.identity) ? 'rivyza-v314-speaking' : ''}`}
         onClick={() => moveMode ? swap(i) : (t || moveTarget) ? chooseTile(t,i) : (isHost||isModerator) ? openSlotInvite(i) : (!publish && onRequest?.())} role='button'
         tabIndex={0}
         onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') ) { e.preventDefault(); if(moveMode) swap(i); else if(t||moveTarget) chooseTile(t,i);else if(isHost||isModerator)openSlotInvite(i);else if(!publish)onRequest?.(); } }}>
         {t ? <>{t.isCameraEnabled && trackById.has(t.identity) ? <VideoTrack trackRef={trackById.get(t.identity)} className={`rivyza-v318-video ${trackById.get(t.identity)?.publication?.trackName === "RIVYZA DeepAR" ? "rivyza-ar-full-frame" : ""} ${mirrorStates[t.identity] === true ? "rivyza-camera-mirrored" : ""}`} style={{transform: mirrorStates[t.identity] === true ? "scaleX(-1)" : "scaleX(1)", WebkitTransform: mirrorStates[t.identity] === true ? "scaleX(-1)" : "scaleX(1)"}} /> : <div className="rivyza-live-avatar-fallback">{avatarFor(t) ? <><img src={avatarFor(t)} alt={t.name || 'Perfil'} onError={e=>{e.currentTarget.style.display='none';const next=e.currentTarget.nextElementSibling;if(next)next.style.display='flex';}} style={{width:'min(80px, 76%)',height:'auto',aspectRatio:'1 / 1',maxHeight:'76%',flexShrink:0,borderRadius:'50%',objectFit:'cover'}}/><span style={{display:'none'}}>{(t.name || 'U').slice(0,1).toUpperCase()}</span></> : <span>{(t.name || 'U').slice(0,1).toUpperCase()}</span>}</div>}{!t.isMicrophoneEnabled && <span className="rivyza-v317-mic-off" role="img" aria-label="Micrófono silenciado"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 9v3a3 3 0 0 0 5.1 2.1"/><path d="M15 9V5a3 3 0 0 0-5.8-1"/><path d="M5 10v2a7 7 0 0 0 12 4.9"/><path d="M19 10v2c0 .7-.1 1.4-.3 2"/><path d="M12 19v3"/><path d="M8 22h8"/><path d="M3 3l18 18"/></svg></span>}<span className="rivyza-live-camera-name">{t.identity === hostId ? '👑 ' : moderatorIds?.includes(t.identity) ? '🛡️ ' : ''}{t.name || tr.guest}</span></> : <>{(isHost||isModerator)&&!reserved.has(i)&&<span aria-hidden="true" style={{position:"absolute",inset:0,display:"grid",placeItems:"center",fontSize:32,color:"white",pointerEvents:"none"}}>+</span>}<span className="rivyza-live-camera-name">+ {tr.camera} {i + 1}</span></>}
-        {t&&testGift?.targets.includes(t.identity)&&<video key={testGift.id} src="https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.webm" autoPlay muted playsInline onEnded={e=>{e.currentTarget.style.display='none';}} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',zIndex:20,pointerEvents:'none'}}/>}
       </div>)}
-      {testGift&&<div key={testGift.id} role="status" style={{position:'absolute',top:'34%',left:8,zIndex:30,pointerEvents:'none',display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>}
     </div>
     {!typing && !target && !viewersOpen && <div className="rivyza-v344-like-zone" role="button" tabIndex={0} aria-label="Dar Likes al LIVE" onPointerDown={e => {e.preventDefault(); giveLike();}} onKeyDown={e => {if(e.key === 'Enter' || e.key === ' ') {e.preventDefault();giveLike();}}}><span className="rivyza-v344-like-hint"><span className="rivyza-v344-like-heart" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" fill="currentColor"/></svg></span><span>Likes</span></span></div>}
     {typeof document !== 'undefined' && createPortal(<div className="rivyza-v344-floating" aria-hidden="true" style={{position:"fixed",right:8,bottom:"calc(235px + env(safe-area-inset-bottom))",width:130,height:180,zIndex:2147481900,pointerEvents:"none",overflow:"visible"}}>{floatingLikes.map(item => <svg key={item.id} className="rivyza-v344-float-heart" style={{left:`${item.left}%`,position:"absolute",bottom:0,width:24,height:24,animation:"rivyza-v344-rise 1.4s ease-out forwards"}} viewBox="0 0 24 24"><defs><linearGradient id={`rivyza-like-${item.id}`} x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stopColor="#ff4da9"/><stop offset="100%" stopColor="#963cff"/></linearGradient></defs><path d="M12 21s-9-5.7-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.3-9 12-9 12Z" fill={`url(#rivyza-like-${item.id})`}/></svg>)}</div>,document.body)}
