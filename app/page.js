@@ -4958,14 +4958,14 @@ async function applyPostCrop(){
           {postMenuOpen && (
             <div className="post-menu-backdrop" onClick={()=>setPostMenuOpen(false)}>
               <div className="post-menu-sheet" onClick={e=>e.stopPropagation()}>
-                <button type="button" onClick={()=>openShare(selectedPost)}><Share2 size={20}/>Compartir en RIVYZA</button>
-                <button type="button" onClick={copyPostLink}><LinkIcon size={20}/>Copiar enlace</button>
-                {selectedPost?.user_id!==user?.id&&<button type="button" onClick={()=>startReport("post",selectedPost.id)}><ShieldCheck size={20}/>Reportar publicación</button>}
+                <button type="button" onClick={()=>openShare(selectedPost)}><Share2 size={20}/>{appLanguage==="en"?"Share on RIVYZA":"Compartir en RIVYZA"}</button>
+                <button type="button" onClick={copyPostLink}><LinkIcon size={20}/>{appLanguage==="en"?"Copy link":"Copiar enlace"}</button>
+                {selectedPost?.user_id!==user?.id&&<button type="button" onClick={()=>startReport("post",selectedPost.id)}><ShieldCheck size={20}/>{appLanguage==="en"?"Report post":"Reportar publicación"}</button>}
                 {selectedPost.user_id===user?.id && <>
-                  <button type="button" onClick={()=>setPostPin(1)}>📌 Fijar en posición 1</button>
-                  <button type="button" onClick={()=>setPostPin(2)}>📌 Fijar en posición 2</button>
-                  {selectedPost.pinned_position && <button type="button" onClick={()=>setPostPin(null)}>Quitar de fijadas</button>}
-                  <button type="button" className="danger" onClick={()=>{setPostMenuOpen(false);setDeleteConfirmOpen(true);}}>🗑️ Eliminar publicación</button>
+                  <button type="button" onClick={()=>setPostPin(1)}>{appLanguage==="en"?"📌 Pin to position 1":"📌 Fijar en posición 1"}</button>
+                  <button type="button" onClick={()=>setPostPin(2)}>{appLanguage==="en"?"📌 Pin to position 2":"📌 Fijar en posición 2"}</button>
+                  {selectedPost.pinned_position && <button type="button" onClick={()=>setPostPin(null)}>{appLanguage==="en"?"Unpin post":"Quitar de fijadas"}</button>}
+                  <button type="button" className="danger" onClick={()=>{setPostMenuOpen(false);setDeleteConfirmOpen(true);}}>{appLanguage==="en"?"🗑️ Delete post":"🗑️ Eliminar publicación"}</button>
                 </>}
                 <button type="button" onClick={()=>setPostMenuOpen(false)}>{t("Cancelar")}</button>
               </div>
