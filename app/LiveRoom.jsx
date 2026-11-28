@@ -1700,7 +1700,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         const r=el.getBoundingClientRect();
         return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*.76,y:r.top-base.top+r.height*.76};
       });
-      setGiftGeometry({stage,tiles,size:Math.min(base.width*1.25,520),noticeY:chatBox?chatBox.top+chatBox.height*.12:window.innerHeight-220,noticeX:chatBox?chatBox.left:8});
+      setGiftGeometry({stage,tiles,size:Math.min(base.width*1.25,520),noticeY:g.bottom+8,noticeX:g.left+4});
     };
     measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);if(chatRef.current)observer.observe(chatRef.current);
     const mutation=new MutationObserver(measure);mutation.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['data-gift-recipient','class']});
@@ -2051,7 +2051,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     {testGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
       {giftAnimationVisible&&giftGeometry.tiles.map(p=><img alt="" key={testGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.gif?play='+encodeURIComponent(testGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
     </div>,giftGeometry.stage)}
-    {testGift&&giftGeometry&&createPortal(<div key={testGift.id} role="status" style={{position:'fixed',zIndex:2147481901,pointerEvents:'none',bottom:'calc(70px + env(safe-area-inset-bottom) + min(165px, 24vh) - 24px)',left:12,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>,document.body)}
+    {testGift&&giftGeometry&&createPortal(<div key={testGift.id} role="status" style={{position:'fixed',zIndex:2147481901,pointerEvents:'none',top:giftGeometry.noticeY,left:giftGeometry.noticeX,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>,document.body)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
     <div ref={gridRef} style={!layoutReady?{visibility:"hidden"}:undefined} className={`rivyza-live-grid rivyza-live-grid-square rivyza-live-layout-${slots} ${slots === 1 ? "rivyza-live-solo" : ""} rivyza-v356-bg-${liveBackground}`}>
       {ordered.map((t, i) => <div key={i} data-gift-recipient={t?.identity||undefined}
