@@ -1839,7 +1839,6 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     try{
       const result=await likeApi('POST',{action:'test_star',roomId:liveRoomId,targets});
       setTestGift(previous=>previous?.id===result.event.id?previous:result.event);
-      setGiftsOpen(false);
     }catch(e){onError((es?'No se pudo enviar el regalo: ':'Could not send gift: ')+(e?.message||'Error'));}
     finally{setGiftSending(false);}
   }
