@@ -275,7 +275,9 @@ export async function POST(req) {
     if (!input.roomId || typeof input.roomId !== 'string') return json({ error: 'Sala inválida' }, 400);
     const room = await getRoom(db, input.roomId);
     if (!room || room.status !== 'live') return json({ error: 'El LIVE ya terminó' }, 404);
-    if(input.action==='test_star'){
+    if(input.action==='test_star'||input.action==='test_heart'){
+      const giftType=input.action==='test_heart'?'heart':'star';
+      const coinValue=giftType==='heart'?3:1;
       const {data:blocked,error}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',uid).maybeSingle();
       if(error)throw error;
       if(blocked)return json({error:'No autorizado'},403);
@@ -286,8 +288,8 @@ export async function POST(req) {
       const targets=[...new Set(Array.isArray(input.targets)?input.targets:[])].filter(id=>id!==uid&&members.some(p=>p.identity===id&&(id===room.host_id||p.permission?.canPublish))).slice(0,14);
       if(!targets.length)return json({error:'Selecciona un destinatario'},400);
       const requestId=typeof input.requestId==='string'&&/^[a-f0-9-]{36}$/i.test(input.requestId)?input.requestId:crypto.randomUUID();
-      const event={type:'star',id:uid+':'+requestId,senderId:uid,sender:sender.name||'Usuario',targets,coinValue:1};
-      const {error:giftError}=await db.from('rivyza_live_test_gifts').upsert(targets.map(id=>({room_id:room.id,event_id:event.id,recipient_id:id,coins:1})),{onConflict:'room_id,event_id,recipient_id',ignoreDuplicates:true});
+      const event={type:giftType,id:uid+':'+requestId,senderId:uid,sender:sender.name||'Usuario',targets,coinValue};
+      const {error:giftError}=await db.from('rivyza_live_test_gifts').upsert(targets.map(id=>({room_id:room.id,event_id:event.id,recipient_id:id,coins:coinValue})),{onConflict:'room_id,event_id,recipient_id',ignoreDuplicates:true});
       if(giftError)throw giftError;
       const {data:totals,error:totalsError}=await db.rpc('rivyza_live_test_gift_totals',{p_room:room.id});
       if(totalsError)throw totalsError;
