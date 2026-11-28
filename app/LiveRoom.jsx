@@ -1686,11 +1686,11 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const giftLastRef=useRef(0);
   useEffect(()=>{
     const receive=(bytes,participant,kind,topic)=>{
-      if(topic!=='rivyza-test-gift-v1'||!participant)return;
+      if(topic!=='rivyza-test-gift-server-v1'||participant)return;
       try{
         const d=JSON.parse(new TextDecoder().decode(bytes));
         if(d.type!=='star'||!Array.isArray(d.targets)||d.targets.length>14||!d.targets.every(x=>typeof x==='string'))return;
-        setTestGift({id:participant.identity+':'+Date.now(),sender:participant.name||participant.identity,targets:d.targets});
+        setTestGift(previous=>previous?.id===d.id?previous:{id:d.id,sender:d.sender||'Usuario',targets:d.targets});
       }catch{}
     };
     room.on(RoomEvent.DataReceived,receive);
@@ -1812,10 +1812,10 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     giftLastRef.current=Date.now();setGiftSending(true);
     const targets=giftSelected.map(p=>p.identity);
     try{
-      await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({type:'star',targets})),{reliable:true,topic:'rivyza-test-gift-v1'});
-      setTestGift({id:room.localParticipant.identity+':'+Date.now(),sender:profiles[room.localParticipant.identity]?.display_name||room.localParticipant.name||'Usuario',targets});
+      const result=await likeApi('POST',{action:'test_star',roomId:liveRoomId,targets});
+      setTestGift(previous=>previous?.id===result.event.id?previous:result.event);
       setGiftsOpen(false);
-    }catch(e){onError(es?'No se pudo enviar el regalo de prueba':'Could not send test gift');}
+    }catch(e){onError((es?'No se pudo enviar el regalo: ':'Could not send gift: ')+(e?.message||'Error'));}
     finally{setGiftSending(false);}
   }
   function swap(index) {
