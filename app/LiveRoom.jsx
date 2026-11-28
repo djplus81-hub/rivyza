@@ -1698,7 +1698,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       const base=stage.getBoundingClientRect(),g=grid.getBoundingClientRect(),chatBox=chatRef.current?.getBoundingClientRect();
       const tiles=Array.from(grid.querySelectorAll('[data-gift-recipient]')).filter(el=>testGift.targets.includes(el.dataset.giftRecipient)).map(el=>{
         const r=el.getBoundingClientRect();
-        return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width/2,y:r.top-base.top+r.height/2};
+        return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*.76,y:r.top-base.top+r.height*.76};
       });
       setGiftGeometry({stage,tiles,size:Math.min(base.width*1.25,520),noticeY:chatBox?chatBox.top+chatBox.height*.12:window.innerHeight-220,noticeX:chatBox?chatBox.left:8});
     };
