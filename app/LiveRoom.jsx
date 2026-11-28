@@ -1688,14 +1688,14 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     const grid=gridRef.current,stage=grid?.closest('.rivyza-live-stage');
     if(!grid||!stage)return;
     const measure=()=>{
-      const base=stage.getBoundingClientRect(),g=grid.getBoundingClientRect();
+      const base=stage.getBoundingClientRect(),g=grid.getBoundingClientRect(),chatBox=chatRef.current?.getBoundingClientRect();
       const tiles=Array.from(grid.querySelectorAll('[data-gift-recipient]')).filter(el=>testGift.targets.includes(el.dataset.giftRecipient)).map(el=>{
         const r=el.getBoundingClientRect();
         return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width/2,y:r.top-base.top+r.height/2};
       });
-      setGiftGeometry({stage,tiles,size:Math.min(base.width*.78,340),noticeY:Math.max(8,g.top-base.top+g.height*.34)});
+      setGiftGeometry({stage,tiles,size:Math.min(base.width*.78,340),noticeY:Math.max(8,chatBox?chatBox.top-base.top+chatBox.height*.12:g.bottom-base.top-165),noticeX:chatBox?chatBox.left-base.left:8});
     };
-    measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);
+    measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);if(chatRef.current)observer.observe(chatRef.current);
     const mutation=new MutationObserver(measure);mutation.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['data-gift-recipient','class']});
     window.addEventListener('resize',measure);
     return()=>{observer.disconnect();mutation.disconnect();window.removeEventListener('resize',measure);};
@@ -2044,7 +2044,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       </div>,document.querySelector('.rivyza-live-stage'))}
     {testGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
       {giftGeometry.tiles.map(p=><video key={testGift.id+':'+p.id} src="https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.webm" autoPlay muted playsInline onEnded={e=>{e.currentTarget.style.display='none';}} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none'}}/>)}
-      <div key={testGift.id} role="status" style={{position:'absolute',top:giftGeometry.noticeY,left:8,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>
+      <div key={testGift.id} role="status" style={{position:'absolute',top:giftGeometry.noticeY,left:giftGeometry.noticeX,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>
     </div>,giftGeometry.stage)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
     <div ref={gridRef} style={!layoutReady?{visibility:"hidden"}:undefined} className={`rivyza-live-grid rivyza-live-grid-square rivyza-live-layout-${slots} ${slots === 1 ? "rivyza-live-solo" : ""} rivyza-v356-bg-${liveBackground}`}>
