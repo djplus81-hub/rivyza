@@ -1723,7 +1723,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   },[room]);
   useEffect(()=>{
     if(!testGift)return;
-    const timer=setTimeout(()=>setTestGift(null),12000);
+    const timer=setTimeout(()=>setTestGift(null),4000);
     return()=>clearTimeout(timer);
   },[testGift]);
   const [giftRecipientsOpen,setGiftRecipientsOpen]=useState(false);
