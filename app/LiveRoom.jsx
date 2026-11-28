@@ -1724,17 +1724,36 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   },[testGift,activeGift]);
   const [receivedGiftCoins,setReceivedGiftCoins]=useState({});
   const animatedGiftIds=useRef(new Set());
-  const receiveConfirmedGift=useCallback(event=>{
-    if(!event?.id||animatedGiftIds.current.has(event.id))return;
-    animatedGiftIds.current.add(event.id);
-    const value=event.coinValue??(event.type==='star'?1:0);
-    if(Number.isSafeInteger(value)&&value>0&&Array.isArray(event.targets))setReceivedGiftCoins(previous=>{
+  const mergeGiftTotals=useCallback(totals=>{
+    if(!totals||typeof totals!=='object')return;
+    setReceivedGiftCoins(previous=>{
       const next={...previous};
-      for(const id of new Set(event.targets))next[id]=(next[id]||0)+value;
+      for(const [id,value] of Object.entries(totals))if(Number.isSafeInteger(value)&&value>=0)next[id]=Math.max(next[id]||0,value);
       return next;
     });
+  },[]);
+  useEffect(()=>{
+    let active=true;
+    async function refresh(){
+      try{
+        const {data:{session}}=await supabase.auth.getSession();
+        if(!session)return;
+        const response=await fetch('/api/live?mode=gift_totals&room='+encodeURIComponent(liveRoomId),{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+        if(response.ok){const data=await response.json();if(active)mergeGiftTotals(data.totals);}
+      }catch{}
+    }
+    setReceivedGiftCoins({});
+    refresh();
+    const timer=setInterval(refresh,3000);
+    room.on(RoomEvent.Reconnected,refresh);
+    return()=>{active=false;clearInterval(timer);room.off(RoomEvent.Reconnected,refresh);};
+  },[liveRoomId,room,supabase,mergeGiftTotals]);
+  const receiveConfirmedGift=useCallback(event=>{
+    mergeGiftTotals(event?.totals);
+    if(!event?.id||animatedGiftIds.current.has(event.id))return;
+    animatedGiftIds.current.add(event.id);
     acceptTestGift(event);
-  },[acceptTestGift]);
+  },[acceptTestGift,mergeGiftTotals]);
   useEffect(()=>{
     const receive=(bytes,participant,kind,topic)=>{
       if(topic!=='rivyza-test-gift-server-v1'||participant)return;
