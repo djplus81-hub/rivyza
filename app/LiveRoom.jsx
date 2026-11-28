@@ -1682,6 +1682,13 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const [drawer, setDrawer] = useState(false);
   const [giftsOpen, setGiftsOpen] = useState(false);
   const [testGift,setTestGift]=useState(null);
+  const [giftAnimationVisible,setGiftAnimationVisible]=useState(false);
+  useEffect(()=>{
+    if(!testGift){setGiftAnimationVisible(false);return;}
+    setGiftAnimationVisible(true);
+    const timer=setTimeout(()=>setGiftAnimationVisible(false),2200);
+    return()=>clearTimeout(timer);
+  },[testGift]);
   const [giftGeometry,setGiftGeometry]=useState(null);
   useEffect(()=>{
     if(!testGift){setGiftGeometry(null);return;}
@@ -2043,7 +2050,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         })}
       </div>,document.querySelector('.rivyza-live-stage'))}
     {testGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
-      {giftGeometry.tiles.map(p=><video key={testGift.id+':'+p.id} src="https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.webm" autoPlay muted playsInline onEnded={e=>{e.currentTarget.style.display='none';}} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none'}}/>)}
+      {giftAnimationVisible&&giftGeometry.tiles.map(p=><img alt="" key={testGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.gif?play='+encodeURIComponent(testGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
     </div>,giftGeometry.stage)}
     {testGift&&giftGeometry&&createPortal(<div key={testGift.id} role="status" style={{position:'fixed',zIndex:2147481901,pointerEvents:'none',bottom:'calc(70px + env(safe-area-inset-bottom) + min(165px, 24vh) - 24px)',left:12,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>,document.body)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
