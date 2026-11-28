@@ -1682,6 +1682,18 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const [drawer, setDrawer] = useState(false);
   const [giftsOpen, setGiftsOpen] = useState(false);
   const [testGift,setTestGift]=useState(null);
+  const seenGiftIds=useRef(new Set());
+  const acceptTestGift=useCallback(event=>{
+    if(!event?.id||seenGiftIds.current.has(event.id))return;
+    seenGiftIds.current.add(event.id);
+    if(seenGiftIds.current.size>2048)seenGiftIds.current.delete(seenGiftIds.current.values().next().value);
+    const comboKey=JSON.stringify([event.senderId||event.sender,event.type||'star',[...event.targets].sort()]);
+    const now=Date.now();
+    setTestGift(previous=>{
+      const same=previous?.comboKey===comboKey&&now-previous.receivedAt<4000;
+      return {...event,comboKey,receivedAt:now,count:same?previous.count+1:1,noticeId:same?previous.noticeId:event.id};
+    });
+  },[]);
   const [giftAnimationVisible,setGiftAnimationVisible]=useState(false);
   useEffect(()=>{
     if(!testGift){setGiftAnimationVisible(false);return;}
@@ -1715,7 +1727,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       try{
         const d=JSON.parse(new TextDecoder().decode(bytes));
         if(d.type!=='star'||!Array.isArray(d.targets)||d.targets.length>14||!d.targets.every(x=>typeof x==='string'))return;
-        setTestGift(previous=>previous?.id===d.id?previous:{id:d.id,sender:d.sender||'Usuario',targets:d.targets});
+        acceptTestGift({...d,sender:d.sender||'Usuario'});
       }catch{}
     };
     room.on(RoomEvent.DataReceived,receive);
@@ -1838,7 +1850,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     const targets=giftSelected.map(p=>p.identity);
     try{
       const result=await likeApi('POST',{action:'test_star',roomId:liveRoomId,targets});
-      setTestGift(previous=>previous?.id===result.event.id?previous:result.event);
+      acceptTestGift(result.event);
     }catch(e){onError((es?'No se pudo enviar el regalo: ':'Could not send gift: ')+(e?.message||'Error'));}
     finally{setGiftSending(false);}
   }
@@ -2051,7 +2063,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     {testGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
       {giftAnimationVisible&&giftGeometry.tiles.map(p=><img alt="" key={testGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.gif?play='+encodeURIComponent(testGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
     </div>,giftGeometry.stage)}
-    {testGift&&giftGeometry&&createPortal(<div key={testGift.id} role="status" style={{position:'fixed',zIndex:2147481901,pointerEvents:'none',top:giftGeometry.noticeY,left:giftGeometry.noticeX,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'}</span></div>,document.body)}
+    {testGift&&giftGeometry&&createPortal(<div key={testGift.noticeId} role="status" style={{position:'fixed',zIndex:2147481901,pointerEvents:'none',top:giftGeometry.noticeY,left:giftGeometry.noticeX,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'} <strong style={{color:'#ffcf55',whiteSpace:'nowrap'}}>X{testGift.count}</strong></span></div>,document.body)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
     <div ref={gridRef} style={!layoutReady?{visibility:"hidden"}:undefined} className={`rivyza-live-grid rivyza-live-grid-square rivyza-live-layout-${slots} ${slots === 1 ? "rivyza-live-solo" : ""} rivyza-v356-bg-${liveBackground}`}>
       {ordered.map((t, i) => <div key={i} data-gift-recipient={t?.identity||undefined}
