@@ -1683,24 +1683,27 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const [giftsOpen, setGiftsOpen] = useState(false);
   const [testGift,setTestGift]=useState(null);
   const seenGiftIds=useRef(new Set());
-  const acceptTestGift=useCallback(event=>{
+  const [giftQueue,setGiftQueue]=useState([]);
+  const activeGift=giftQueue[0]||null;
+  const [pendingGiftCount,setPendingGiftCount]=useState(0);
+  const giftSendChain=useRef(Promise.resolve());
+  const acceptTestGift=useCallback((event,preview=false)=>{
+    if(!preview&&event?.id)setGiftQueue(q=>q.some(x=>x.id===event.id)?q:[...q,event]);
     if(!event?.id||seenGiftIds.current.has(event.id))return;
     seenGiftIds.current.add(event.id);
     if(seenGiftIds.current.size>2048)seenGiftIds.current.delete(seenGiftIds.current.values().next().value);
     const comboKey=JSON.stringify([event.senderId||event.sender,event.type||'star',[...event.targets].sort()]);
     const now=Date.now();
     setTestGift(previous=>{
-      const same=previous?.comboKey===comboKey&&now-previous.receivedAt<4000;
+      const same=previous?.comboKey===comboKey;
       return {...event,comboKey,receivedAt:now,count:same?previous.count+1:1,noticeId:same?previous.noticeId:event.id};
     });
   },[]);
-  const [giftAnimationVisible,setGiftAnimationVisible]=useState(false);
   useEffect(()=>{
-    if(!testGift){setGiftAnimationVisible(false);return;}
-    setGiftAnimationVisible(true);
-    const timer=setTimeout(()=>setGiftAnimationVisible(false),2200);
+    if(!activeGift)return;
+    const timer=setTimeout(()=>setGiftQueue(q=>q.slice(1)),2200);
     return()=>clearTimeout(timer);
-  },[testGift]);
+  },[activeGift]);
   const [giftGeometry,setGiftGeometry]=useState(null);
   useEffect(()=>{
     if(!testGift){setGiftGeometry(null);return;}
@@ -1708,7 +1711,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     if(!grid||!stage)return;
     const measure=()=>{
       const base=stage.getBoundingClientRect(),g=grid.getBoundingClientRect(),chatBox=chatRef.current?.getBoundingClientRect();
-      const tiles=Array.from(grid.querySelectorAll('[data-gift-recipient]')).filter(el=>testGift.targets.includes(el.dataset.giftRecipient)).map(el=>{
+      const tiles=Array.from(grid.querySelectorAll('[data-gift-recipient]')).filter(el=>(activeGift?.targets||[]).includes(el.dataset.giftRecipient)).map(el=>{
         const r=el.getBoundingClientRect();
         return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*.76,y:r.top-base.top+r.height*.76};
       });
@@ -1718,26 +1721,30 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     const mutation=new MutationObserver(measure);mutation.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['data-gift-recipient','class']});
     window.addEventListener('resize',measure);
     return()=>{observer.disconnect();mutation.disconnect();window.removeEventListener('resize',measure);};
-  },[testGift]);
-  const [giftSending,setGiftSending]=useState(false);
-  const giftLastRef=useRef(0);
+  },[testGift,activeGift]);
+  const animatedGiftIds=useRef(new Set());
+  const receiveConfirmedGift=useCallback(event=>{
+    if(!event?.id||animatedGiftIds.current.has(event.id))return;
+    animatedGiftIds.current.add(event.id);
+    acceptTestGift(event);
+  },[acceptTestGift]);
   useEffect(()=>{
     const receive=(bytes,participant,kind,topic)=>{
       if(topic!=='rivyza-test-gift-server-v1'||participant)return;
       try{
         const d=JSON.parse(new TextDecoder().decode(bytes));
         if(d.type!=='star'||!Array.isArray(d.targets)||d.targets.length>14||!d.targets.every(x=>typeof x==='string'))return;
-        acceptTestGift({...d,sender:d.sender||'Usuario'});
+        receiveConfirmedGift({...d,sender:d.sender||'Usuario'});
       }catch{}
     };
     room.on(RoomEvent.DataReceived,receive);
     return()=>room.off(RoomEvent.DataReceived,receive);
   },[room]);
   useEffect(()=>{
-    if(!testGift)return;
+    if(!testGift||activeGift||pendingGiftCount)return;
     const timer=setTimeout(()=>setTestGift(null),4000);
     return()=>clearTimeout(timer);
-  },[testGift]);
+  },[testGift,activeGift,pendingGiftCount]);
   const [giftRecipientsOpen,setGiftRecipientsOpen]=useState(false);
   const [giftRecipientIds,setGiftRecipientIds]=useState(null);
   const [rechargeOpen,setRechargeOpen]=useState(false);
@@ -1845,14 +1852,20 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const giftSelected=giftPeople.filter(p=>giftRecipientIds===null?p.identity===hostId:giftRecipientIds.includes(p.identity));
   const giftAll=giftPeople.length>0 && giftSelected.length===giftPeople.length;
   async function sendTestStar(){
-    if(!giftSelected.length||giftSending||Date.now()-giftLastRef.current<1500)return;
-    giftLastRef.current=Date.now();setGiftSending(true);
+    if(!giftSelected.length)return;
     const targets=giftSelected.map(p=>p.identity);
-    try{
-      const result=await likeApi('POST',{action:'test_star',roomId:liveRoomId,targets});
-      acceptTestGift(result.event);
-    }catch(e){onError((es?'No se pudo enviar el regalo: ':'Could not send gift: ')+(e?.message||'Error'));}
-    finally{setGiftSending(false);}
+    const requestId=crypto.randomUUID(),senderId=room.localParticipant.identity,id=senderId+':'+requestId;
+    acceptTestGift({id,senderId,sender:room.localParticipant.name||'Usuario',type:'star',targets},true);
+    setPendingGiftCount(n=>n+1);
+    giftSendChain.current=giftSendChain.current.then(async()=>{
+      try{
+        const result=await likeApi('POST',{action:'test_star',roomId:liveRoomId,targets,requestId});
+        receiveConfirmedGift(result.event);
+      }catch(e){
+        if(!animatedGiftIds.current.has(id))setTestGift(p=>p?.comboKey===JSON.stringify([senderId,'star',[...targets].sort()])?(p.count>1?{...p,count:p.count-1}:null):p);
+        onError((es?'No se pudo enviar el regalo: ':'Could not send gift: ')+(e?.message||'Error'));
+      }finally{setPendingGiftCount(n=>Math.max(0,n-1));}
+    });
   }
   function swap(index) {
     if (!(isHost || isModerator) || !moveMode) return;
@@ -2061,7 +2074,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         })}
       </div>,document.querySelector('.rivyza-live-stage'))}
     {testGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
-      {giftAnimationVisible&&giftGeometry.tiles.map(p=><img alt="" key={testGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.gif?play='+encodeURIComponent(testGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
+      {activeGift&&giftGeometry.tiles.map(p=><img alt="" key={activeGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/R%20star.gif?play='+encodeURIComponent(activeGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size,height:giftGeometry.size,transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
     </div>,giftGeometry.stage)}
     {testGift&&giftGeometry&&createPortal(<div key={testGift.noticeId} role="status" style={{position:'fixed',zIndex:2147481901,pointerEvents:'none',top:giftGeometry.noticeY,left:giftGeometry.noticeX,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src="/gifts/01_estrella_1.png" alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {es?'envió una Estrella R':'sent an R Star'} <strong style={{color:'#ffcf55',whiteSpace:'nowrap'}}>X{testGift.count}</strong></span></div>,document.body)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
@@ -2180,7 +2193,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         {!rechargeOpen&&!giftRecipientsOpen&&<button type="button" onClick={()=>setGiftRecipientsOpen(true)} style={{alignSelf:'flex-start',background:'#ffffff15',color:'#fff',border:0,borderRadius:20,padding:'8px 12px',marginBottom:8}}>{giftAll?(es?'Para todos':'To all'):giftSelected.length===1?(profiles[giftSelected[0].identity]?.display_name||giftSelected[0].name||'Usuario'):(es?'Destinatarios':'Recipients')} ({giftSelected.length}) ⇄</button>}
         <div style={{overflowY:'auto',minHeight:0,flex:'1 1 auto',overscrollBehavior:'contain',height:!rechargeOpen&&!giftRecipientsOpen?'310px':undefined,maxHeight:!rechargeOpen&&!giftRecipientsOpen?'310px':undefined}}>
         {giftRecipientsOpen&&!rechargeOpen?<><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}><strong>{es?'Enviar regalos a':'Send gifts to'}</strong><button type="button" disabled={!giftPeople.length} onClick={()=>{setGiftRecipientIds(giftPeople.map(p=>p.identity));setGiftRecipientsOpen(false);}} style={{background:'#d3297d',border:0,borderRadius:12,color:'#fff',padding:8}}>{es?'Seleccionar todos':'Select all'}</button></div><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{giftPeople.map(p=>{const active=giftSelected.some(x=>x.identity===p.identity);const name=profiles[p.identity]?.display_name||p.name||'Usuario';return <button key={p.identity} type="button" aria-pressed={active} onClick={()=>setGiftRecipientIds(active?giftSelected.filter(x=>x.identity!==p.identity).map(x=>x.identity):[...giftSelected.map(x=>x.identity),p.identity])} style={{position:'relative',minWidth:0,background:active?'#873353':'#292331',border:active?'1px solid #ff518e':'1px solid #ffffff30',borderRadius:12,padding:12,color:'#fff',display:'flex',flexDirection:'column',alignItems:'center',gap:6}}>{p.identity===hostId&&<small>{es?'Anfitrión':'Host'}</small>}{profiles[p.identity]?.avatar_url?<img src={profiles[p.identity].avatar_url} alt="" style={{width:48,height:48,borderRadius:'50%',objectFit:'cover'}}/>:<span style={{fontSize:30}}>👤</span>}<span style={{maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{name}</span><span>{active?'✓':'○'}</span></button>})}</div><button type="button" disabled={!giftSelected.length} onClick={()=>setGiftRecipientsOpen(false)} style={{width:'100%',marginTop:12,padding:12,border:0,borderRadius:20,background:'#d3297d',color:'#fff'}}>{es?'Confirmar':'Confirm'}</button></>:rechargeOpen?<><div style={{fontSize:14,margin:'8px 0 14px'}}>{es?'Saldo de prueba':'Demo balance'}: <span style={{color:'#f6ce70'}}>● 100,000</span></div><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{[[20,'0.29'],[70,'1.00'],[139,'1.99'],[350,'5.00'],[559,'7.99'],[700,'10.00'],[1050,'15.00'],[1400,'20.00']].map(([coins,price],i)=><button type="button" key={coins} onClick={()=>setCoinPack(i)} aria-pressed={coinPack===i} style={{minHeight:65,border:coinPack===i?'2px solid #ff398e':'1px solid #ffffff55',borderRadius:10,background:'#ffffff08',color:'#fff',padding:6}}><strong style={{color:'#f6ce70'}}>● {coins}</strong><div style={{fontSize:12,marginTop:5}}>${price}</div></button>)}<button type="button" onClick={()=>setCoinPack(8)} aria-pressed={coinPack===8} style={{minHeight:65,border:coinPack===8?'2px solid #ff398e':'1px solid #ffffff55',borderRadius:10,background:'#ffffff08',color:'#fff',padding:6}}><strong style={{fontSize:12,lineHeight:1.2,whiteSpace:'nowrap'}}>{es?'Personalizar':'Custom'}</strong><div style={{fontSize:11,marginTop:5}}>{es?'Cantidades mayores':'Larger amounts supported'}</div></button></div>{coinPack===8&&<label style={{display:'block',marginTop:12,fontSize:13}}>{es?'Cantidad de monedas':'Number of coins'}<input type="text" inputMode="numeric" value={customCoins} onChange={e=>setCustomCoins(e.target.value.replace(/[^0-9]/g,'').slice(0,9))} placeholder="5000" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:10,border:'1px solid #ffffff55',borderRadius:8,background:'#292331',color:'#fff',fontSize:16}}/><small style={{color:'#bbb'}}>{es?'Cantidad de demostración, sin cobro.':'Demo amount, no charge.'}</small></label>}<p style={{fontSize:12,color:'#bbb'}}>{es?'Precios de ejemplo en USD. Las compras aún no están disponibles.':'Example USD prices. Purchases are not available yet.'}</p></>:<>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5}}>{[1,3,5,7,10,15,18,20,25,30,100,150,200,250,300,350,400,450,475,500,500,510,520,530,540,550,560,575,590,600,600,650,700,750,800,850,900,925,950,1000,1000,1050,1100,1150,1200,1250,1300,1350,1400,1500,1600,1700,1800,1900,2000,2100,2200,2300,2400,2500,2750,3000,3250,3500,3750,4000,4250,4500,4750,5000].map((price,j)=><button key={j} type="button" disabled={j!==0||giftSending||!giftSelected.length} onClick={j===0?sendTestStar:undefined} aria-label={j===0?(es?'Enviar Estrella R':'Send R Star'):price+' '+(es?'monedas, próximamente':'coins, coming soon')} style={{minWidth:0,height:100,minHeight:100,boxSizing:'border-box',border:'1px solid #a747805e',borderRadius:10,background:'linear-gradient(150deg,#302031,#1b1524)',color:'#fff',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,padding:2}}>{j<16?<img src={"/gifts/"+["01_estrella_1.png","02_corazon_3.png","03_rosas_5.png","04_diamante_7.png","05_corona_10.png","06_cohete_15.png","07_fuego_18.png","08_arcoiris_20.png","09_trofeo_25.png","10_planeta_30.png","11_mariposa_100.png","12_leon_150.png","13_guitarra_200.png","14_motocicleta_250.png","15_delfin_300.png","16_dragon_350.png"][j]} alt="" draggable={false} style={{width:"100%",maxWidth:76,height:65,flexShrink:0,objectFit:"contain",display:"block"}}/>:<svg width="60" height="65" viewBox="0 0 24 24" fill="none" stroke={'#f6ce70'} strokeWidth="1.5" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg>}<span style={{fontSize:10,fontWeight:600,color:"#fff",maxWidth:"100%",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{j<16?(es?["Estrella R","Corazón Real","Ramo de Rosas","Diamante R","Corona VIP","Cohete R","Fuego R","Arcoíris R","Trofeo R","Planeta R","Mariposa","León dorado","Guitarra neón","Motocicleta","Delfín de cristal","Dragón esmeralda"]:["R Star","Royal Heart","Rose Bouquet","R Diamond","VIP Crown","R Rocket","R Fire","R Rainbow","R Trophy","R Planet","Butterfly","Golden Lion","Neon Guitar","Motorcycle","Crystal Dolphin","Emerald Dragon"])[j]:(es?"Regalo ":"Gift ")+(j+1)}</span><span style={{fontSize:12,color:'#f6ce70'}}>{'● '+price}{giftSelected.length>1?' × '+giftSelected.length:''}</span></button>)}</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5}}>{[1,3,5,7,10,15,18,20,25,30,100,150,200,250,300,350,400,450,475,500,500,510,520,530,540,550,560,575,590,600,600,650,700,750,800,850,900,925,950,1000,1000,1050,1100,1150,1200,1250,1300,1350,1400,1500,1600,1700,1800,1900,2000,2100,2200,2300,2400,2500,2750,3000,3250,3500,3750,4000,4250,4500,4750,5000].map((price,j)=><button key={j} type="button" disabled={j!==0||!giftSelected.length} onClick={j===0?sendTestStar:undefined} aria-label={j===0?(es?'Enviar Estrella R':'Send R Star'):price+' '+(es?'monedas, próximamente':'coins, coming soon')} style={{minWidth:0,height:100,minHeight:100,boxSizing:'border-box',border:'1px solid #a747805e',borderRadius:10,background:'linear-gradient(150deg,#302031,#1b1524)',color:'#fff',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,padding:2}}>{j<16?<img src={"/gifts/"+["01_estrella_1.png","02_corazon_3.png","03_rosas_5.png","04_diamante_7.png","05_corona_10.png","06_cohete_15.png","07_fuego_18.png","08_arcoiris_20.png","09_trofeo_25.png","10_planeta_30.png","11_mariposa_100.png","12_leon_150.png","13_guitarra_200.png","14_motocicleta_250.png","15_delfin_300.png","16_dragon_350.png"][j]} alt="" draggable={false} style={{width:"100%",maxWidth:76,height:65,flexShrink:0,objectFit:"contain",display:"block"}}/>:<svg width="60" height="65" viewBox="0 0 24 24" fill="none" stroke={'#f6ce70'} strokeWidth="1.5" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg>}<span style={{fontSize:10,fontWeight:600,color:"#fff",maxWidth:"100%",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{j<16?(es?["Estrella R","Corazón Real","Ramo de Rosas","Diamante R","Corona VIP","Cohete R","Fuego R","Arcoíris R","Trofeo R","Planeta R","Mariposa","León dorado","Guitarra neón","Motocicleta","Delfín de cristal","Dragón esmeralda"]:["R Star","Royal Heart","Rose Bouquet","R Diamond","VIP Crown","R Rocket","R Fire","R Rainbow","R Trophy","R Planet","Butterfly","Golden Lion","Neon Guitar","Motorcycle","Crystal Dolphin","Emerald Dragon"])[j]:(es?"Regalo ":"Gift ")+(j+1)}</span><span style={{fontSize:12,color:'#f6ce70'}}>{'● '+price}{giftSelected.length>1?' × '+giftSelected.length:''}</span></button>)}</div>
         </>}
         </div>
         {rechargeOpen?<button type="button" disabled style={{flexShrink:0,border:0,borderRadius:24,padding:12,background:'#c92c79',color:'#fff',opacity:.65,fontWeight:700}}>{es?'Recargar · Próximamente':'Recharge · Coming soon'}</button>:<div style={{display:'flex',alignItems:'center',justifyContent:'space-between',paddingTop:10,borderTop:'1px solid #ffffff20',flexShrink:0}}><strong>{es?'Regalos':'Gifts'}</strong><button type="button" onClick={()=>{setGiftRecipientsOpen(false);setRechargeOpen(true);}} style={{background:'#ffffff15',border:0,borderRadius:8,color:'#f6ce70',padding:'8px 12px',fontWeight:700}}>● 100,000 ›</button></div>}
