@@ -1717,10 +1717,10 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         const key=JSON.stringify([event.senderId||event.sender,event.type||'star',id]);
         const burst=bursts.get(key)||{count:0,last:now};
         burst.last=now;
-        if(burst.count<3){burst.count++;steps.push({...event,targets:[id],animationKey:event.id+':'+id});}
+        if(burst.count<10){burst.count++;steps.push({...event,targets:[id],animationKey:event.id+':'+id});}
         bursts.set(key,burst);
       }
-      if(steps.length)setGiftQueue(q=>[...q,...steps].slice(0,Math.max(q.length,14)));
+      if(steps.length)setGiftQueue(q=>[...q,...steps].slice(0,Math.max(q.length,30)));
     }
     const comboKey=JSON.stringify([event.senderId||event.sender,event.type||'star',[...event.targets].sort()]);
     setTestGift(previous=>{
