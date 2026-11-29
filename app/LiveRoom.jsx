@@ -1961,14 +1961,14 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
 .rivyza-live-stage .rivyza-live-tile video.rivyza-camera-mirrored { transform: scaleX(-1) !important; -webkit-transform: scaleX(-1) !important; }
 
 /* Option 3: host plus four square guests, chat above host only. */
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 {display:grid!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;grid-template-rows:repeat(4,minmax(0,calc((100vw - 18px) / 4))) minmax(0,1fr)!important;aspect-ratio:auto!important;height:calc(100dvh - 125px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;gap:3px!important;align-content:stretch!important;flex-shrink:0!important;overflow:hidden!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 {display:grid!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;grid-template-columns:minmax(0,70fr) minmax(0,30fr)!important;grid-template-rows:minmax(0,1fr) repeat(4,minmax(0,min(29vw,calc((100dvh - 310px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 4)))) 175px!important;aspect-ratio:auto!important;height:calc(100dvh - 125px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;gap:3px!important;align-content:stretch!important;flex-shrink:0!important;overflow:hidden!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(n) {position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;grid-column:2!important;grid-row:auto!important;align-self:stretch!important;justify-self:stretch!important;overflow:hidden!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:first-child {grid-column:1 / -1!important;grid-row:1 / 6!important;z-index:0!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 {position:relative!important;isolation:isolate;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(2) {grid-column:2!important;grid-row:1!important;z-index:2!important;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(3) {grid-column:2!important;grid-row:2!important;z-index:2!important;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(4) {grid-column:2!important;grid-row:3!important;z-index:2!important;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(5) {grid-column:2!important;grid-row:4!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(2) {grid-column:2!important;grid-row:2!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(3) {grid-column:2!important;grid-row:3!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(4) {grid-column:2!important;grid-row:4!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(5) {grid-column:2!important;grid-row:5!important;z-index:2!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square video {width:100%!important;height:100%!important;object-fit:cover!important;}
 .rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat {left:8px!important;width:calc(75% - 16px)!important;max-width:none!important;}
 .rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat > div {background:transparent!important;text-shadow:0 1px 4px #000,0 1px 8px #000!important;}
@@ -2155,7 +2155,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
     <div ref={gridRef} style={!layoutReady?{visibility:"hidden"}:undefined} className={`rivyza-live-grid rivyza-live-grid-square rivyza-live-layout-${slots} ${slots === 1 ? "rivyza-live-solo" : ""} rivyza-v356-bg-${liveBackground}`}>
       {ordered.map((t, i) => <div key={i} data-gift-recipient={t?.identity||undefined}
-        className={`rivyza-live-tile rivyza-live-square ${!t ? 'rivyza-live-vacant' : ''} ${selected === i ? 'rivyza-live-picked' : ''} ${speakers.includes(t?.identity) ? 'rivyza-v314-speaking' : ''}`}
+        className={`rivyza-live-tile rivyza-live-square ${!t ? 'rivyza-live-vacant' : ''} ${selected === i ? 'rivyza-live-picked' : ''} `}
         onClick={() => moveMode ? swap(i) : (t || moveTarget) ? chooseTile(t,i) : (isHost||isModerator) ? openSlotInvite(i) : (!publish && onRequest?.())} role='button'
         tabIndex={0}
         onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') ) { e.preventDefault(); if(moveMode) swap(i); else if(t||moveTarget) chooseTile(t,i);else if(isHost||isModerator)openSlotInvite(i);else if(!publish)onRequest?.(); } }}>
@@ -2690,7 +2690,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
 .rivyza-live-avatar-fallback>img,.rivyza-live-avatar-fallback>span{width:min(80px,76cqw,76cqh)!important;height:min(80px,76cqw,76cqh)!important;max-width:none!important;max-height:none!important;aspect-ratio:1/1;border-radius:50%;flex-shrink:0;object-fit:cover;align-items:center;justify-content:center}
 .rivyza-live-avatar-fallback>span{display:flex;background:#483251}
 .rivyza-live-avatar-fallback>span[style*="display: none"]{display:none}
-.rivyza-v314-speaking{box-shadow:inset 0 0 0 3px #70e3a0!important}.rivyza-v314-speaking:after{content:'';position:absolute;inset:0;border:3px solid #70e3a0;border-radius:inherit;pointer-events:none;z-index:3}
+
 
 /* v3.31: Apply the mirror transform directly to the LiveKit video element (including Safari). */
 
