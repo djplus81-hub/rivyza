@@ -1748,6 +1748,14 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         const solo=grid.classList.contains('rivyza-live-solo');
         return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*(solo ? .68 : .76),y:r.top-base.top+r.height*(solo ? .37 : .76)};
       });
+      const soloLayout=grid.classList.contains('rivyza-live-solo');
+      const upperTiles=Array.from(grid.querySelectorAll('.rivyza-live-tile')).slice(0,2).map(el=>el.getBoundingClientRect());
+      if(!soloLayout&&tiles.length&&upperTiles.length===2){
+        const [a,b]=upperTiles;
+        const x=(a.right+b.left)/2-base.left;
+        const y=(Math.max(a.top,b.top)+Math.min(a.bottom,b.bottom))/2-base.top;
+        tiles.splice(0,tiles.length,{id:tiles[0].id,x,y});
+      }
       setGiftGeometry({stage,tiles,size:grid.classList.contains('rivyza-live-solo')?Math.min(base.width*.72,340):Math.min(base.width*1.25,520),noticeY:grid.classList.contains('rivyza-live-solo')?Math.max(g.top+12,Math.min(g.top+g.height*.52,(chatBox?.top??g.bottom)-60)):g.bottom+8,noticeX:g.left+4});
     };
     measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);if(chatRef.current)observer.observe(chatRef.current);
