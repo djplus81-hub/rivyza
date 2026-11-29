@@ -129,7 +129,7 @@ function RivyzaLevelBadge({level=0,size=76}){
 }
 function RivyzaChristmas({supabase,userId,own=false,lang}){
  const [enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[season,setSeason]=useState(false);
- useEffect(()=>{const tick=()=>{const d=new Date();setSeason(d>=new Date(2026,11,1)&&d<new Date(2027,0,1));};tick();const t=setInterval(tick,10000);return()=>clearInterval(t);},[]);
+ useEffect(()=>{const tick=()=>{const d=new Date();setSeason(d>=new Date(2026,10,28)&&d<new Date(2027,0,1));};tick();const t=setInterval(tick,10000);return()=>clearInterval(t);},[]);
  useEffect(()=>{let alive=true;setEnabled(false);if(userId&&season)supabase.from("rivyza_christmas_2026").select("enabled").eq("user_id",userId).maybeSingle().then(({data})=>{if(alive)setEnabled(!!data?.enabled);});return()=>{alive=false;};},[userId,season,supabase]);
  if(!season)return null;
  const toggle=async()=>{if(!own||busy)return;setBusy(true);try{const {error}=await supabase.from("rivyza_christmas_2026").upsert({user_id:userId,enabled:!enabled});if(error)throw error;setEnabled(!enabled);}catch(e){alert("No se pudo guardar / Could not save");}finally{setBusy(false);}};
