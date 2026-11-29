@@ -1746,7 +1746,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       const tiles=Array.from(grid.querySelectorAll('[data-gift-recipient]')).filter(el=>(activeGift?.targets||[]).includes(el.dataset.giftRecipient)).map(el=>{
         const r=el.getBoundingClientRect();
         const solo=grid.classList.contains('rivyza-live-solo');
-        return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*(solo ? .68 : .76),y:r.top-base.top+r.height*(solo ? .52 : .76)};
+        return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*(solo ? .68 : .76),y:r.top-base.top+r.height*(solo ? .37 : .76)};
       });
       setGiftGeometry({stage,tiles,size:grid.classList.contains('rivyza-live-solo')?Math.min(base.width*.72,340):Math.min(base.width*1.25,520),noticeY:grid.classList.contains('rivyza-live-solo')?Math.max(g.top+12,Math.min(g.top+g.height*.52,(chatBox?.top??g.bottom)-60)):g.bottom+8,noticeX:g.left+4});
     };
