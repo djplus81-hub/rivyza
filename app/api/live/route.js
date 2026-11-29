@@ -44,7 +44,9 @@ function roomService() {
 async function liveParticipant(roomId, guestId) {
   return (await roomService().listParticipants(`rivyza-${roomId}`)).find(p => p.identity === guestId);
 }
+function cameraCapacity(slots) { return slots === 3 ? 5 : slots; }
 function effectivePositions(metadata, members, hostId, slots) {
+  slots = cameraCapacity(slots);
   const ids = [...new Set([hostId,...members.filter(p=>p.permission?.canPublish).map(p=>p.identity)])].sort((a,b)=>a===hostId?-1:b===hostId?1:a.localeCompare(b));
   const result={}, used=new Set();
   for(const [id,n] of Object.entries(metadata.rivyzaLayout?.positions||{})){if(Number.isInteger(n)&&n>=0&&n<slots&&!used.has(n)){result[id]=n;used.add(n);}}
@@ -363,7 +365,7 @@ export async function POST(req) {
       // Include host even during a brief connection gap.
       ids.add(room.host_id);
       const clean = Object.fromEntries(Object.entries(positions).filter(([id])=>ids.has(id)||Object.hasOwn(previous.positions||{},id)));
-      if (Object.values(clean).some(n=>!Number.isInteger(n)||n<0||n>=slots) || new Set(Object.values(clean)).size !== Object.values(clean).length) return json({error:'Posiciones inválidas'},400);
+      if (Object.values(clean).some(n=>!Number.isInteger(n)||n<0||n>=cameraCapacity(slots)) || new Set(Object.values(clean)).size !== Object.values(clean).length) return json({error:'Posiciones inválidas'},400);
       if (!isHost && (slots !== previous.slots || (clean[room.host_id] ?? 0) !== (previous.positions[room.host_id] ?? 0))) return json({error:'Solo el dueño puede mover su cámara o cambiar la cantidad'},403);
       const layout={...previous,slots,positions:clean};
       await svc.updateRoomMetadata(`rivyza-${room.id}`, JSON.stringify({...metadata,rivyzaLayout:layout}));
@@ -454,7 +456,7 @@ export async function POST(req) {
       const [info]=await svc.listRooms([`rivyza-${room.id}`]);
       let metadata={};try{metadata=JSON.parse(info?.metadata||'{}');}catch{}
       const occupied=new Set(members.filter(p=>p.permission?.canPublish).map(p=>p.identity));occupied.add(room.host_id);
-      if(occupied.size >= (metadata.rivyzaLayout?.slots||10)) return json({error:'No hay cámaras disponibles'},409);
+      if(occupied.size >= cameraCapacity(metadata.rivyzaLayout?.slots||10)) return json({error:'No hay cámaras disponibles'},409);
       const {error:requestError}=await db.from('rivyza_live_camera_requests').upsert({room_id:room.id,user_id:uid,status:'pending'},{onConflict:'room_id,user_id'});
       if(requestError) throw requestError;
       const {error}=await db.rpc('rivyza_live_approve_camera_server',{p_room:room.id,p_guest:uid});
@@ -472,7 +474,7 @@ export async function POST(req) {
         const guest=await liveParticipant(room.id,target);
         if(!guest || guest.permission?.canPublish) return json({error:'Espectador no disponible'},409);
         const slot = input.slot ?? null;
-        if(slot!==null){const svc=roomService();const [info]=await svc.listRooms([`rivyza-${room.id}`]);let meta={};try{meta=JSON.parse(info?.metadata||'{}')}catch{}const count=meta.rivyzaLayout?.slots||10;const members=await svc.listParticipants(`rivyza-${room.id}`);if(!Number.isInteger(slot)||slot<0||slot>=count||Object.values(effectivePositions(meta,members,room.host_id,count)).includes(slot))return json({error:'Cámara no disponible'},409);}
+        if(slot!==null){const svc=roomService();const [info]=await svc.listRooms([`rivyza-${room.id}`]);let meta={};try{meta=JSON.parse(info?.metadata||'{}')}catch{}const count=cameraCapacity(meta.rivyzaLayout?.slots||10);const members=await svc.listParticipants(`rivyza-${room.id}`);if(!Number.isInteger(slot)||slot<0||slot>=count||Object.values(effectivePositions(meta,members,room.host_id,count)).includes(slot))return json({error:'Cámara no disponible'},409);}
         const {data,error}=await db.from('rivyza_live_invites').upsert({room_id:room.id,guest_id:target,inviter_id:uid,participant_sid:guest.sid,slot_index:slot,id:crypto.randomUUID(),expires_at:new Date(Date.now()+120000).toISOString(),used:false},{onConflict:'room_id,guest_id'}).select('id').single();
         if(error) throw error;
         return json({inviteId:data.id});
@@ -487,7 +489,7 @@ export async function POST(req) {
         const svc=roomService();
         const [info]=await svc.listRooms([`rivyza-${room.id}`]);
         let metadata={};try{metadata=JSON.parse(info?.metadata||'{}');}catch{}
-        const slots=metadata.rivyzaLayout?.slots||10;
+        const slots=cameraCapacity(metadata.rivyzaLayout?.slots||10);
         const members=await svc.listParticipants(`rivyza-${room.id}`);
         const occupied=new Set(members.filter(p=>p.permission?.canPublish).map(p=>p.identity));occupied.add(room.host_id);
         if(occupied.size>=slots) return json({error:'No hay cámaras disponibles'},409);
@@ -506,8 +508,8 @@ export async function POST(req) {
       }
       if(inv.slot_index!=null){
         const svc=roomService();const [info]=await svc.listRooms([`rivyza-${room.id}`]);let meta={};try{meta=JSON.parse(info?.metadata||'{}')}catch{}
-        const slots=meta.rivyzaLayout?.slots||10;const members=await svc.listParticipants(`rivyza-${room.id}`);const positions=effectivePositions(meta,members.filter(p=>p.identity!==uid),room.host_id,slots);
-        if(inv.slot_index<slots&&!Object.values(positions).includes(inv.slot_index)){positions[uid]=inv.slot_index;await svc.updateRoomMetadata(`rivyza-${room.id}`,JSON.stringify({...meta,rivyzaLayout:{slots,positions}}));}
+        const layoutSlots=meta.rivyzaLayout?.slots||10;const slots=cameraCapacity(layoutSlots);const members=await svc.listParticipants(`rivyza-${room.id}`);const positions=effectivePositions(meta,members.filter(p=>p.identity!==uid),room.host_id,slots);
+        if(inv.slot_index<slots&&!Object.values(positions).includes(inv.slot_index)){positions[uid]=inv.slot_index;await svc.updateRoomMetadata(`rivyza-${room.id}`,JSON.stringify({...meta,rivyzaLayout:{...meta.rivyzaLayout,slots:layoutSlots,positions}}));}
       }
       return json({ok:true});
     }
@@ -562,7 +564,7 @@ export async function POST(req) {
       const {data:approved,error:approvedError} = await db.from('rivyza_live_camera_requests').select('user_id').eq('room_id',room.id).eq('status','approved');
       if (approvedError) throw approvedError;
       for (const row of approved || []) if (memberIds.has(row.user_id)) occupied.add(row.user_id);
-      if (occupied.size >= (metadata.rivyzaLayout?.slots || 10)) return json({error:'Todas las cámaras están ocupadas. La solicitud sigue pendiente.'},409);
+      if (occupied.size >= cameraCapacity(metadata.rivyzaLayout?.slots || 10)) return json({error:'Todas las cámaras están ocupadas. La solicitud sigue pendiente.'},409);
       // Authorization is verified above. The service-role-only RPC serializes approvals.
       const { error } = await db.rpc('rivyza_live_approve_camera_server', { p_room: room.id, p_guest: input.guestId });
       if (error) throw error;
