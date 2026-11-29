@@ -10,7 +10,7 @@ export async function GET(req){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
  const auth=createClient(url,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data,error}=await auth.auth.getUser(token.slice(7));
- if(error||data.user?.id!==OWNER)return reply({error:'No autorizado'},403);
+ if(error||![OWNER,'0281f14b-3f59-4db1-87a9-da5f4b437b43'].includes(data.user?.id))return reply({error:'No autorizado'},403);
  const db=createClient(url,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  const [users,live,profiles,rooms,gifts]=await Promise.all([
  db.from('profiles').select('id',{count:'exact',head:true}),
@@ -20,7 +20,7 @@ export async function GET(req){
  db.from('rivyza_live_test_gifts').select('event_id',{count:'exact',head:true})
  ]);
  if([users,live,profiles,rooms,gifts].some(q=>q.error))return reply({error:'No se pudieron consultar las estadísticas'},500);
- return reply({users:users.count,live:live.count,profiles:profiles.data,rooms:rooms.data,testGifts:gifts.count});
+ return reply({role:data.user.id===OWNER?'owner':'moderator',users:users.count,live:live.count,profiles:profiles.data,rooms:rooms.data,testGifts:gifts.count});
  }catch{return reply({error:'Servicio no disponible'},500);}
 }
 
@@ -31,7 +31,7 @@ export async function POST(req){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
  const auth=createClient(url,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data,error}=await auth.auth.getUser(token.slice(7));
- if(error||data.user?.id!==OWNER)return reply({error:'No autorizado'},403);
+ if(error||![OWNER,'0281f14b-3f59-4db1-87a9-da5f4b437b43'].includes(data.user?.id))return reply({error:'No autorizado'},403);
  const input=await req.json();
  if(input.action!=='live_warning'||!/^([a-f0-9-]{36})$/i.test(input.roomId||''))return reply({error:'Solicitud inválida'},400);
  const message=String(input.message||'').trim();
