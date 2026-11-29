@@ -4622,7 +4622,7 @@ async function applyPostCrop(){
       <section className="profile-hero compact-profile">
         <div className="profile-heading-row">
           <div className="profile-heading-copy">
-            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%"}}>{viewedProfile.display_name||viewedProfile.username||"Usuario"}</h1>
+            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{viewedProfile.display_name||viewedProfile.username||"Usuario"}</h1>
             <div className="public-handle">@{viewedProfile.username||"usuario"}</div>{adminOwner&&publicStrikeCount>0&&<div className="rivyza-public-strikes" title="Infracciones activas de las normas de RIVYZA">{Array.from({length:Math.min(3,publicStrikeCount)},(_,i)=><span key={i}>✖</span>)} <small>{publicStrikeCount} infracción{publicStrikeCount===1?"":"es"} activa{publicStrikeCount===1?"":"s"} de RIVYZA</small></div>}
             {viewedProfile.show_country && viewedProfile.country_code && (
               <div className="profile-country">
@@ -4802,7 +4802,7 @@ async function applyPostCrop(){
         <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",columnGap:12,rowGap:10,alignItems:"center"}}>
         <div className="profile-heading-row" style={{display:"contents"}}> 
           <div className="profile-heading-copy">
-            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%"}}>{profile?.display_name||"DJ Plus"}</h1>
+            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{profile?.display_name||"DJ Plus"}</h1>
             <div className="public-handle">@{profile?.username||"DJPLUS"}</div>
             {profile?.show_country && profile?.country_code && (
               <div className="profile-country">
