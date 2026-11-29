@@ -1745,9 +1745,10 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       const base=stage.getBoundingClientRect(),g=grid.getBoundingClientRect(),chatBox=chatRef.current?.getBoundingClientRect();
       const tiles=Array.from(grid.querySelectorAll('[data-gift-recipient]')).filter(el=>(activeGift?.targets||[]).includes(el.dataset.giftRecipient)).map(el=>{
         const r=el.getBoundingClientRect();
-        return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*.76,y:r.top-base.top+r.height*.76};
+        const solo=grid.classList.contains('rivyza-live-solo');
+        return {id:el.dataset.giftRecipient,x:r.left-base.left+r.width*(solo ? .68 : .76),y:r.top-base.top+r.height*(solo ? .52 : .76)};
       });
-      setGiftGeometry({stage,tiles,size:Math.min(base.width*1.25,520),noticeY:g.bottom+8,noticeX:g.left+4});
+      setGiftGeometry({stage,tiles,size:grid.classList.contains('rivyza-live-solo')?Math.min(base.width*.72,340):Math.min(base.width*1.25,520),noticeY:grid.classList.contains('rivyza-live-solo')?Math.max(g.top+12,Math.min(g.top+g.height*.52,(chatBox?.top??g.bottom)-60)):g.bottom+8,noticeX:g.left+4});
     };
     measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);if(chatRef.current)observer.observe(chatRef.current);
     const mutation=new MutationObserver(measure);mutation.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['data-gift-recipient','class']});
@@ -2867,6 +2868,16 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
 
 .rivyza-live-stage .rivyza-v344-like-hint{background:radial-gradient(ellipse at top,#50204f,#171126 80%)!important;box-shadow:inset 0 0 0 1px #d58bf0,0 0 9px #b82dce55!important}
 .rivyza-live-stage .rivyza-v344-like-heart{color:#ff4baf;filter:drop-shadow(0 0 4px #ff249e)}
+`}</style>
+    <style>{`/* Solo LIVE immersive presentation; keep header, keyboard and other layouts intact. */
+.rivyza-live-stage:has(.rivyza-live-grid.rivyza-live-solo){padding:0!important;gap:0!important;}
+.rivyza-live-stage:has(.rivyza-live-solo) .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-solo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-solo > .rivyza-live-tile.rivyza-live-square:first-child{border:0!important;border-radius:0!important;}
+.rivyza-live-stage:has(.rivyza-live-solo) .rivyza-v314-chat{height:clamp(165px,29dvh,260px)!important;max-height:34dvh!important;width:min(80vw,390px)!important;background:transparent!important;scrollbar-width:none;}
+.rivyza-live-stage:has(.rivyza-live-solo) .rivyza-v314-chat > div:not(.rivyza-private-welcome){background:transparent!important;box-shadow:none!important;border:0!important;text-shadow:0 1px 4px #000,0 0 7px #0009!important;}
+.rivyza-live-stage:has(.rivyza-live-solo) .rivyza-live-bottom-bar.rivyza-v32-toolbar{background:transparent!important;box-shadow:none!important;}
+.rivyza-live-stage:has(.rivyza-live-solo) .rivyza-v32-toolbar .rivyza-v32-icon{background:rgba(15,12,22,.48)!important;box-shadow:none!important;}
+.rivyza-live-stage:has(.rivyza-live-solo) .rivyza-v314-comment-form .rivyza-v32-comment{background:rgba(15,12,22,.52)!important;box-shadow:none!important;}
 `}</style>
     <header className="rivyza-live-top rivyza-v32-header"><button type="button" onClick={roomId && session?.host ? () => setConfirmStop(true) : roomId ? leave : onExit} style={roomId && session?.host ? {color:'#ff7474',fontSize:11,fontWeight:700,padding:'4px 3px',whiteSpace:'nowrap'} : undefined}>{roomId && session?.host ? `⏻ ${translations[lang].end}` : roomId ? translations[lang].leaveLive : (lang === 'es' ? '← Volver' : '← Back')}</button><strong className="rivyza-live-header-center">RIVYZA <span>LIVE</span></strong></header>
     {error && <div className="rivyza-v32-toast rivyza-v355-toast" role="status" title={error}><span>{/^load failed$/i.test(error.trim()) ? "No se pudo cargar" : error}</span><button type="button" onClick={() => setError('')} aria-label="Cerrar aviso">✕</button></div>}
