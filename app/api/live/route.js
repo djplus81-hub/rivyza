@@ -67,6 +67,19 @@ export async function GET(req) {
     if (!auth) return json({ error: 'Inicia sesión' }, 401);
     const db = adminClient();
     const params = new URL(req.url).searchParams;
+    if (params.get('mode') === 'gift_senders') {
+      const room=await getRoom(db,params.get('room'));
+      const recipient=params.get('recipient');
+      if(!room||room.status!=='live')return json({error:'El LIVE ya terminó'},404);
+      if(!recipient||!(/^[a-f0-9-]{36}$/i).test(recipient))return json({error:'Destinatario inválido'},400);
+      const {data:blocked,error:be}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',auth.user.id).maybeSingle();
+      if(be)throw be;if(blocked)return json({error:'No autorizado'},403);
+      const members=await roomService().listParticipants(`rivyza-${room.id}`);
+      if(!members.some(p=>p.identity===auth.user.id))return json({error:'No autorizado'},403);
+      const {data,error}=await db.rpc('rivyza_live_gift_senders',{p_room:room.id,p_recipient:recipient});
+      if(error)throw error;
+      return json({senders:data||[]});
+    }
     if (params.get('mode') === 'gift_totals') {
       const room=await getRoom(db,params.get('room'));
       if(!room||room.status!=='live')return json({error:'El LIVE ya terminó'},404);
