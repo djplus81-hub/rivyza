@@ -1973,7 +1973,8 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
 .rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat {left:8px!important;width:calc(75% - 16px)!important;max-width:none!important;}
 .rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat > div {background:transparent!important;text-shadow:0 1px 4px #000,0 1px 8px #000!important;}
 .rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat .rivyza-private-welcome {background:rgba(96,44,105,.85)!important;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:first-child::after {content:'';position:absolute;inset: auto 0 0;height:32%;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none;z-index:1;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:first-child::before {content:'';position:absolute;inset: auto 0 0;height:32%;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none;z-index:1;} 
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square.rivyza-v314-speaking::after {inset:0!important;width:auto!important;height:auto!important;background:none!important;box-sizing:border-box!important;z-index:3!important;}
 
 /* Four-camera mode: equal square tiles in two full-width rows. */
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-4:not(.rivyza-live-solo) {
