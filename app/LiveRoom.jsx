@@ -1688,7 +1688,13 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const [pendingGiftCount,setPendingGiftCount]=useState(0);
   const giftSendChain=useRef(Promise.resolve());
   const acceptTestGift=useCallback((event,preview=false)=>{
-    if(!preview&&event?.id)setGiftQueue(q=>q.some(x=>x.id===event.id)?q:[...q,event]);
+    if(!preview&&event?.id){
+      const selected=new Set(event.targets||[]);
+      const orderedIds=Array.from(gridRef.current?.querySelectorAll('[data-gift-recipient]')||[]).map(el=>el.dataset.giftRecipient).filter(id=>selected.has(id));
+      const targets=[...new Set([...orderedIds,...selected])];
+      const steps=targets.map(id=>({...event,targets:[id],animationKey:event.id+':'+id}));
+      setGiftQueue(q=>q.some(x=>x.id===event.id)?q:[...q,...steps]);
+    }
     if(!event?.id||seenGiftIds.current.has(event.id))return;
     seenGiftIds.current.add(event.id);
     if(seenGiftIds.current.size>2048)seenGiftIds.current.delete(seenGiftIds.current.values().next().value);
@@ -1706,7 +1712,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   },[activeGift]);
   const [giftGeometry,setGiftGeometry]=useState(null);
   useEffect(()=>{
-    if(!testGift){setGiftGeometry(null);return;}
+    if(!testGift&&!activeGift){setGiftGeometry(null);return;}
     const grid=gridRef.current,stage=grid?.closest('.rivyza-live-stage');
     if(!grid||!stage)return;
     const measure=()=>{
@@ -2100,8 +2106,8 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
           return <span key={i} className="rivyza-v358-particle" style={{left:`${x}%`,top:`${y}%`,fontSize:`${size}px`,animationDuration:`${duration}s`,animationDelay:`-${fract(i*.731)*duration}s`,opacity:.5+fract(i*.293)*.48}}>{symbol}</span>;
         })}
       </div>,document.querySelector('.rivyza-live-stage'))}
-    {testGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
-      {activeGift&&giftGeometry.tiles.map(p=><img alt="" key={activeGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/'+(activeGift.type==='diamond'?'R%20Diamond.gif':activeGift.type==='rose'?'Rose%20Bouauet.gif':activeGift.type==='heart'?'02_corazon_3.gif':'R%20star.gif')+'?play='+encodeURIComponent(activeGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size*(activeGift.type==='star'?0.84375:activeGift.type==='heart'?0.63:activeGift.type==='rose'?0.65:1),height:giftGeometry.size*(activeGift.type==='star'?0.84375:activeGift.type==='heart'?0.63:activeGift.type==='rose'?0.65:1),transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
+    {activeGift&&giftGeometry&&createPortal(<div style={{position:'absolute',inset:0,zIndex:56,pointerEvents:'none',overflow:'visible'}}>
+      {activeGift&&giftGeometry.tiles.filter(p=>activeGift.targets.includes(p.id)).map(p=><img alt="" key={activeGift.animationKey||activeGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/'+(activeGift.type==='diamond'?'R%20Diamond.gif':activeGift.type==='rose'?'Rose%20Bouauet.gif':activeGift.type==='heart'?'02_corazon_3.gif':'R%20star.gif')+'?play='+encodeURIComponent(activeGift.animationKey||activeGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size*(activeGift.type==='star'?0.84375:activeGift.type==='heart'?0.63:activeGift.type==='rose'?0.65:1),height:giftGeometry.size*(activeGift.type==='star'?0.84375:activeGift.type==='heart'?0.63:activeGift.type==='rose'?0.65:1),transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
     </div>,giftGeometry.stage)}
     {testGift&&giftGeometry&&createPortal(<div key={testGift.noticeId} role="status" style={{position:'fixed',zIndex:2147481901,pointerEvents:'none',top:giftGeometry.noticeY,left:giftGeometry.noticeX,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src={testGift.type==='diamond'?"/gifts/04_diamante_7.png":testGift.type==='rose'?"/gifts/03_rosas_5.png":testGift.type==='heart'?"/gifts/02_corazon_3.png":"/gifts/01_estrella_1.png"} alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {testGift.type==='diamond'?(es?'envió un Diamante R':'sent an R Diamond'):testGift.type==='rose'?(es?'envió un Ramo de Rosas':'sent a Rose Bouquet'):testGift.type==='heart'?(es?'envió un Corazón Real':'sent a Royal Heart'):(es?'envió una Estrella R':'sent an R Star')} <strong style={{color:'#ffcf55',whiteSpace:'nowrap'}}>X{testGift.count}</strong></span></div>,document.body)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} />
