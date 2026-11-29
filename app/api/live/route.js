@@ -44,7 +44,7 @@ function roomService() {
 async function liveParticipant(roomId, guestId) {
   return (await roomService().listParticipants(`rivyza-${roomId}`)).find(p => p.identity === guestId);
 }
-function cameraCapacity(slots) { return slots === 3 ? 4 : slots; }
+function cameraCapacity(slots) { return slots === 3 ? 7 : slots; }
 function effectivePositions(metadata, members, hostId, slots) {
   slots = cameraCapacity(slots);
   const ids = [...new Set([hostId,...members.filter(p=>p.permission?.canPublish).map(p=>p.identity)])].sort((a,b)=>a===hostId?-1:b===hostId?1:a.localeCompare(b));
