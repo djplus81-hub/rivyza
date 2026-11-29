@@ -23,3 +23,25 @@ export async function GET(req){
  return reply({users:users.count,live:live.count,profiles:profiles.data,rooms:rooms.data,testGifts:gifts.count});
  }catch{return reply({error:'Servicio no disponible'},500);}
 }
+
+export async function POST(req){
+ try{
+ const token=req.headers.get('authorization')||'';
+ if(!token.startsWith('Bearer '))return reply({error:'No autorizado'},401);
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const auth=createClient(url,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data,error}=await auth.auth.getUser(token.slice(7));
+ if(error||data.user?.id!==OWNER)return reply({error:'No autorizado'},403);
+ const input=await req.json();
+ if(input.action!=='live_warning'||!/^([a-f0-9-]{36})$/i.test(input.roomId||''))return reply({error:'Solicitud inválida'},400);
+ const message=String(input.message||'').trim();
+ if(!message||message.length>400)return reply({error:'Mensaje inválido'},400);
+ const db=createClient(url,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data:room,error:re}=await db.from('rivyza_live_rooms').select('id,status').eq('id',input.roomId).maybeSingle();
+ if(re||room?.status!=='live')return reply({error:'LIVE no disponible'},404);
+ const {RoomServiceClient}=await import('livekit-server-sdk');
+ const svc=new RoomServiceClient(process.env.LIVEKIT_URL.replace(/^wss:/,'https:').replace(/^ws:/,'http:'),process.env.LIVEKIT_API_KEY,process.env.LIVEKIT_API_SECRET);
+ await svc.sendData('rivyza-'+room.id,new TextEncoder().encode(JSON.stringify({message,expiresAt:Date.now()+30000})),0,{topic:'rivyza-official-warning-v1'});
+ return reply({ok:true});
+ }catch{return reply({error:'No se pudo enviar el aviso'},500);}
+}
