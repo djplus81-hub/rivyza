@@ -1074,21 +1074,13 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       setFlipping(false);
     }
   }
-  const [soundReady, setSoundReady] = useState(()=>room.canPlaybackAudio===true);
   useEffect(()=>{
-    const sync=()=>setSoundReady(room.canPlaybackAudio===true);
-    const unlock=()=>{if(room.canPlaybackAudio!==true)room.startAudio().then(sync).catch(()=>{});};
-    room.on(RoomEvent.AudioPlaybackStatusChanged,sync);
-    room.on(RoomEvent.Connected,sync);
+    const unlock=()=>{if(room.canPlaybackAudio!==true)room.startAudio().catch(()=>{});};
     document.addEventListener('click',unlock,true);
     document.addEventListener('touchend',unlock,true);
-    sync();unlock();
-    return()=>{room.off(RoomEvent.AudioPlaybackStatusChanged,sync);room.off(RoomEvent.Connected,sync);document.removeEventListener('click',unlock,true);document.removeEventListener('touchend',unlock,true);};
+    unlock();
+    return()=>{document.removeEventListener('click',unlock,true);document.removeEventListener('touchend',unlock,true);};
   },[room]);
-  async function activateAudio() {
-    try { await room.startAudio(); setSoundReady(room.canPlaybackAudio===true); }
-    catch (e) { onError(e?.message || "Audio could not be enabled"); }
-  }
   useEffect(() => {
     const speaking = list => setSpeakers(list.map(p=>p.identity));
     room.on(RoomEvent.ActiveSpeakersChanged, speaking);
@@ -2479,7 +2471,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     </div>}
     {mediaRequest && publish && <div role="dialog" aria-modal="true" style={{position:'fixed',inset:0,zIndex:9999,background:'#0009',display:'grid',placeItems:'center',padding:20}}><div style={{background:'#251a32',color:'white',padding:20,borderRadius:16,maxWidth:340,width:'100%',textAlign:'center'}}><strong>{mediaRequest.kind==='mic'?(lang==='es'?'Activa tu micrófono':'Enable your microphone'):(lang==='es'?'Activa tu cámara':'Enable your camera')}</strong><p>{mediaRequest.from} {lang==='es'?'te solicita que lo actives.':'asks you to enable it.'}</p><div style={{display:'flex',gap:12,justifyContent:'center'}}><button type="button" onClick={()=>respondMedia(false)}>{lang==='es'?'Ahora no':'Not now'}</button><button type="button" onClick={()=>respondMedia(true)}>{lang==='es'?'Activar':'Enable'}</button></div></div></div>}
     <RoomAudioRenderer />
-    {!soundReady && <button type="button" className="rivyza-live-enable-audio" style={{background:"linear-gradient(110deg,#0866d9,#7338d5 55%,#d62991)",border:"1px solid #a9caff",color:"#fff",borderRadius:24,boxShadow:"0 3px 14px #367bff55",padding:"9px 15px",fontSize:13,fontWeight:700}} onClick={activateAudio}>🔊 {tr.activateAudio}</button>}
+
   </>;
 }
 
