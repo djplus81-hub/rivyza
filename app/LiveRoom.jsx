@@ -1702,9 +1702,9 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const giftSendChain=useRef(Promise.resolve());
   const giftBurstRef=useRef(new Map());
   const acceptTestGift=useCallback((event,preview=false)=>{
-    if(!event?.id||seenGiftIds.current.has(event.id))return;
-    seenGiftIds.current.add(event.id);
-    if(seenGiftIds.current.size>2048)seenGiftIds.current.delete(seenGiftIds.current.values().next().value);
+    if(!event?.id)return;
+    const alreadyNotified=seenGiftIds.current.has(event.id);
+    if(preview&&alreadyNotified)return;
     const now=Date.now();
     if(!preview){
       const selected=new Set(event.targets||[]);
@@ -1722,6 +1722,9 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       }
       if(steps.length)setGiftQueue(q=>[...q,...steps].slice(0,Math.max(q.length,30)));
     }
+    if(alreadyNotified)return;
+    seenGiftIds.current.add(event.id);
+    if(seenGiftIds.current.size>2048)seenGiftIds.current.delete(seenGiftIds.current.values().next().value);
     const comboKey=JSON.stringify([event.senderId||event.sender,event.type||'star',[...event.targets].sort()]);
     setTestGift(previous=>{
       const same=previous?.comboKey===comboKey&&now-previous.receivedAt<=10000;
