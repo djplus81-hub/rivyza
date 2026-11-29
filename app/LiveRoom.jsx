@@ -1075,6 +1075,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     return () => room.off(RoomEvent.ActiveSpeakersChanged,speaking);
   }, [room]);
   const [slots, setSlots] = useState(10);
+  const cameraCount = slots === 3 ? 5 : slots;
   const [layoutReady,setLayoutReady]=useState(false);
   const [, refreshCapacity] = useState(0);
   useEffect(() => {
@@ -1093,7 +1094,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const occupiedCameraIds = new Set(participants.filter(p => p.permissions?.canPublish).map(p => p.identity));
   occupiedCameraIds.add(hostId);
   if (publish) occupiedCameraIds.add(room.localParticipant.identity);
-  const camerasFull = occupiedCameraIds.size >= slots;
+  const camerasFull = occupiedCameraIds.size >= cameraCount;
   const fullMessage = lang === 'es' ? 'Todas las cámaras están ocupadas. Tu solicitud seguirá pendiente hasta que se libere un espacio.' : 'All camera slots are full. Your request will remain pending until a slot opens.';
   useEffect(() => {
     if (slots !== 14) { setChatBoundary(null); return; }
@@ -1848,10 +1849,12 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   });
   async function broadcastLayout(nextPositions, nextSlots = slots) {
     const normalized = {}, used = new Set();
+    const capacity = nextSlots === 3 ? 5 : nextSlots;
+    if(nextSlots===3 && hostId){normalized[hostId]=0;used.add(0);}
     const candidates = {...stableSlotsRef.current.slots,...positions,...nextPositions};
     const ids = [...new Set([...Object.keys(nextPositions),hostId,...ordered.filter(Boolean).map(p=>p.identity),...Object.keys(candidates)])].filter(Boolean);
-    for(const id of ids){const n=candidates[id];if(Number.isInteger(n)&&n>=0&&n<nextSlots&&!used.has(n)){normalized[id]=n;used.add(n);}}
-    for(const id of ids){if(normalized[id]!==undefined)continue;const n=Array.from({length:nextSlots},(_,i)=>i).find(i=>!used.has(i));if(n!==undefined){normalized[id]=n;used.add(n);}}
+    for(const id of ids){const n=candidates[id];if(normalized[id]===undefined&&Number.isInteger(n)&&n>=0&&n<capacity&&!used.has(n)){normalized[id]=n;used.add(n);}}
+    for(const id of ids){if(normalized[id]!==undefined)continue;const n=Array.from({length:capacity},(_,i)=>i).find(i=>!used.has(i));if(n!==undefined){normalized[id]=n;used.add(n);}}
     try { const result=await onModerate('layout', {positions:normalized, slots:nextSlots}); if(result?.layout){setSlots(result.layout.slots);setPositions(result.layout.positions);setLayoutReady(true);} }
     catch(e) { onError(e.message); }
   }
@@ -1864,7 +1867,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   }
   const shown = [...participants].filter(p => p.identity === hostId || p.permissions?.canPublish)
     .sort((a,b) => (a.identity === hostId ? -1 : b.identity === hostId ? 1 : a.identity.localeCompare(b.identity)));
-  const ordered = Array(slots).fill(null);
+  const ordered = Array(cameraCount).fill(null);
   const trackById = new Map(tracks.map(t => [t.participant.identity, t]));
   const remembered = layoutReady ? {...positions} : stableSlotsRef.current.slots;
   stableSlotsRef.current.slots=remembered;
@@ -1873,17 +1876,17 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   // Metadata positions take priority, including host/guest movements made by moderators.
   // Keep disconnected identities in the reservation map, not just active LiveKit participants.
   for (const [id, index] of Object.entries(positions)) {
-    if (Number.isInteger(index) && index >= 0 && index < slots) {
+    if (Number.isInteger(index) && index >= 0 && index < cameraCount) {
       for (const other of Object.keys(remembered)) if (other !== id && remembered[other] === index && positions[other] !== index) delete remembered[other];
       remembered[id] = index;
     }
   }
-  if (hostId && remembered[hostId] === undefined) remembered[hostId] = 0;
+  if (hostId && (slots===3 || remembered[hostId] === undefined)) { if(slots===3) for(const id of Object.keys(remembered)) if(id!==hostId&&remembered[id]===0) delete remembered[id]; remembered[hostId] = 0; }
   const placed = new Set();
   const occupied = new Set();
   for (const t of shown) {
     const index = remembered[t.identity];
-    if (Number.isInteger(index) && index >= 0 && index < slots && !occupied.has(index)) {
+    if (Number.isInteger(index) && index >= 0 && index < cameraCount && !occupied.has(index)) {
       ordered[index] = t;
       occupied.add(index);
       placed.add(t.identity);
@@ -1891,7 +1894,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   }
   // Reserve every remembered slot, even when its occupant is temporarily absent.
   const reserved = new Set(Object.entries(remembered)
-    .filter(([id,index]) => Number.isInteger(index) && index >= 0 && index < slots && !shown.some(p => p.identity === id))
+    .filter(([id,index]) => Number.isInteger(index) && index >= 0 && index < cameraCount && !shown.some(p => p.identity === id))
     .map(([,index]) => index));
   for (const t of shown) {
     if (placed.has(t.identity)) continue;
@@ -1956,6 +1959,14 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     {quickId && createPortal(<div className="rv-quick-backdrop" onClick={()=>{if(!quickBusy)setQuickId(null)}}><section className="rv-quick-sheet" role="dialog" aria-modal="true" aria-label={es?'Perfil rápido':'Quick profile'} onClick={e=>e.stopPropagation()}><div className="rv-quick-handle"/><button className="rv-quick-close" onClick={()=>setQuickId(null)} disabled={quickBusy} aria-label={es?'Cerrar':'Close'}>×</button>{quickData?<><div className="rv-quick-head"><button className="rv-chat-avatar rv-quick-avatar" disabled={quickBusy} aria-label={es?'Abrir perfil':'Open profile'} onClick={()=>{setQuickId(null);onViewProfile?.(quickId)}}>{chatAvatar(quickData,quickData.display_name)}</button><div className="rv-quick-name notranslate" translate="no"><strong>{quickData.display_name||quickData.username}</strong><small>@{quickData.username}</small></div>{quickId!==user.id&&<button className="rv-quick-more" onClick={()=>setQuickMenu(v=>!v)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg></button>}</div><div className="rv-quick-stats"><strong>{quickData.followers} {es?'Seguidores':'Followers'}</strong><strong>{quickData.following} {es?'Seguidos':'Following'}</strong></div><div className="notranslate" translate="no">{quickData.bio}</div><button type="button" onClick={()=>setLevelSheet(true)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:4,background:'#ede5fa',color:'#6541a2',border:0,borderRadius:12,padding:12,minWidth:110,marginTop:10}}><LiveLevelBadge level={liveLevel(levelRows[quickId]||0)} size={48}/><strong>{es?'Nv.':'Lv.'}{liveLevel(levelRows[quickId]||0)} ›</strong></button>{levelSheet&&<div role="dialog" aria-modal="true" style={{position:'fixed',bottom:0,left:0,right:0,maxHeight:'75dvh',overflowY:'auto',background:'linear-gradient(160deg,#35215d,#0c0b20 55%)',color:'#fff',borderRadius:'22px 22px 0 0',padding:'20px 16px calc(20px + env(safe-area-inset-bottom))',boxSizing:'border-box',zIndex:2147483000}}><style>{`.rv-level-avatar img{width:40px!important;height:40px!important;max-width:40px!important;max-height:40px!important;object-fit:cover!important;border-radius:50%!important;display:block!important}`}</style><button type="button" onClick={()=>setLevelSheet(false)} style={{float:'right',background:'transparent',color:'white',border:0,fontSize:24}}>×</button><div style={{display:'flex',alignItems:'center',gap:12}}><span style={{display:'flex',width:40,height:40,minWidth:40,maxWidth:40,flex:'0 0 40px',borderRadius:'50%',overflow:'hidden',alignItems:'center',justifyContent:'center'}} className="rv-level-avatar">{chatAvatar(quickData,quickData.display_name)}</span><div><strong>{quickData.display_name||quickData.username}</strong><div><LiveLevelBadge level={liveLevel(levelRows[quickId]||0)} size={36}/></div></div></div><div style={{display:'flex',justifyContent:'space-between',margin:'20px 0'}}>{LIVE_LEVEL_GROUPS.map(g=><LiveLevelBadge key={g[0]} level={g[0]} size={36}/>)}</div><div style={{display:'flex',overflowX:'auto',scrollSnapType:'x mandatory',gap:12}}>{LIVE_LEVEL_GROUPS.map((g,i)=>{const xp=levelRows[quickId]||0,lv=liveLevel(xp),next=LIVE_LEVEL_XP[Math.min(50,Math.max(g[0],lv+1))],current=lv>=g[0]&&lv<=g[1]||lv===0&&i===0;return <div key={g[0]} ref={el=>{if(el&&current&&!el.dataset.positioned){el.dataset.positioned='1';el.parentElement.scrollLeft=el.offsetLeft-el.parentElement.offsetLeft}}} style={{flex:'0 0 88%',scrollSnapAlign:'start',background:'linear-gradient(130deg,#5037ad,#252052)',borderRadius:18,padding:16,boxSizing:'border-box'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><h2>{['I','II','III','IV','V','VI'][i]}</h2>{es?g[2]:g[3]} · {g[0]}–{g[1]}</div><LiveLevelBadge level={current?lv:g[0]} size={100}/></div><strong>{xp.toLocaleString()} / {next.toLocaleString()} XP</strong><div style={{height:7,background:'#ffffff35',borderRadius:8,margin:'8px 0'}}><div style={{height:7,width:Math.min(100,xp/Math.max(1,next)*100)+'%',background:g[4],borderRadius:8}}/></div><small>{lv===50?(es?'Nivel máximo':'Maximum level'):(es?'Faltan ':'Remaining ')+Math.max(0,next-xp).toLocaleString()+' XP'}</small></div>})}</div><h3>{es?'Recompensas':'Rewards'}</h3>{LIVE_LEVEL_GROUPS.map(g=><div key={g[0]} style={{display:'flex',alignItems:'center',gap:12,padding:10,marginBottom:6,background:'#ffffff12',borderRadius:10}}><LiveLevelBadge level={g[0]} size={40}/><span>{es?'Insignia':'Badge'} {es?g[2]:g[3]}</span><span style={{marginLeft:'auto'}}>{liveLevel(levelRows[quickId]||0)>=g[0]?'✓':'🔒'}</span></div>)}</div>}{quickMenu&&<div className="rv-quick-actions"><button disabled={quickBusy} onClick={()=>setQuickReport(v=>!v)}>{es?'Reportar usuario':'Report user'}</button><button disabled={quickBusy} onClick={()=>quickAction('block')}>{quickData.blocked?(es?'Desbloquear':'Unblock'):(es?'Bloquear':'Block')}</button></div>}{quickReport&&<div className="rv-quick-actions"><select value={quickReason} onChange={e=>setQuickReason(e.target.value)}>{[['harassment','Acoso','Harassment'],['threats','Amenazas','Threats'],['spam','Spam','Spam'],['hate','Odio','Hate'],['other','Otro','Other']].map(([v,s,n])=><option key={v} value={v}>{es?s:n}</option>)}</select><button disabled={quickBusy} onClick={()=>quickAction('report')}>{es?'Enviar reporte':'Send report'}</button></div>}{quickId!==user.id&&<div className="rv-quick-footer"><button onClick={()=>{setComment(v=>(v+' @'+quickData.username+' ').trimStart());setQuickId(null)}}>@</button><button className="rv-quick-follow" disabled={quickBusy||quickData.blocked} onClick={()=>quickAction('follow')}>{quickData.followed?(es?'Siguiendo':'Following'):(es?'+ Seguir':'+ Follow')}</button></div>}</>:!quickError?<p>{es?'Cargando…':'Loading…'}</p>:null}{quickError&&<p role="status">{quickError}</p>}</section></div>,document.body)}
     <style>{`.rivyza-live-stage .rivyza-live-tile > .rivyza-gift-coin-counter {position:absolute!important;top:4px!important;right:4px!important;bottom:auto!important;left:auto!important;transform:none!important;translate:none!important;margin:0!important;width:max-content!important;height:auto!important;max-width:calc(100% - 8px)!important;align-self:start!important;justify-self:end!important;z-index:30!important;display:inline-flex!important;pointer-events:auto!important;touch-action:manipulation;}
 .rivyza-live-stage .rivyza-live-tile video.rivyza-camera-mirrored { transform: scaleX(-1) !important; -webkit-transform: scaleX(-1) !important; }
+
+/* Option 3: host plus four square guests, chat above host only. */
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 {display:grid!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;aspect-ratio:1/1!important;gap:3px!important;align-content:stretch!important;flex-shrink:0!important;overflow:hidden!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(n) {position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;grid-column:2!important;grid-row:auto!important;align-self:stretch!important;justify-self:stretch!important;overflow:hidden!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:first-child {grid-column:1!important;grid-row:1 / 5!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square video {width:100%!important;height:100%!important;object-fit:cover!important;}
+.rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat {left:8px!important;width:calc(75% - 16px)!important;max-width:none!important;}
+
 /* Four-camera mode: equal square tiles in two full-width rows. */
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-4:not(.rivyza-live-solo) {
   display: grid !important;
