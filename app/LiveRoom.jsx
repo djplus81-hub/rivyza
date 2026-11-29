@@ -2870,6 +2870,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
 .rivyza-live-stage .rivyza-v344-like-heart{color:#ff4baf;filter:drop-shadow(0 0 4px #ff249e)}
 `}</style>
     <style>{`/* Solo LIVE immersive presentation; keep header, keyboard and other layouts intact. */
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-solo .rivyza-live-camera-name{position:absolute!important;top:8px!important;bottom:auto!important;left:8px!important;right:auto!important;max-width:65%!important;width:max-content!important;z-index:13!important;font-size:13px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:4px 7px!important;border-radius:7px!important;background:rgba(0,0,0,.48)!important;}
 .rivyza-live-stage:has(.rivyza-live-grid.rivyza-live-solo){padding:0!important;gap:0!important;}
 .rivyza-live-stage:has(.rivyza-live-solo) .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-solo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-solo > .rivyza-live-tile.rivyza-live-square:first-child{border:0!important;border-radius:0!important;}
