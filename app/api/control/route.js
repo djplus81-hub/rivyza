@@ -1,0 +1,25 @@
+import {NextResponse} from 'next/server';
+import {createClient} from '@supabase/supabase-js';
+export const dynamic='force-dynamic';
+const OWNER='17c0e628-7ec1-4d2d-89b5-9c7b83f7f525';
+const reply=(data,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
+export async function GET(req){
+ try{
+ const token=req.headers.get('authorization')||'';
+ if(!token.startsWith('Bearer '))return reply({error:'No autorizado'},401);
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const auth=createClient(url,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data,error}=await auth.auth.getUser(token.slice(7));
+ if(error||data.user?.id!==OWNER)return reply({error:'No autorizado'},403);
+ const db=createClient(url,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ const [users,live,profiles,rooms,gifts]=await Promise.all([
+ db.from('profiles').select('id',{count:'exact',head:true}),
+ db.from('rivyza_live_rooms').select('id',{count:'exact',head:true}).eq('status','live'),
+ db.from('profiles').select('id,username,display_name').limit(100),
+ db.from('rivyza_live_rooms').select('id,title,host_id,created_at').eq('status','live').limit(100),
+ db.from('rivyza_live_test_gifts').select('event_id',{count:'exact',head:true})
+ ]);
+ if([users,live,profiles,rooms,gifts].some(q=>q.error))return reply({error:'No se pudieron consultar las estadísticas'},500);
+ return reply({users:users.count,live:live.count,profiles:profiles.data,rooms:rooms.data,testGifts:gifts.count});
+ }catch{return reply({error:'Servicio no disponible'},500);}
+}
