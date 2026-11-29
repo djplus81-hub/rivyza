@@ -1075,7 +1075,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     return () => room.off(RoomEvent.ActiveSpeakersChanged,speaking);
   }, [room]);
   const [slots, setSlots] = useState(10);
-  const cameraCount = slots === 3 ? 4 : slots;
+  const cameraCount = slots === 3 ? 7 : slots;
   const [layoutReady,setLayoutReady]=useState(false);
   const [, refreshCapacity] = useState(0);
   useEffect(() => {
@@ -1849,7 +1849,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   });
   async function broadcastLayout(nextPositions, nextSlots = slots) {
     const normalized = {}, used = new Set();
-    const capacity = nextSlots === 3 ? 4 : nextSlots;
+    const capacity = nextSlots === 3 ? 7 : nextSlots;
     if(nextSlots===3 && hostId){normalized[hostId]=0;used.add(0);}
     const candidates = {...stableSlotsRef.current.slots,...positions,...nextPositions};
     const ids = [...new Set([...Object.keys(nextPositions),hostId,...ordered.filter(Boolean).map(p=>p.identity),...Object.keys(candidates)])].filter(Boolean);
@@ -1961,14 +1961,17 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
 .rivyza-live-stage .rivyza-live-tile video.rivyza-camera-mirrored { transform: scaleX(-1) !important; -webkit-transform: scaleX(-1) !important; }
 
 /* Option 3: host plus four square guests, chat above host only. */
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 {display:grid!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;grid-template-columns:minmax(0,70fr) minmax(0,30fr)!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;aspect-ratio:auto!important;height:min(96vw,calc(100dvh - 310px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))!important;gap:3px!important;align-content:stretch!important;flex-shrink:0!important;overflow:hidden!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 {display:grid!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;grid-template-columns:repeat(30,minmax(0,1fr))!important;column-gap:0!important;grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,1fr)!important;aspect-ratio:auto!important;height:min(128vw,calc(100dvh - 245px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))!important;gap:3px!important;align-content:stretch!important;flex-shrink:0!important;overflow:hidden!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(n) {position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;grid-column:2!important;grid-row:auto!important;align-self:stretch!important;justify-self:stretch!important;overflow:hidden!important;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:first-child {grid-column:1!important;grid-row:1 / 4!important;z-index:0!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:first-child {grid-column:1 / 22!important;grid-row:1 / 4!important;z-index:0!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 {position:relative!important;isolation:isolate;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(2) {grid-column:2!important;grid-row:1!important;z-index:2!important;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(3) {grid-column:2!important;grid-row:2!important;z-index:2!important;}
-.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(4) {grid-column:2!important;grid-row:3!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(2) {grid-column:22 / 31!important;grid-row:1!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(3) {grid-column:22 / 31!important;grid-row:2!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(4) {grid-column:22 / 31!important;grid-row:3!important;z-index:2!important;}
 
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(5) {grid-column:1 / 11!important;grid-row:4!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(6) {grid-column:11 / 21!important;grid-row:4!important;z-index:2!important;}
+.rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square:nth-child(7) {grid-column:21 / 31!important;grid-row:4!important;z-index:2!important;}
 .rivyza-live-stage .rivyza-live-grid.rivyza-live-grid-square.rivyza-live-layout-3 > .rivyza-live-tile.rivyza-live-square video {width:100%!important;height:100%!important;object-fit:cover!important;}
 .rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat {left:8px!important;width:calc(75% - 16px)!important;max-width:none!important;}
 .rivyza-live-stage:has(.rivyza-live-layout-3) .rivyza-v314-chat > div {background:transparent!important;text-shadow:0 1px 4px #000,0 1px 8px #000!important;}
