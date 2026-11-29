@@ -1698,21 +1698,31 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const activeGift=giftQueue[0]||null;
   const [pendingGiftCount,setPendingGiftCount]=useState(0);
   const giftSendChain=useRef(Promise.resolve());
+  const giftBurstRef=useRef(new Map());
   const acceptTestGift=useCallback((event,preview=false)=>{
-    if(!preview&&event?.id){
-      const selected=new Set(event.targets||[]);
-      const orderedIds=Array.from(gridRef.current?.querySelectorAll('[data-gift-recipient]')||[]).map(el=>el.dataset.giftRecipient).filter(id=>selected.has(id));
-      const targets=[...new Set([...orderedIds,...selected])];
-      const steps=targets.map(id=>({...event,targets:[id],animationKey:event.id+':'+id}));
-      setGiftQueue(q=>q.some(x=>x.id===event.id)?q:[...q,...steps]);
-    }
     if(!event?.id||seenGiftIds.current.has(event.id))return;
     seenGiftIds.current.add(event.id);
     if(seenGiftIds.current.size>2048)seenGiftIds.current.delete(seenGiftIds.current.values().next().value);
-    const comboKey=JSON.stringify([event.senderId||event.sender,event.type||'star',[...event.targets].sort()]);
     const now=Date.now();
+    if(!preview){
+      const selected=new Set(event.targets||[]);
+      const orderedIds=Array.from(gridRef.current?.querySelectorAll('[data-gift-recipient]')||[]).map(el=>el.dataset.giftRecipient).filter(id=>selected.has(id));
+      const targets=[...new Set([...orderedIds,...selected])];
+      const bursts=giftBurstRef.current;
+      for(const [key,value] of bursts)if(now-value.last>10000)bursts.delete(key);
+      const steps=[];
+      for(const id of targets){
+        const key=JSON.stringify([event.senderId||event.sender,event.type||'star',id]);
+        const burst=bursts.get(key)||{count:0,last:now};
+        burst.last=now;
+        if(burst.count<3){burst.count++;steps.push({...event,targets:[id],animationKey:event.id+':'+id});}
+        bursts.set(key,burst);
+      }
+      if(steps.length)setGiftQueue(q=>[...q,...steps].slice(0,Math.max(q.length,14)));
+    }
+    const comboKey=JSON.stringify([event.senderId||event.sender,event.type||'star',[...event.targets].sort()]);
     setTestGift(previous=>{
-      const same=previous?.comboKey===comboKey;
+      const same=previous?.comboKey===comboKey&&now-previous.receivedAt<=10000;
       return {...event,comboKey,receivedAt:now,count:same?previous.count+1:1,noticeId:same?previous.noticeId:event.id};
     });
   },[]);
