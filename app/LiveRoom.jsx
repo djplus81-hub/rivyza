@@ -1700,7 +1700,6 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const activeGift=giftQueue[0]||null;
   const [pendingGiftCount,setPendingGiftCount]=useState(0);
   const giftSendChain=useRef(Promise.resolve());
-  const giftBurstRef=useRef(new Map());
   const acceptTestGift=useCallback((event,preview=false)=>{
     if(!event?.id)return;
     const alreadyNotified=seenGiftIds.current.has(event.id);
@@ -1710,17 +1709,8 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       const selected=new Set(event.targets||[]);
       const orderedIds=Array.from(gridRef.current?.querySelectorAll('[data-gift-recipient]')||[]).map(el=>el.dataset.giftRecipient).filter(id=>selected.has(id));
       const targets=[...new Set([...orderedIds,...selected])];
-      const bursts=giftBurstRef.current;
-      for(const [key,value] of bursts)if(now-value.last>10000)bursts.delete(key);
-      const steps=[];
-      for(const id of targets){
-        const key=JSON.stringify([event.senderId||event.sender,event.type||'star',id]);
-        const burst=bursts.get(key)||{count:0,last:now};
-        burst.last=now;
-        if(burst.count<10){burst.count++;steps.push({...event,targets:[id],animationKey:event.id+':'+id});}
-        bursts.set(key,burst);
-      }
-      if(steps.length)setGiftQueue(q=>[...q,...steps].slice(0,Math.max(q.length,30)));
+      const steps=targets.map(id=>({...event,targets:[id],animationKey:event.id+':'+id}));
+      if(steps.length)setGiftQueue(q=>[...q,...steps]);
     }
     if(alreadyNotified)return;
     seenGiftIds.current.add(event.id);
