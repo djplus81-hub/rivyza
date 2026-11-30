@@ -24,8 +24,7 @@ function getLanguage() {
 const LIVE_AUDIO_CAPTURE = {
   sampleRate: 48000,
   channelCount: 2,
-  // Prefer selective echo cancellation; unsupported browsers retain their normal echo cancellation.
-  echoCancellation: { ideal: 'remote-only' },
+  echoCancellation: true,
   noiseSuppression: false,
   autoGainControl: false,
 };
