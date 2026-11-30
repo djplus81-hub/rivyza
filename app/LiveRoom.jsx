@@ -2416,10 +2416,17 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         </section>
       </div>,document.body)}
     {blockedOpen && <div className="rivyza-live-mod-backdrop" onClick={() => setBlockedOpen(false)}><div className="rivyza-live-mod-menu" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><strong>Usuarios bloqueados</strong><button type="button" onClick={()=>setBlockedOpen(false)}>Cerrar</button>{blockedUsers.length === 0 ? <p>No hay usuarios bloqueados.</p> : blockedUsers.map(b=><div key={b.user_id} className="rivyza-live-block-row"><span>{b.display_name || b.username || b.user_id.slice(0,8)}</span><button type="button" onClick={()=>onUnblock(b.user_id)}>Desbloquear</button></div>)}</div></div>}
-    {confirmStop && <div className="rivyza-live-confirm-overlay" role="dialog" aria-modal="true" aria-label="Confirmar fin del LIVE">
-      <div className="rivyza-live-confirm-box"><strong>{tr.confirm}</strong>
-        <div><button type="button" onClick={() => setConfirmStop(false)}>{tr.no}</button>
-        <button type="button" className="rivyza-live-confirm-yes" onClick={() => { setConfirmStop(false); onStop(); }}>{tr.yes}</button></div>
+    {confirmStop && <div className="rivyza-live-confirm-overlay" role="dialog" aria-modal="true" aria-label={tr.confirm} style={{position:"fixed",inset:0,zIndex:99999,display:"flex",alignItems:"center",justifyContent:"center",padding:20,background:"rgba(2,5,18,.78)",backdropFilter:"blur(5px)"}}>
+      <div className="rv-end-neon" style={{position:"relative",width:"100%",maxWidth:350,boxSizing:"border-box",padding:"24px 20px 22px",borderRadius:28,textAlign:"center",color:"white",border:"2px solid transparent",background:"linear-gradient(155deg,#102b61,#0a102b 48%,#30104a) padding-box,linear-gradient(125deg,#42dfff,#526bff 45%,#f64ad9) border-box",boxShadow:"0 0 25px #326bff88,0 0 48px #bd35d544,inset 0 0 24px #3964ff33"}}>
+        <button type="button" aria-label={tr.close} onClick={()=>setConfirmStop(false)} style={{position:"absolute",right:12,top:12,width:30,height:30,borderRadius:"50%",border:"1px solid #8ba9ff66",background:"#17264e",color:"white",fontSize:20,lineHeight:1}}>×</button>
+        <svg viewBox="0 0 100 90" width="76" height="68" aria-hidden="true"><defs><linearGradient id="rvEndLogo" x2="1" y2="1"><stop stopColor="#67eaff"/><stop offset=".55" stopColor="#557aff"/><stop offset="1" stopColor="#e64bff"/></linearGradient></defs><path d="M25 18L20 4 39 13 50 1 61 13 80 4 75 18Z" fill="#f9d778"/><text x="50" y="78" textAnchor="middle" fontSize="76" fontWeight="900" fontStyle="italic" fill="url(#rvEndLogo)" stroke="#b4d9ff" strokeWidth="1">R</text></svg>
+        <div style={{fontSize:21,fontWeight:900,letterSpacing:4,marginBottom:16,textShadow:"0 0 12px #659cff"}}>RIVYZA</div>
+        <strong style={{display:"block",fontSize:21,lineHeight:1.3,maxWidth:270,margin:"0 auto"}}>{tr.confirm}</strong>
+        <svg viewBox="0 0 200 112" width="180" height="105" aria-hidden="true" style={{display:"block",margin:"10px auto",filter:"drop-shadow(0 0 9px #516dff)"}}><ellipse cx="100" cy="98" rx="70" ry="8" fill="none" stroke="#a24fff" strokeWidth="2"/><g fill="none" stroke="#67d9ff" strokeWidth="3" strokeLinecap="round"><path d="M48 25Q27 48 48 70M36 15Q6 48 36 80M152 25Q173 48 152 70M164 15Q194 48 164 80"/><rect x="64" y="25" width="65" height="52" rx="12" fill="#172c68"/><path d="M129 42L149 31V70L129 59Z" fill="#7339ba"/><path d="M88 39L109 51 88 63Z" fill="#a9eaff"/></g></svg>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1.45fr",gap:12}}>
+          <button type="button" onClick={()=>setConfirmStop(false)} style={{minHeight:49,borderRadius:14,border:"1px solid #5cbcff",background:"linear-gradient(#203d79,#101b42)",color:"white",fontWeight:800,fontSize:16,boxShadow:"0 0 12px #3c8bff55"}}>{tr.no}</button>
+          <button type="button" onClick={()=>{setConfirmStop(false);onStop();}} style={{minHeight:49,borderRadius:14,border:"1px solid #ff9cf1",background:"linear-gradient(120deg,#6358ff,#c82cbd)",color:"white",fontWeight:800,fontSize:16,boxShadow:"0 0 16px #e63bce77"}}>{tr.yes}</button>
+        </div>
       </div>
     </div>}
     {target && <div className="rivyza-live-mod-backdrop rivyza-v313-overlay" onClick={() => {setTarget(null);setExpelling(false);}}>
