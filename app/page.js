@@ -1013,7 +1013,29 @@ async function applyPostCrop(){
   // Publicar el video grabado sin filtros ni recortes posteriores.
   async function getVideoForPublishing(){
     if(!uploadFile)throw new Error("No hay video para publicar.");
+    await validatePostVideoDuration(uploadFile);
     return uploadFile;
+  }
+
+  function validatePostVideoDuration(file){
+    return new Promise((resolve,reject)=>{
+      const video=document.createElement("video");
+      const url=URL.createObjectURL(file);
+      let done=false;
+      const finish=(error)=>{
+        if(done)return;done=true;clearTimeout(timer);
+        video.onloadedmetadata=null;video.onerror=null;video.ondurationchange=null;
+        video.removeAttribute("src");video.load();URL.revokeObjectURL(url);
+        if(error)reject(new Error(error));else resolve();
+      };
+      const invalid=appLanguage==="en"?"Unable to verify video duration.":"No se pudo verificar la duración del video.";
+      const check=()=>{
+        if(!Number.isFinite(video.duration)||video.duration<=0)return;
+        finish(video.duration>60?(appLanguage==="en"?"Videos must be 60 seconds or shorter.":"El video debe durar 60 segundos o menos."):null);
+      };
+      const timer=setTimeout(()=>finish(invalid),15000);
+      video.preload="metadata";video.onloadedmetadata=check;video.ondurationchange=check;video.onerror=()=>finish(invalid);video.src=url;
+    });
   }
 
   const [originalVolume,setOriginalVolume]=useState(50);
