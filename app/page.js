@@ -3031,16 +3031,11 @@ async function applyPostCrop(){
    const file=e.target.files?.[0];
    if(!file)return;
 
-   const isPhoto=file.type.startsWith("image/");
-   const isVideo=file.type.startsWith("video/");
+   const isVideo=file.type.startsWith("video/") || (!file.type && /\.(mp4|mov|webm|m4v)$/i.test(file.name));
+   const isPhoto=file.type.startsWith("image/") || (!file.type && /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name));
 
-   if(uploadType==="photo" && !isPhoto){
-     setUploadMessage("Selecciona una imagen.");
-     return;
-   }
-
-   if(uploadType==="video" && !isVideo){
-     setUploadMessage("Selecciona un video.");
+   if(!isPhoto && !isVideo){
+     setUploadMessage(appLanguage==="en"?"Select a photo or video.":"Selecciona una foto o video.");
      return;
    }
 
@@ -3049,6 +3044,8 @@ async function applyPostCrop(){
      return;
    }
 
+   setUploadType(isVideo?"video":"photo");
+   setEditorVideoDuration(0);
    setPostStickers([]);setPostStickerId(null);setPostStickerClose(v=>v+1);setPostPhotoRatio(0);
    setUploadFile(file);
    setUploadPreview(URL.createObjectURL(file));
@@ -3502,8 +3499,8 @@ async function applyPostCrop(){
                    <small>{appLanguage==="en"?"Gallery":"Galería"}</small>
                    <input
                      type="file"
-                     accept={cameraMode==="photo" ? "image/jpeg,image/png,image/webp" : "video/mp4,video/quicktime,video/webm"}
-                     onChange={(e)=>{setUploadType(cameraMode==="photo"?"photo":"video");onPickPostFile(e);}}
+                     accept="image/*,video/*"
+                     onChange={(e)=>{onPickPostFile(e);e.target.value="";}}
                      hidden
                    />
                  </label>}
