@@ -1012,6 +1012,8 @@ async function applyPostCrop(){
   const [editorVideoDuration,setEditorVideoDuration]=useState(0);
   // Publicar el video grabado sin filtros ni recortes posteriores.
   const [videoTrimOpen,setVideoTrimOpen]=useState(false);
+  const trimPreviewActive=useRef(false);
+  const [trimPreviewError,setTrimPreviewError]=useState("");
   const [videoTrimStart,setVideoTrimStart]=useState(0);
   const [videoTrimLength,setVideoTrimLength]=useState(60);
   async function getVideoForPublishing(){
@@ -3053,8 +3055,8 @@ async function applyPostCrop(){
    setUploadPreview("");
    setPostCropOpen(false);setPostCropPixels(null);
    setUploadCaption("");
-   setMusicSelected(false);setMusicPanel("");setMusicStart(0);setMusicLength(15);setEditorVideoDuration(0);setVideoTrimStart(0);setVideoTrimLength(60);setVideoTrimOpen(false);
-   setOriginalVolume(50);setMusicVolume(50);setVideoFilter("original");setVideoFilterStrength(70);setVideoFilterOpen(false);setVideoTrimOpen(false);setVideoTrimStart(0);setVideoTrimEnd(0);
+   setMusicSelected(false);setMusicPanel("");setMusicStart(0);setMusicLength(15);setEditorVideoDuration(0);setVideoTrimStart(0);setVideoTrimLength(60);setVideoTrimOpen(false);trimPreviewActive.current=false;setTrimPreviewError("");
+   setOriginalVolume(50);setMusicVolume(50);setVideoFilter("original");setVideoFilterStrength(70);setVideoFilterOpen(false);setVideoTrimOpen(false);trimPreviewActive.current=false;setTrimPreviewError("");setVideoTrimStart(0);setVideoTrimEnd(0);
    setUploadVisibility("public");
    setUploadMessage("");
  }
@@ -3082,7 +3084,7 @@ async function applyPostCrop(){
    }
 
    setUploadType(isVideo?"video":"photo");
-   setEditorVideoDuration(0);setVideoTrimStart(0);setVideoTrimLength(60);setVideoTrimOpen(false);
+   setEditorVideoDuration(0);setVideoTrimStart(0);setVideoTrimLength(60);setVideoTrimOpen(false);trimPreviewActive.current=false;setTrimPreviewError("");
    setPostStickers([]);setPostStickerId(null);setPostStickerClose(v=>v+1);setPostPhotoRatio(0);
    setUploadFile(file);
    setUploadPreview(URL.createObjectURL(file));
@@ -3667,7 +3669,7 @@ async function applyPostCrop(){
                      onLoadedMetadata={e=>{const v=e.currentTarget,d=v.duration;if(Number.isFinite(d)&&d>0){setEditorVideoDuration(d);/* iOS: seek to a decoded frame so the editor does not open black. */try{v.currentTime=Math.min(0.18,Math.max(0,d-0.05));}catch(_){}}}}
                      onPlaying={()=>{const v=editorVideoRef.current,a=editorMusicRef.current;if(!v)return;const mixed=musicSelected&&prepareEditorMix();if(!mixed)v.volume=musicSelected?originalVolume/100:1;if(musicSelected&&a){a.currentTime=Math.min(musicStart+v.currentTime,Math.max(0,musicDuration-0.2));if(!mixed)a.volume=musicVolume/100;a.play().catch(()=>{});}}}
                      onSeeked={()=>{const v=editorVideoRef.current,a=editorMusicRef.current;if(v&&a&&musicSelected)a.currentTime=Math.min(musicStart+v.currentTime,Math.max(0,musicDuration-0.2));}}
-                     onTimeUpdate={()=>{const v=editorVideoRef.current,a=editorMusicRef.current;if(v&&editorVideoDuration>0&&v.currentTime>=videoTrimStart+videoTrimLength&&!v.paused){v.pause();return;}if(!v||!a||!musicSelected||v.paused)return;const target=musicStart+v.currentTime;if(Math.abs(a.currentTime-target)>.22)a.currentTime=target;}}
+                     onTimeUpdate={()=>{const v=editorVideoRef.current,a=editorMusicRef.current;if(v&&trimPreviewActive.current&&!v.seeking&&v.currentTime>=videoTrimStart+Math.min(videoTrimLength,editorVideoDuration-videoTrimStart)&&!v.paused){trimPreviewActive.current=false;v.pause();return;}if(!v||!a||!musicSelected||v.paused)return;const target=musicStart+v.currentTime;if(Math.abs(a.currentTime-target)>.22)a.currentTime=target;}}
                      onPause={()=>editorMusicRef.current?.pause()}
                      onEnded={()=>{editorMusicRef.current?.pause();}}/>
                }
@@ -3679,9 +3681,9 @@ async function applyPostCrop(){
            <div className="rv-post-bottom">
            {uploadType==="video"&&editorVideoDuration>0&&(videoTrimOpen||editorVideoDuration>60)&&<div style={{padding:12,background:"#17152b",borderRadius:12,color:"white"}}>
              <strong>{appLanguage==="en"?"RIVYZA video limit: 60 seconds. Select your clip.":"El límite de RIVYZA es de 60 segundos. Selecciona tu fragmento."}</strong>
-             <label style={{display:"block"}}>{appLanguage==="en"?"Start":"Inicio"}: {videoTrimStart.toFixed(1)} s<input style={{width:"100%"}} type="range" min="0" max={Math.max(0,editorVideoDuration-videoTrimLength)} step="0.1" value={videoTrimStart} onChange={e=>{const n=Number(e.target.value);setVideoTrimStart(n);const v=editorVideoRef.current;if(v){v.pause();v.currentTime=n;}}}/></label>
-             <label style={{display:"block"}}>{appLanguage==="en"?"Clip length":"Duración del fragmento"}: {Math.min(videoTrimLength,editorVideoDuration).toFixed(1)} s<input style={{width:"100%"}} type="range" min={Math.min(1,editorVideoDuration)} max={Math.min(60,editorVideoDuration)} step="0.1" value={Math.min(videoTrimLength,editorVideoDuration)} onChange={e=>{const n=Number(e.target.value);setVideoTrimLength(n);setVideoTrimStart(v=>Math.min(v,Math.max(0,editorVideoDuration-n)));}}/></label>
-             <button type="button" onClick={()=>{const v=editorVideoRef.current;if(v){v.currentTime=videoTrimStart;v.play().catch(()=>{});}}}>{appLanguage==="en"?"Preview clip":"Ver fragmento"}</button>
+             <label style={{display:"block"}}>{appLanguage==="en"?"Start":"Inicio"}: {videoTrimStart.toFixed(1)} s<input style={{width:"100%"}} type="range" min="0" max={Math.max(0,editorVideoDuration-videoTrimLength)} step="0.1" value={videoTrimStart} onChange={e=>{const n=Number(e.target.value);trimPreviewActive.current=false;setTrimPreviewError("");setVideoTrimStart(n);const v=editorVideoRef.current;if(v){v.pause();v.currentTime=n;}}}/></label>
+             <label style={{display:"block"}}>{appLanguage==="en"?"Clip length":"Duración del fragmento"}: {Math.min(videoTrimLength,editorVideoDuration).toFixed(1)} s<input style={{width:"100%"}} type="range" min={Math.min(1,editorVideoDuration)} max={Math.min(60,editorVideoDuration)} step="0.1" value={Math.min(videoTrimLength,editorVideoDuration)} onChange={e=>{const n=Number(e.target.value);trimPreviewActive.current=false;setTrimPreviewError("");setVideoTrimLength(n);const start=Math.min(videoTrimStart,Math.max(0,editorVideoDuration-n));setVideoTrimStart(start);const v=editorVideoRef.current;if(v){v.pause();v.currentTime=start;}}}/></label>
+             <button type="button" style={{pointerEvents:"auto",touchAction:"manipulation",padding:"10px 18px",background:"#7839b9",color:"white",border:0,borderRadius:10}} onClick={e=>{e.stopPropagation();const v=editorVideoRef.current;if(!v)return;setTrimPreviewError("");trimPreviewActive.current=true;try{v.pause();v.currentTime=videoTrimStart;const playing=v.play();playing?.catch(err=>{trimPreviewActive.current=false;setTrimPreviewError((appLanguage==="en"?"Could not play clip: ":"No se pudo reproducir el fragmento: ")+err.message);});}catch(err){trimPreviewActive.current=false;setTrimPreviewError(err.message);}}}>{appLanguage==="en"?"Preview clip":"Ver fragmento"}</button>{trimPreviewError&&<div role="alert">{trimPreviewError}</div>}
            </div>}
            {uploadType==="photo"&&postStickers.some(s=>s.id===postStickerId)&&<div className="rv-sticker-adjust">
              <label>{appLanguage==="en"?"Size":"Tamaño"}<input aria-label="Tamaño del sticker" type="range" min="8" max="100" value={postStickers.find(s=>s.id===postStickerId).size} onChange={e=>setPostStickers(v=>v.map(s=>s.id===postStickerId?{...s,size:Number(e.target.value)}:s))}/></label>
