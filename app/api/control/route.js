@@ -15,7 +15,7 @@ export async function GET(req){
  const [users,live,profiles,rooms,gifts]=await Promise.all([
  db.from('profiles').select('id',{count:'exact',head:true}),
  db.from('rivyza_live_rooms').select('id',{count:'exact',head:true}).eq('status','live'),
- db.from('profiles').select('id,username,display_name').limit(100),
+ db.from('profiles').select('id,username,display_name,avatar_url').limit(100),
  db.from('rivyza_live_rooms').select('id,title,host_id,created_at').eq('status','live').limit(100),
  db.from('rivyza_live_test_gifts').select('event_id',{count:'exact',head:true})
  ]);
