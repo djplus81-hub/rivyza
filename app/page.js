@@ -2520,6 +2520,20 @@ async function applyPostCrop(){
     return()=>{cancelled=true;};
   },[user?.id,supabase]);
 
+  useEffect(()=>{
+    if(!user?.id||!supabase||typeof window==="undefined")return;
+    const id=new URLSearchParams(window.location.search).get("profile");
+    if(!id||! /^[0-9a-f-]{36}$/i.test(id))return;
+    let cancelled=false;
+    (async()=>{
+      const {data,error}=await supabase.from("profiles").select("*").eq("id",id).maybeSingle();
+      if(cancelled)return;
+      if(!error&&data)await openUserProfile(data);
+      const url=new URL(window.location.href);url.searchParams.delete("profile");window.history.replaceState({},"",url);
+    })();
+    return()=>{cancelled=true;};
+  },[user?.id,supabase]);
+
   function renderShareSheet(){
     if(!sharePost)return null;
     const people=sharePeople.filter(p=>`${p.display_name||""} ${p.username||""}`.toLocaleLowerCase().includes(shareSearch.trim().replace(/^@/,"").toLocaleLowerCase()));
