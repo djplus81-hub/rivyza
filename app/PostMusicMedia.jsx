@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 
 // v8.6: keep original video audio audible on iOS before AudioContext is unlocked.
 let activeStop=null;
-export default function PostMusicMedia({post,detail=false,videoRef=null}){
+export default function PostMusicMedia({post,detail=false,videoRef=null,onDoubleLike=null}){
   const root=useRef(null),video=useRef(null),music=useRef(null),audioMix=useRef(null);
   const [visible,setVisible]=useState(false);
   const [videoReady,setVideoReady]=useState(false);
@@ -211,7 +211,19 @@ export default function PostMusicMedia({post,detail=false,videoRef=null}){
     };
   },[visible,post.id,hasMusic,start,originalVolume,musicVolume]);
   useEffect(()=>()=>{const mix=audioMix.current;if(mix){mix.ctx.close().catch(()=>{});audioMix.current=null;}},[]);
-  return <div ref={root} className={detail?"rivyza-music-detail":"rivyza-music-feed"}>
+  const tap=useRef(null),down=useRef(null),timer=useRef(null);
+  const [heart,setHeart]=useState(false);
+  useEffect(()=>()=>clearTimeout(timer.current),[]);
+  function pointerUp(e){
+    const d=down.current;down.current=null;
+    if(!onDoubleLike||!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>15||Date.now()-d.time>350){tap.current=null;return;}
+    const now=Date.now(),last=tap.current;
+    if(last&&now-last.time<350&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<45){
+      tap.current=null;onDoubleLike();setHeart(true);clearTimeout(timer.current);timer.current=setTimeout(()=>setHeart(false),650);
+    }else tap.current={time:now,x:e.clientX,y:e.clientY};
+  }
+  return <div ref={root} className={detail?"rivyza-music-detail":"rivyza-music-feed"} onPointerDown={e=>{if(e.isPrimary)down.current={x:e.clientX,y:e.clientY,time:Date.now()};}} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null;tap.current=null;}} style={{touchAction:"pan-y",position:"relative"}}>
+    {heart&&<span aria-hidden="true" style={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",zIndex:5,pointerEvents:"none",fontSize:90,color:"#ff388e",textShadow:"0 0 24px #8155ff"}}>♥</span>}
     {post.media_type==="video"?<video ref={node=>{video.current=node;if(videoRef)videoRef.current=node;}} className={detail?"":"feed-media"} src={post.media_path} poster={post.thumbnail_url||post.poster_url||post.cover_url||undefined} playsInline loop preload="auto"  controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate nofullscreen"/>:<img className={detail?"":"feed-media"} src={post.media_path} alt={post.caption||"Publicación en RIVYZA"}/>}
     {hasMusic&&<audio ref={music} src={post.music_path} preload="auto"/>}
   </div>;
