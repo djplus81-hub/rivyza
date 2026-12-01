@@ -187,6 +187,20 @@ const timer=useRef(null),lastTick=useRef(0),touch=useRef(null),video=useRef(null
  const story=viewer?ordered[index]:null;
  const isOwn=story?.user_id===user?.id;
  const storyLiked=!!story&&likes.includes(story.id);
+ const storyTap=useRef(null),storyTapTimer=useRef(null),storyLikeBusy=useRef(new Set());
+ useEffect(()=>{return()=>{clearTimeout(storyTapTimer.current);storyTap.current=null;}},[story?.id]);
+ function storyHit(e,action){
+   if(isOwn){action();return;}
+   const now=Date.now(),last=storyTap.current;
+   if(last&&last.id===story.id&&now-last.time<320&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<65){
+     clearTimeout(storyTapTimer.current);storyTap.current=null;
+     if(!storyLiked)toggleLike(true);
+     return;
+   }
+   clearTimeout(storyTapTimer.current);
+   storyTap.current={id:story.id,time:now,x:e.clientX,y:e.clientY};
+   storyTapTimer.current=setTimeout(()=>{storyTap.current=null;action();},320);
+ }
  const load=useCallback(async()=>{
   if(!supabase||!user?.id)return;
   const [{data:out,error:e1},{data:incoming,error:e2}]=await Promise.all([supabase.from('follows').select('following_id').eq('follower_id',user.id),supabase.from('follows').select('follower_id').eq('following_id',user.id)]);
@@ -220,7 +234,7 @@ const timer=useRef(null),lastTick=useRef(0),touch=useRef(null),video=useRef(null
   const {error:dbErr}=await supabase.from('rivyza_stories').insert({user_id:user.id,media_path:path,media_type:file.type.startsWith('video/')?'video':'image'});
   if(dbErr){await supabase.storage.from('rivyza-stories').remove([path]);throw dbErr}setUpload(false);setFile(null);resetEditor();await load();
  }catch(e){setError(e.message||'Error')}finally{setBusy(false)}}
- async function toggleLike(){if(!story||isOwn)return;const was=storyLiked;setLikes(v=>was?v.filter(x=>x!==story.id):[...v,story.id]);const {error:e}=was?await supabase.from('rivyza_story_likes').delete().eq('story_id',story.id).eq('user_id',user.id):await supabase.from('rivyza_story_likes').insert({story_id:story.id,user_id:user.id});if(e){setLikes(v=>was?[...v,story.id]:v.filter(x=>x!==story.id));setFeedback(e.message)}}
+ async function toggleLike(force=false){if(!story||isOwn||storyLikeBusy.current.has(story.id)||(force===true&&storyLiked))return;storyLikeBusy.current.add(story.id);const was=storyLiked;setLikes(v=>was?v.filter(x=>x!==story.id):[...v,story.id]);const {error:e}=was?await supabase.from('rivyza_story_likes').delete().eq('story_id',story.id).eq('user_id',user.id):await supabase.from('rivyza_story_likes').insert({story_id:story.id,user_id:user.id});if(e){setLikes(v=>was?[...v,story.id]:v.filter(x=>x!==story.id));setFeedback(e.message)}storyLikeBusy.current.delete(story.id)}
  async function sendReply(){if(!story||!draft.trim()||busy)return;setBusy(true);const {error:e}=await supabase.from('rivyza_messages').insert({sender_id:user.id,recipient_id:story.user_id,body:draft.trim(),story_id:story.id});setBusy(false);if(e)setFeedback(e.message);else{setDraft('');setFeedback(tx('Mensaje enviado','Message sent'))}}
  async function loadPeople(){if(!story||!isOwn)return;const [v,l]=await Promise.all([supabase.from('rivyza_story_views').select('viewer_id,viewed_at').eq('story_id',story.id).order('viewed_at',{ascending:false}),supabase.from('rivyza_story_likes').select('user_id').eq('story_id',story.id)]);const ids=[...new Set((v.data||[]).map(x=>x.viewer_id))];const {data:p}=ids.length?await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id',ids):{data:[]};const map=new Map((p||[]).map(x=>[x.id,x]));const likers=new Set((l.data||[]).map(x=>x.user_id));setPeople((v.data||[]).map(x=>({...x,person:map.get(x.viewer_id),liked:likers.has(x.viewer_id)})));setShowPeople(true)}
  async function removeStory(){if(!isOwn||!confirm(tx('¿Eliminar esta historia?','Delete this story?')))return;const path=story.media_path;const {error:e}=await supabase.from('rivyza_stories').delete().eq('id',story.id).eq('user_id',user.id);if(e){setFeedback(e.message);return}await supabase.storage.from('rivyza-stories').remove([path]);setViewer(null);await load()}
@@ -318,7 +332,7 @@ const timer=useRef(null),lastTick=useRef(0),touch=useRef(null),video=useRef(null
   </div></div>,document.body)}
  {viewer&&story&&createPortal(<div className="rz-story-viewer"><div className="rz-story-stage">
  {story.media_type==='video'?<video key={story.id} ref={video} className="rz-story-media" src={mediaUrl(story)} autoPlay playsInline onEnded={next} onTimeUpdate={e=>setProgress(e.currentTarget.duration?100*e.currentTarget.currentTime/e.currentTarget.duration:0)}/>:<img className="rz-story-media" src={mediaUrl(story)} alt="Historia"/>}
- <div className="rz-story-shade"/><button aria-label="Historia anterior" className="rz-story-hit left" onClick={prev}/><button aria-label="Siguiente historia" className="rz-story-hit right" onClick={next}/>
+ <div className="rz-story-shade"/><button aria-label="Historia anterior" className="rz-story-hit left" style={{touchAction:"manipulation"}} onClick={e=>storyHit(e,prev)}/><button aria-label="Siguiente historia" className="rz-story-hit right" style={{touchAction:"manipulation"}} onClick={e=>storyHit(e,next)}/>
  <div className="rz-story-top"><div className="rz-story-progress">{ordered.filter(s=>s.user_id===story.user_id).map(s=><span key={s.id}><i style={{width:ordered.indexOf(s)<index?'100%':ordered.indexOf(s)===index?`${progress}%`:'0%'}}/></span>)}</div><div className="rz-story-header">{avatar(story.person)}<strong style={{flex:1,fontSize:14}}>{story.person?.display_name||story.person?.username||'Usuario'}</strong><small>{new Date(story.created_at).toLocaleTimeString(en?'en-US':'es-US',{hour:'numeric',minute:'2-digit'})}</small><button aria-label="Cerrar" onClick={()=>setViewer(null)}><X/></button></div></div>
  <div className="rz-story-bottom">{isOwn?<div className="rz-story-owner-actions"><button onClick={loadPeople}><Eye size={17}/> {tx('Vistas y likes','Views & likes')}</button><button onClick={downloadStory}><Download size={17}/></button><button onClick={removeStory}><Trash2 size={17}/></button></div>:<><button className={'rz-story-heart '+(storyLiked?'liked':'')} key={`${story.id}-${storyLiked}`} onClick={toggleLike} aria-label={tx('Me gusta','Like')}><Heart size={31} fill={storyLiked?'currentColor':'none'} strokeWidth={1.8}/></button><div className="rz-story-send"><input className="rz-story-reply" placeholder={tx('Enviar mensaje…','Send message…')} value={draft} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.stopPropagation();sendReply()}}}/><button disabled={!draft.trim()||busy} onClick={sendReply} aria-label="Enviar"><Send size={20}/></button></div></>}{feedback&&<small style={{display:'block',marginTop:6}}>{feedback}</small>}</div>
  {showPeople&&<div className="rz-story-people"><button onClick={()=>setShowPeople(false)} style={{float:'right',background:'none',color:'white',border:0}}><X/></button><h3>{tx('Espectadores','Viewers')} · {people.length}</h3>{people.map(p=><div className="rz-story-person" key={p.viewer_id}>{avatar(p.person)}<span style={{flex:1}}>{p.person?.display_name||p.person?.username||'Usuario'}<small style={{display:'block',opacity:.65}}>{new Date(p.viewed_at).toLocaleString()}</small></span>{p.liked&&<Heart size={19} fill="#ff3156" color="#ff3156"/>}</div>)}</div>}
