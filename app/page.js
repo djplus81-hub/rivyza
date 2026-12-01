@@ -815,6 +815,8 @@ function HomePageContent(){
   const [socialListLoading,setSocialListLoading]=useState(false);
   const [feedTab,setFeedTab]=useState("forYou");
   const [feedPosts,setFeedPosts]=useState([]);
+  const feedMoreBusy=useRef(false);
+  const [feedHasMore,setFeedHasMore]=useState(false);
   useEffect(()=>{
     if(!supabase||!user?.id||!["home","friends"].includes(view))return;
     const ids=[...new Set(feedPosts.map(p=>p.user_id).filter(id=>id&&id!==user.id))];
@@ -1851,9 +1853,10 @@ async function applyPostCrop(){
   }
 
   const feedRequestRef=useRef(0);
-  async function loadHomeFeed(tab=feedTab){
+  async function loadHomeFeed(tab=feedTab,append=false){
     if(!supabase || !user?.id)return;
     const requestId=++feedRequestRef.current;
+    if(!append)setFeedHasMore(false);
     setFeedLoading(true);
     setFeedMessage("");
     try{
@@ -1895,15 +1898,18 @@ async function applyPostCrop(){
         .select("*")
         .eq("visibility","public")
         .order("created_at",{ascending:false})
-        .limit(60);
+        .limit(tab==="forYou"?(append?5:10):60);
 
+      if(tab==="forYou"&&append){const offset=feedPosts.length;postQuery=postQuery.range(offset,Math.min(99,offset+4));}
       if(allowedIds)postQuery=postQuery.in("user_id",allowedIds);
 
       const {data:posts,error:postsError}=await postQuery;
       if(postsError)throw postsError;
       if(requestId!==feedRequestRef.current)return;
-      const rows=tab==="friends"?(posts||[]).filter(p=>p.user_id!==user.id):(posts||[]);
+      let rows=tab==="friends"?(posts||[]).filter(p=>p.user_id!==user.id):(posts||[]);
+      if(tab==="forYou"){const cutoff=Date.now()-30*86400000;const recent=rows.filter(p=>new Date(p.created_at).getTime()>=cutoff);if(append||recent.length>=5)rows=recent;setFeedHasMore((append?feedPosts.length:0)+rows.length<100&&rows.length===(append?5:10));}
       if(!rows.length){
+        if(append)return;
         setFeedPosts([]);
         setFeedMessage(tab==="following"
           ?"Las personas que sigues todavía no tienen publicaciones públicas."
@@ -1928,19 +1934,19 @@ async function applyPostCrop(){
       const creatorMap=new Map((creators||[]).map(person=>[person.id,person]));
       const commentCounts=await getCommentCounts(postIds);
       if(requestId!==feedRequestRef.current)return;
-      feedNewestIdRef.current=rows[0]?.id||null;
-      setNewFeedPostsAvailable(false);
-      setFeedPosts(rows.map(post=>({
+      if(!append){feedNewestIdRef.current=rows[0]?.id||null;setNewFeedPostsAvailable(false);}
+      const hydrated=rows.map(post=>({
         ...post,
         creator:creatorMap.get(post.user_id)||null,
         like_count:likes?.counts[post.id]??post.like_count??0,
         liked_by_me:likes?.mine.has(post.id)??false,
         comment_count:commentCounts===null?Number(post.comment_count||0):(commentCounts[post.id]||0)
-      })));
+      }));
+      setFeedPosts(old=>append?[...old,...hydrated.filter(p=>!old.some(q=>q.id===p.id))].slice(0,100):hydrated);
     }catch(e){
       if(requestId!==feedRequestRef.current)return;
       console.error("Home feed load error:",e);
-      setFeedPosts([]);
+      if(!append)setFeedPosts([]);
       setFeedMessage("No se pudo cargar el feed. Intenta de nuevo.");
     }finally{
       if(requestId===feedRequestRef.current)setFeedLoading(false);
@@ -5552,7 +5558,7 @@ async function applyPostCrop(){
       <button className="icon-btn" onClick={()=>{setPeopleSearchOpen(true);setPeopleSearch("");setPeopleResults([]);setPeopleSearchMessage("");}} aria-label={t("Buscar usuarios")}><Search size={23}/></button>
     </header>
 
-    <section className="video-feed home-real-feed">
+    <section className="video-feed home-real-feed" onScroll={async e=>{const el=e.currentTarget;if(feedTab!=="forYou"||!feedHasMore||feedLoading||feedMoreBusy.current||el.scrollHeight-el.scrollTop-el.clientHeight>el.clientHeight*2)return;feedMoreBusy.current=true;try{await loadHomeFeed("forYou",true);}finally{feedMoreBusy.current=false;}}}>
       {newFeedPostsAvailable && <button type="button" className="feed-new-posts-banner" onClick={()=>{loadHomeFeed(feedTab);document.querySelector(".feed-shell > .home-real-feed")?.scrollTo({top:0,behavior:"smooth"});}}>↑ Nuevas publicaciones</button>}
       {feedLoading && !feedPosts.length && (
         <div className="feed-empty-state">Cargando publicaciones…</div>
