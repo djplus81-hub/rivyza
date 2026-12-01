@@ -144,7 +144,7 @@ export default function PostMusicMedia({post,detail=false,videoRef=null}){
         }
       }catch(e){console.warn("RIVYZA audio unlock:",e);}
     };
-    const onUserGesture=()=>{unlockAudio();};
+    const onUserGesture=()=>{v.muted=false;v.play().catch(()=>{});unlockAudio();};
     root.current?.addEventListener("pointerdown",onUserGesture,{passive:true});
     root.current?.addEventListener("touchstart",onUserGesture,{passive:true});
     const align=(force=false)=>{
@@ -182,13 +182,21 @@ export default function PostMusicMedia({post,detail=false,videoRef=null}){
       if(v.seeking){v.addEventListener("seeked",beginVideo,{once:true});return;}
       setVideoReady(true);
       if(a){a.pause();align(true);}
-      v.play().then(()=>{if(!disposed)startMusic();}).catch(()=>{});
+      v.play().then(()=>{if(!disposed)startMusic();}).catch(()=>{
+        if(disposed||!visible)return;
+        v.muted=true;
+        v.play().then(()=>{if(!disposed)startMusic();}).catch(()=>{});
+      });
     };
     setVideoReady(v.readyState>=2 && !v.seeking);
     // No forzar un seek al montar: en Safari puede provocar un segundo negro.
     if(v.readyState>=2 && v.currentTime>0.15){try{v.currentTime=0;}catch(_){}}
     if(v.readyState>=2)beginVideo();
-    else v.addEventListener("loadeddata",beginVideo,{once:true});
+    else {
+      v.addEventListener("loadeddata",beginVideo,{once:true});
+      // Initiate playback even when Safari delays loadeddata until play().
+      v.play().catch(()=>{if(!disposed&&visible){v.muted=true;v.play().catch(()=>{});}});
+    }
     return()=>{
       disposed=true;startCancelled=true;
       v.removeEventListener("loadeddata",beginVideo);
