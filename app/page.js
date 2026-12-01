@@ -1945,6 +1945,18 @@ async function applyPostCrop(){
     }
   }
 
+  function goHomeTop(){
+    setUploadOpen(false);
+    setView("home");
+    if(feedTab!=="forYou")changeFeedTab("forYou");
+    const scrollTop=()=>{
+      const feed=document.querySelector(".feed-shell > .home-real-feed");
+      if(feed)feed.scrollTo({top:0,behavior:"instant"});
+    };
+    scrollTop();
+    requestAnimationFrame(scrollTop);
+  }
+
   function changeFeedTab(tab){
     setFeedPosts([]); // Nunca mostrar publicaciones de la pestaña anterior mientras carga la nueva.
     setFeedMessage("");
@@ -4382,7 +4394,7 @@ async function applyPostCrop(){
     return ()=>{active=false;clearInterval(timer);document.removeEventListener("visibilitychange",onVisibility);};
   },[supabase,user?.id,onlinePreference]);
   function socialNav(){return <nav className="bottom-nav">
-    <button onClick={()=>setView("home")}><Home/><span>{t("Inicio")}</span></button>
+    <button onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button>
     <button onClick={()=>{setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button>
     <button onClick={()=>openSocialInbox(view)}><MessageCircle/><span>{t("Mensajes")}</span></button>
     <button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button>
@@ -4851,7 +4863,7 @@ async function applyPostCrop(){
       )}
 
       <nav className="bottom-nav">
-        <button onClick={()=>{setView("home");changeFeedTab("forYou");window.scrollTo({top:0,behavior:"smooth"});}}><Home/><span>{t("Inicio")}</span></button>
+        <button onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button>
         <button onClick={()=>{setUploadOpen(false);setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button>
         <button className="plus-btn" onClick={()=>{setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button>
         <button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button>
@@ -5112,7 +5124,7 @@ async function applyPostCrop(){
       )}
 
       <nav className="bottom-nav">
-        <button onClick={()=>{setUploadOpen(false);setView("home");}}><Home/><span>{t("Inicio")}</span></button>
+        <button onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button>
         <button onClick={()=>{setUploadOpen(false);setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button>
         <button className="plus-btn" onClick={()=>{setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button>
         <button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button>
@@ -5204,7 +5216,7 @@ async function applyPostCrop(){
         </div>)}
       </section>
       <nav className="bottom-nav live-preview-bottom-nav">
-        <button onClick={()=>{setView("home");changeFeedTab("forYou");window.scrollTo({top:0,behavior:"smooth"});}}><Home/><span>{t("Inicio")}</span></button>
+        <button onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button>
         <button onClick={()=>{setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button>
         <button className="plus-btn" onClick={()=>{setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button>
         <button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button>
@@ -5233,7 +5245,7 @@ async function applyPostCrop(){
           {person.i_follow&&person.follows_me?<span className="connections-friends">{t("Amigos")}</span>:person.i_follow?<span className="connections-following">{t("Siguiendo")}</span>:<div className="connections-follow-back">{person.follows_me&&<small>{t("Te sigue")}</small>}<button type="button" onClick={()=>followFromConnections(person)}>{t("Seguir")}</button></div>}
         </div>)}
       </section>
-      <nav className="bottom-nav"><button onClick={()=>{setView("home");changeFeedTab("forYou");}}><Home/><span>{t("Inicio")}</span></button><button onClick={()=>{setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button><button className="plus-btn" onClick={()=>{setView("home");setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button><button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button><button onClick={()=>{setViewedProfile(null);setView("publicProfile");}}><User/><span>{t("Perfil")}</span></button></nav>
+      <nav className="bottom-nav"><button onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button><button onClick={()=>{setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button><button className="plus-btn" onClick={()=>{setView("home");setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button><button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button><button onClick={()=>{setViewedProfile(null);setView("publicProfile");}}><User/><span>{t("Perfil")}</span></button></nav>
     </main>;
   }
 
@@ -5322,7 +5334,7 @@ async function applyPostCrop(){
       </section>
 
       <nav className="bottom-nav">
-        <button onClick={()=>{setView("home");changeFeedTab("forYou");window.scrollTo({top:0,behavior:"smooth"});}}><Home/><span>{t("Inicio")}</span></button>
+        <button onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button>
         <button className="active"><AmigosIcon/><span>{t("Amigos")}</span></button>
         <button className="plus-btn" onClick={()=>{setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button>
         <button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button>
@@ -5606,7 +5618,7 @@ async function applyPostCrop(){
     )}
 
     <nav className="bottom-nav">
-      <button className="active"><Home/><span>{t("Inicio")}</span></button>
+      <button className="active" onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button>
       <button onClick={()=>{setUploadOpen(false);setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button>
       <button className="plus-btn" onClick={()=>{setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button>
       <button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button>
