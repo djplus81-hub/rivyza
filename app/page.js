@@ -4848,7 +4848,7 @@ async function applyPostCrop(){
               {postSwipeTransition.outgoing.media_type==="video"?<video src={postSwipeTransition.outgoing.media_path} poster={postSwipeTransition.outgoing.thumbnail_url||postSwipeTransition.outgoing.poster_url} muted playsInline preload="none"/>:<img src={postSwipeTransition.outgoing.media_path} alt=""/>}
             </div>}
             <div key={selectedPost.id} className={postSwipeTransition?`rz-profile-swipe-new ${postSwipeTransition.direction>0?'rz-swipe-up':'rz-swipe-down'}`:'rz-profile-swipe-current'}>
-              <PostMusicMedia post={selectedPost} detail videoRef={postViewerVideoRef}/>
+              <PostMusicMedia post={selectedPost} detail videoRef={postViewerVideoRef} onDoubleLike={()=>{if(!postLiked&&!feedLikeBusyRef.current)togglePostLike();}}/>
             </div>
             <RIVYZAWatermark post={selectedPost}/>
           </div>
@@ -5034,7 +5034,7 @@ async function applyPostCrop(){
               {postSwipeTransition.outgoing.media_type==="video"?<video src={postSwipeTransition.outgoing.media_path} poster={postSwipeTransition.outgoing.thumbnail_url||postSwipeTransition.outgoing.poster_url} muted playsInline preload="none"/>:<img src={postSwipeTransition.outgoing.media_path} alt=""/>}
             </div>}
             <div key={selectedPost.id} className={postSwipeTransition?`rz-profile-swipe-new ${postSwipeTransition.direction>0?'rz-swipe-up':'rz-swipe-down'}`:'rz-profile-swipe-current'}>
-              <PostMusicMedia post={selectedPost} detail videoRef={postViewerVideoRef}/>
+              <PostMusicMedia post={selectedPost} detail videoRef={postViewerVideoRef} onDoubleLike={()=>{if(!postLiked&&!feedLikeBusyRef.current)togglePostLike();}}/>
             </div>
             <RIVYZAWatermark post={selectedPost}/>
           </div>
@@ -5322,7 +5322,7 @@ async function applyPostCrop(){
           <article className="video-card feed-post-card" key={post.id}>
             <div className="feed-media-wrap" data-rv-frame={post.media_type==="photo"&&String(post.media_path).includes("-frame916.")?"916":undefined}>
               <style>{`[data-rv-frame="916"] img{object-fit:contain!important;object-position:center!important;} [data-rv-frame="916"]{background:#000!important;}`}</style>
-              <PostMusicMedia post={post}/>
+              <PostMusicMedia post={post} onDoubleLike={()=>{if(!post.liked_by_me)toggleFeedLike(post);}}/>
             </div>
 
             <div className="creator-copy">
@@ -5565,7 +5565,7 @@ async function applyPostCrop(){
         <article className="video-card feed-post-card" key={post.id}>
           <div className="feed-media-wrap" data-rv-frame={post.media_type==="photo"&&String(post.media_path).includes("-frame916.")?"916":undefined}>
               <style>{`[data-rv-frame="916"] img{object-fit:contain!important;object-position:center!important;} [data-rv-frame="916"]{background:#000!important;}`}</style>
-            <PostMusicMedia post={post}/>
+            <PostMusicMedia post={post} onDoubleLike={()=>{if(!post.liked_by_me)toggleFeedLike(post);}}/>
           </div>
 
           <div className="creator-copy">
