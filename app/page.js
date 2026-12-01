@@ -1949,6 +1949,7 @@ async function applyPostCrop(){
     setUploadOpen(false);
     setView("home");
     if(feedTab!=="forYou")changeFeedTab("forYou");
+    else loadHomeFeed("forYou");
     const scrollTop=()=>{
       const feed=document.querySelector(".feed-shell > .home-real-feed");
       if(feed)feed.scrollTo({top:0,behavior:"instant"});
