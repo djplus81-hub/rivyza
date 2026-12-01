@@ -1022,18 +1022,20 @@ async function applyPostCrop(){
   const [videoTrimLength,setVideoTrimLength]=useState(60);
   async function getVideoForPublishing(){
     if(!uploadFile)throw new Error("No hay video para publicar.");
-    const duration=await readPostVideoDuration(uploadFile);
+    const info=await readPostVideoDuration(uploadFile,true);
+    const duration=info.duration;
+    const optimize=uploadFile.size>50*1024*1024 || Math.min(info.width,info.height)>1080 || Math.max(info.width,info.height)>1920;
     const start=Math.min(Math.max(0,videoTrimStart),Math.max(0,duration-1));
     const length=Math.min(60,videoTrimLength, duration-start);
-    if(start===0 && duration<=60 && length>=duration)return uploadFile;
-    setPublishStage(appLanguage==="en"?"Trimming video…":"Recortando video…");
+    if(!optimize && start===0 && duration<=60 && length>=duration)return uploadFile;
+    setPublishStage(appLanguage==="en"?"Optimizing video…":"Optimizando video…");
     const [{FFmpeg},{fetchFile,toBlobURL}]=await Promise.all([import("@ffmpeg/ffmpeg"),import("@ffmpeg/util")]);
     const ffmpeg=new FFmpeg();
     try{
       const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
       await ffmpeg.load({coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm")});
       await ffmpeg.writeFile("source-video",await fetchFile(uploadFile));
-      const code=await ffmpeg.exec(["-ss",String(start),"-i","source-video","-t",String(length),"-map","0:v:0","-map","0:a:0?","-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart","trimmed.mp4"]);
+      const code=await ffmpeg.exec(["-ss",String(start),"-i","source-video","-t",String(length),"-map","0:v:0","-map","0:a:0?","-vf","scale=w=trunc(iw*min(1\\,min(if(gte(iw\\,ih)\\,1920\\,1080)/iw\\,if(gte(iw\\,ih)\\,1080\\,1920)/ih))/2)*2:h=trunc(ih*min(1\\,min(if(gte(iw\\,ih)\\,1920\\,1080)/iw\\,if(gte(iw\\,ih)\\,1080\\,1920)/ih))/2)*2","-c:v","libx264","-preset","ultrafast","-crf","21","-maxrate","5M","-bufsize","10M","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart","trimmed.mp4"]);
       if(code!==0)throw new Error(appLanguage==="en"?"Could not trim video.":"No se pudo recortar el video.");
       const bytes=await ffmpeg.readFile("trimmed.mp4");
       const file=new File([bytes],"trimmed.mp4",{type:"video/mp4"});
@@ -1042,7 +1044,7 @@ async function applyPostCrop(){
     }finally{ffmpeg.terminate();}
   }
 
-  function readPostVideoDuration(file){
+  function readPostVideoDuration(file,withDimensions=false){
     return new Promise((resolve,reject)=>{
       const video=document.createElement("video");
       const url=URL.createObjectURL(file);
@@ -1050,8 +1052,9 @@ async function applyPostCrop(){
       const finish=(duration)=>{
         if(done)return;done=true;clearTimeout(timer);
         video.onloadedmetadata=null;video.onerror=null;video.ondurationchange=null;
+        const dimensions={duration,width:video.videoWidth,height:video.videoHeight};
         video.removeAttribute("src");video.load();URL.revokeObjectURL(url);
-        if(duration>0)resolve(duration);else reject(new Error(appLanguage==="en"?"Unable to verify video duration.":"No se pudo verificar la duración del video."));
+        if(duration>0)resolve(withDimensions?dimensions:duration);else reject(new Error(appLanguage==="en"?"Unable to verify video duration.":"No se pudo verificar la duración del video."));
       };
       const check=()=>{if(Number.isFinite(video.duration)&&video.duration>0)finish(video.duration);};
       const timer=setTimeout(()=>finish(0),15000);
@@ -3114,8 +3117,8 @@ async function applyPostCrop(){
      return;
    }
 
-   if(file.size > 50*1024*1024){
-     setUploadMessage("El archivo supera el límite de 50 MB.");
+   if(file.size > (isVideo?500:50)*1024*1024){
+     setUploadMessage(appLanguage==="en"?`File exceeds the ${isVideo?500:50} MB limit.`:`El archivo supera el límite de ${isVideo?500:50} MB.`);
      return;
    }
 
@@ -3505,6 +3508,7 @@ async function applyPostCrop(){
                <button className="camera-icon-btn" onClick={flipCamera}>↻</button>
              </div>
 {cameraError && <div className="camera-error">{cameraError}</div>}
+             {uploadMessage && <div className="camera-error" role="alert">{uploadMessage}</div>}
              {musicPanel==="library"&&renderMusicSheet(true)}
              {cameraEffectsOpen&&<div style={{position:'absolute',left:8,right:8,top:'calc(88px + env(safe-area-inset-top, 0px))',maxHeight:'calc(100dvh - 190px)',overflowY:'auto',zIndex:60,background:'rgba(12,12,22,.13)',color:'#fff',border:'1px solid rgba(255,255,255,.25)',borderRadius:18,padding:'10px 10px 12px',boxShadow:'0 3px 16px rgba(0,0,0,.10)',textShadow:'0 1px 3px rgba(0,0,0,.85)'}}>
                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}><strong style={{fontSize:15}}>✦ RIVYZA Efectos</strong><button type="button" aria-label="Cerrar efectos" onClick={()=>setCameraEffectsOpen(false)} style={{color:'#fff',background:'rgba(0,0,0,.22)',border:'1px solid #ffffff55',borderRadius:20,fontSize:21,width:30,height:30}}>×</button></div>
