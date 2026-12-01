@@ -4782,7 +4782,7 @@ async function applyPostCrop(){
             <div className="profile-post-card" style={{position:"relative"}} key={post.id} onClick={()=>openPost(post)}>
               {post.media_type==="photo"
                 ? <img src={post.media_path} alt={post.caption||"Publicación"}/>
-                : <video src={`${post.media_path}#t=0.1`} muted playsInline preload="metadata"/>
+                : <ProfileBoomerang src={post.media_path}/>
               }
               {profileLikeBadge(post)}
               {post.pinned_position && <span className="post-pin">📌</span>}
@@ -4977,7 +4977,7 @@ async function applyPostCrop(){
                   {post.media_type==="photo" ? (
                     <img src={post.media_path} alt={post.caption||"Publicación"}/>
                   ) : (
-                    <video src={`${post.media_path}#t=0.1`} muted playsInline preload="metadata"/>
+                    <ProfileBoomerang src={post.media_path}/>
                   )}
 
                   {profileLikeBadge(post)}
@@ -5647,4 +5647,31 @@ async function applyPostCrop(){
     {commentsOpen && renderCommentsSheet()}
     {renderShareSheet()}
   </main>;
+}
+
+
+// Muted, viewport-limited ping-pong preview for published profile videos.
+function ProfileBoomerang({src}) {
+  const ref=useRef(null);
+  useEffect(()=>{
+    const v=ref.current;if(!v)return;
+    let visible=false,timer=0,direction=1,disposed=false;
+    const stop=()=>{clearTimeout(timer);timer=0;v.pause();};
+    const tick=()=>{
+      if(disposed||!visible||document.hidden)return;
+      const end=Math.min(2,Number.isFinite(v.duration)?v.duration:2);
+      if(v.readyState>=2&&end>0&&!v.seeking){
+        let next=v.currentTime+direction*0.1;
+        if(next>=end){next=end;direction=-1;}
+        else if(next<=0){next=0;direction=1;}
+        try{v.currentTime=next;}catch{}
+      }
+      timer=setTimeout(tick,100);
+    };
+    const sync=()=>{stop();if(visible&&!document.hidden){v.preload="auto";tick();}};
+    const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:0.25});
+    observer.observe(v);document.addEventListener("visibilitychange",sync);
+    return()=>{disposed=true;stop();observer.disconnect();document.removeEventListener("visibilitychange",sync);};
+  },[src]);
+  return <video ref={ref} src={src} muted playsInline preload="metadata" />;
 }
