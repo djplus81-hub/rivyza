@@ -1529,6 +1529,13 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     } finally {setEffectBusy(false);}
   }
   const { localParticipant, isMicrophoneEnabled: mic, isCameraEnabled: cam } = useLocalParticipant();
+  useEffect(()=>{
+    if(isHost || publish)return;
+    const stopLocalMedia=async()=>{
+      await Promise.allSettled([localParticipant.setMicrophoneEnabled(false),localParticipant.setCameraEnabled(false)]);
+    };
+    void stopLocalMedia();
+  },[isHost,publish,localParticipant]);
   async function toggleMic() {
     try { await localParticipant.setMicrophoneEnabled(!localParticipant.isMicrophoneEnabled, LIVE_AUDIO_CAPTURE); }
     catch (e) { onError(e?.message || 'No se pudo cambiar el micrófono'); }
@@ -2572,7 +2579,15 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
   const refreshSession = useCallback(async (id) => {
     const next = await api('token', { roomId: id });
     setRequestStatus(previous => next.requestStatus === 'rejected' && !previous ? null : next.requestStatus || null);
-    setSession(previous => (!previous || previous.publish !== next.publish || previous.moderatorIds?.join() !== next.moderatorIds?.join()) ? next : previous);
+    setSession(previous => {
+      if(!previous || previous.hostId!==next.hostId) return {...next,joinEpoch:0};
+      if(previous.publish!==next.publish){
+        // Only promotion needs a new publishing token/connection. Demotion is applied in place by the server.
+        return next.publish ? {...next,joinEpoch:(previous.joinEpoch||0)+1} : {...next,token:previous.token,joinEpoch:previous.joinEpoch||0};
+      }
+      if(previous.moderatorIds?.join()!==next.moderatorIds?.join())return {...previous,moderator:next.moderator,moderatorIds:next.moderatorIds};
+      return previous;
+    });
   }, [api]);
 
   useEffect(() => {
@@ -2912,7 +2927,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
       </div>
       <button type="button" className="rivyza-live-start" disabled={busy} onClick={start}>{busy ? 'Conectando…' : '🔴 Iniciar mi LIVE'}</button>
     </section> : <section className="rivyza-live-stage">
-      {session ? <LiveKitRoom key={`${roomId}-${session.publish}-${connectionKey}`} token={session.token} serverUrl={session.serverUrl}
+      {session ? <LiveKitRoom key={`${roomId}-${session.joinEpoch||0}-${connectionKey}`} token={session.token} serverUrl={session.serverUrl}
         onDisconnected={async reason => {
           if (reason === DisconnectReason.CLIENT_INITIATED) return;
           if (reason === DisconnectReason.PARTICIPANT_REMOVED || reason === DisconnectReason.ROOM_DELETED) {
