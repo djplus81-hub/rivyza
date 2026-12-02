@@ -418,7 +418,8 @@ export async function POST(req) {
         }else{
           const {error}=await db.from('rivyza_live_camera_requests').update({status:'rejected'}).eq('room_id',room.id).eq('user_id',guest.identity);
           if(error) throw error;
-          await svc.updateParticipant(name,guest.identity,undefined,{canPublish:false,canSubscribe:true,canPublishData:true});
+          // Match leave_camera: the guest refreshes its viewer token and reconnects normally.
+          // Do not revoke LiveKit permissions during that transition.
         }
       }));
       return json({ok:true, affected:results.filter(r=>r.status==='fulfilled').length, failed:results.filter(r=>r.status==='rejected').length});
