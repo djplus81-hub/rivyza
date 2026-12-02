@@ -202,14 +202,15 @@ function HomePageContent(){
   const [savedAccounts,setSavedAccounts]=useState([]);
   const [accountBusy,setAccountBusy]=useState(false);
   const [accountError,setAccountError]=useState("");
-  const readAccounts=()=>{try{return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]").filter(a=>a&&a.id&&a.session);}catch{return [];}};
+  const readAccounts=()=>{try{return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]").filter(a=>a&&a.id);}catch{return [];}};
   const rememberAccount=(session)=>{
     if(!session?.user?.id||!session?.refresh_token)return;
     try{
       const existing=readAccounts();
       const u=session.user;
-      const entry={id:u.id,name:u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split("@")[0]||"Cuenta",email:u.email||"",avatar:u.user_metadata?.avatar_url||u.user_metadata?.picture||"",session};
-      const updated=[...existing.filter(a=>a.id!==u.id),entry].slice(-5);
+      const previous=existing.find(a=>a.id===u.id);
+      const entry={...previous,id:u.id,name:u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split("@")[0]||"Cuenta",email:u.email||"",avatar:u.user_metadata?.avatar_url||u.user_metadata?.picture||"",session};
+      const updated=previous?existing.map(a=>a.id===u.id?entry:a):[...existing,entry].slice(-5);
       localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(updated));
       localStorage.setItem(ACTIVE_KEY,u.id);
       setSavedAccounts(updated);
@@ -226,6 +227,7 @@ function HomePageContent(){
   },[supabase]);
   async function switchSavedAccount(item){
     if(!supabase||accountBusy)return;
+    if(!item.session?.refresh_token){await addSavedAccount();return;}
     setAccountBusy(true);setAccountError("");
     try{
       const {data,error}=await supabase.auth.setSession({access_token:item.session.access_token,refresh_token:item.session.refresh_token});
@@ -381,7 +383,7 @@ function HomePageContent(){
         const notice="Tu sesión se ha cerrado porque ya no está activa. Es posible que hayas iniciado sesión en otro dispositivo.";
         try{
           sessionStorage.setItem("rivyza-session-notice",notice);
-          const remaining=readAccounts().filter(a=>a.id!==user.id);
+          const remaining=readAccounts().map(a=>a.id===user.id?{...a,session:null}:a);
           localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(remaining));
           localStorage.removeItem(ACTIVE_KEY);
         }catch{}
@@ -488,6 +490,7 @@ function HomePageContent(){
         result=await supabase.auth.signUp({email,password:authPassword,options:{emailRedirectTo:window.location.origin}});
       }else{result=await supabase.auth.signInWithPassword({email,password:authPassword});}
       if(result.error)throw result.error;
+      if(result.data?.session)rememberAccount(result.data.session);
       setAuthPassword("");setAuthConfirm("");setAuthShow(false);
       if(recovering){setRecovering(false);setAuthMessage("");}
       else if(emailMode==="reset")setAuthMessage("Si el correo está registrado, recibirás un enlace de recuperación.");
@@ -512,7 +515,7 @@ function HomePageContent(){
   const dialingCodes={US:"1",DO:"1",PR:"1",CA:"1",MX:"52",CO:"57",ES:"34",AR:"54",BR:"55",CL:"56",PE:"51",VE:"58",EC:"593",GB:"44",FR:"33",DE:"49",IT:"39",IN:"91",PK:"92",ID:"62",PH:"63",AU:"61",JP:"81",KR:"82",NG:"234",ZA:"27",HT:"509",JM:"1",PA:"507",CR:"506",GT:"502",SV:"503",HN:"504",NI:"505",CU:"53",UY:"598",PY:"595",BO:"591"};
   const e164Phone=()=>"+"+(dialingCodes[phoneCountry]||"")+phoneNumber.replace(/\D/g,"").replace(/^0+/,"");
   async function requestPhoneOtp(){if(!supabase)return;setPhoneError("");if(!dialingCodes[phoneCountry]){setPhoneError("Selecciona un país con prefijo configurado.");return;}if(phoneNumber.replace(/\D/g,"").length<6){setPhoneError("Escribe un número válido.");return;}setPhoneBusy(true);try{const {error}=await supabase.auth.signInWithOtp({phone:e164Phone()});if(error)throw error;setPhoneStage("otp");}catch(e){setPhoneError(e.message||"No se pudo enviar el código SMS.");}finally{setPhoneBusy(false);}}
-  async function verifyPhoneOtp(){setPhoneError("");setPhoneBusy(true);try{const {error}=await supabase.auth.verifyOtp({phone:e164Phone(),token:phoneOtp.trim(),type:"sms"});if(error)throw error;}catch(e){setPhoneError(e.message||"Código incorrecto.");}finally{setPhoneBusy(false);}}
+  async function verifyPhoneOtp(){setPhoneError("");setPhoneBusy(true);try{const {data,error}=await supabase.auth.verifyOtp({phone:e164Phone(),token:phoneOtp.trim(),type:"sms"});if(error)throw error;if(data?.session)rememberAccount(data.session);}catch(e){setPhoneError(e.message||"Código incorrecto.");}finally{setPhoneBusy(false);}}
   async function loadSafetySettings(){if(!supabase||!user?.id)return;const [blocks,bells,priv]=await Promise.all([supabase.from("rivyza_user_blocks").select("blocked_id").eq("blocker_id",user.id),supabase.from("rivyza_live_alerts").select("creator_id").eq("subscriber_id",user.id),supabase.from("rivyza_account_preferences").select("is_private").eq("user_id",user.id).maybeSingle()]);if(!blocks.error)setBlockedUsers((blocks.data||[]).map(x=>x.blocked_id));if(!bells.error)setLiveBellIds((bells.data||[]).map(x=>x.creator_id));if(!priv.error)setPrivateAccount(!!priv.data?.is_private);}
   async function setBlocked(target,block){if(!user?.id||!target||target===user.id)return;setSettingsError("");try{if(block){const {error}=await supabase.from("rivyza_user_blocks").insert({blocker_id:user.id,blocked_id:target});if(error)throw error;setBlockedUsers(v=>[...new Set([...v,target])]);setIsFollowingViewed(false);}else{const {error}=await supabase.from("rivyza_user_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",target);if(error)throw error;setBlockedUsers(v=>v.filter(id=>id!==target));}}catch(e){setSettingsError("No se pudo actualizar el bloqueo. Revisa el SQL de esta versión. "+(e.message||""));alert("No se pudo actualizar el bloqueo. Verifica el SQL de la actualización.");}}
   async function toggleLiveBell(target){if(!user?.id||!target)return;const on=liveBellIds.includes(target);const q=supabase.from("rivyza_live_alerts");const {error}=on?await q.delete().eq("subscriber_id",user.id).eq("creator_id",target):await q.insert({subscriber_id:user.id,creator_id:target});if(error){alert("Falta configurar avisos de LIVE en Supabase.");return;}setLiveBellIds(v=>on?v.filter(id=>id!==target):[...v,target]);}
@@ -2711,7 +2714,7 @@ async function applyPostCrop(){
 
 
   async function signInWithGoogle(){
-    await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}});
+    await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin,queryParams:{prompt:"select_account"}}});
   }
 
   async function signOut(){await supabase.auth.signOut();}
