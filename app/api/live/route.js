@@ -408,6 +408,21 @@ export async function POST(req) {
       }
       return json({ ok: true });
     }
+    if (['mute_all_guests','lower_all_guests'].includes(input.action)) {
+      if (room.host_id !== uid) return json({error:'No autorizado'},403);
+      const svc=roomService(), name=`rivyza-${room.id}`;
+      const guests=(await svc.listParticipants(name)).filter(p=>p.identity!==room.host_id && p.identity!==uid && p.permission?.canPublish);
+      const results=await Promise.allSettled(guests.map(async guest=>{
+        if(input.action==='mute_all_guests'){
+          await Promise.all((guest.tracks||[]).filter(t=>t.type===0 && !t.muted).map(t=>svc.mutePublishedTrack(name,guest.identity,t.sid,true)));
+        }else{
+          const {error}=await db.from('rivyza_live_camera_requests').update({status:'rejected'}).eq('room_id',room.id).eq('user_id',guest.identity);
+          if(error) throw error;
+          await svc.updateParticipant(name,guest.identity,undefined,{canPublish:false,canSubscribe:true,canPublishData:true});
+        }
+      }));
+      return json({ok:true, affected:results.filter(r=>r.status==='fulfilled').length, failed:results.filter(r=>r.status==='rejected').length});
+    }
     if (['mute_guest', 'camera_off_guest', 'lower_guest', 'kick_guest'].includes(input.action)) {
       if (!canModerate) return json({ error: 'No tienes permisos de moderación' }, 403);
       if (!input.guestId || input.guestId === room.host_id || input.guestId === uid) return json({ error: 'No puedes administrar esa cámara' }, 403);
