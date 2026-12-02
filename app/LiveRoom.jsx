@@ -1693,6 +1693,8 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     try {await sendBackground('state',value);await onModerate('background',{background:value});} catch(e) {onError('No se pudo sincronizar el fondo: '+(e?.message||'Error'));}
   }
   const [drawer, setDrawer] = useState(false);
+  const [bulkBusy,setBulkBusy]=useState(false);
+  const bulkLock=useRef(false);
   const [giftsOpen, setGiftsOpen] = useState(false);
   const [testGift,setTestGift]=useState(null);
   const seenGiftIds=useRef(new Set());
@@ -1973,6 +1975,17 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       broadcastLayout(next); setMoveTarget(null); return;
     }
     if (t) { setTarget(t); setExpelling(false); }
+  }
+  async function moderateAll(lower){
+    if(!isHost || bulkLock.current)return;
+    if(lower && !window.confirm(es?'¿Bajar a todos los invitados? Permanecerán como espectadores.':'Remove all guests from cameras? They will remain viewers.'))return;
+    bulkLock.current=true;setBulkBusy(true);
+    try{
+      const result=await onModerate(lower?'lower_all_guests':'mute_all_guests',{});
+      if(result?.failed)onError?.((es?'No se pudo administrar a todos los invitados: ':'Could not moderate all guests: ')+result.failed);
+      else setDrawer(false);
+    }catch(e){onError?.(e.message);}
+    finally{bulkLock.current=false;setBulkBusy(false);}
   }
   async function applyModeration(kind, extra = {}) {
     if (!target) return;
@@ -2367,6 +2380,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       </button>}
 <button type="button" className="rivyza-share-option" onClick={openInternalShare}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></svg>{lang==='en'?'Share':'Compartir'}</button>
 {isHost && <button type="button" onClick={()=>{setDrawer(false);setBackgroundPickerOpen(true);}}><span className="rivyza-option-symbol">◈</span> {lang==='en'?'Customize background':'Personalizar fondo'}</button>}
+{isHost && <><button type="button" disabled={bulkBusy} onClick={()=>moderateAll(false)} style={{color:'#ffce70'}}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M9 9v3a3 3 0 0 0 5 2 M15 9V5a3 3 0 0 0-6 0 M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M3 3l18 18"/></svg>{es?'Silenciar a todos':'Mute all'}</button><button type="button" disabled={bulkBusy} onClick={()=>moderateAll(true)} style={{color:'#ff8497'}}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg>{es?'Bajar a todos':'Remove all guests'}</button></>}
 {(isHost || isModerator) && <button type="button" onClick={() => { setDrawer(false); setBlockedOpen(true); onRefreshBlocked?.(); }}><span className="rivyza-option-symbol">⊘</span> {lang==='en'?'Blocked users':'Usuarios bloqueados'}</button>}
 {isHost && <button type="button" className="rivyza-live-power-row" onClick={() => setConfirmStop(true)}>
         <span className="rivyza-live-power-icon">⏻</span> {tr.end}
