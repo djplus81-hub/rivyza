@@ -312,6 +312,19 @@ export async function POST(req) {
       try{await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-test-gift-server-v1'});}catch{}
       return json({event});
     }
+    if(input.action==='checkers_command'){
+      const svc=roomService(),name='rivyza-'+room.id;
+      const members=await svc.listParticipants(name);
+      const sender=members.find(p=>p.identity===uid);
+      if(!sender||!(uid===room.host_id||sender.permission?.canPublish))return json({error:'Debes estar en cámara'},403);
+      const d=input.command||{};
+      let command;
+      if(d.kind==='claim'&&[0,1].includes(d.seat))command={kind:'claim',seat:d.seat};
+      else if(d.kind==='move'&&[d.from,d.to].every(n=>Number.isInteger(n)&&n>=0&&n<64)&&Number.isInteger(d.rev))command={kind:'move',from:d.from,to:d.to,rev:d.rev};
+      else return json({error:'Invalid command'},400);
+      await svc.sendData(name,new TextEncoder().encode(JSON.stringify({...command,gameProtocol:'checkers-v2',serverSender:uid})),0,{topic:'rivyza-checkers-v1',destinationIdentities:[room.host_id]});
+      return json({ok:true});
+    }
     const isHost = room.host_id === uid;
     const moderator = !isHost && await isModerator(db, room.host_id, uid);
     const canModerate = isHost || moderator;
