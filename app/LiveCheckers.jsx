@@ -14,6 +14,36 @@ function moves(b,t,forced=-1){
  }}
  return jumps.length?jumps:forced>=0?[]:steps;
 }
+
+const pc=['#ef526c','#35a9ff','#36d98b','#ffcf43'];
+const safe=[0,8,17,25,34,42,51,59];
+const startP=()=>({mode:'parcheesi',board:Array(16).fill(-1),players:Array(4).fill(null),names:{},turn:1,forced:-1,rev:0,winner:0,dice:0,bonus:0});
+const track=(seat,n)=>(seat*17+n)%68;
+function pMoves(g,d=g.dice){if(!d)return [];const seat=g.turn-1;return g.board.map((n,i)=>{if(Math.floor(i/4)!==seat||n===75)return -1;if(n===-1)return d===5?i:-1;return n+d<=75?i:-1;}).filter(i=>i>=0);}
+function pAction(g,from,to){
+ const next=()=>({...g,turn:g.turn%4+1,dice:0,bonus:0,rev:g.rev+1});
+ if(from===-1&&!g.dice){const dice=1+Math.floor(Math.random()*6);const h={...g,dice,rev:g.rev+1};return pMoves(h).length?h:{...next(),lastDice:dice};}
+ if(!pMoves(g).includes(from)||to!==from)return null;
+ const b=g.board.slice(),seat=g.turn-1,n=b[from]===-1?0:b[from]+g.dice;b[from]=n;let captured=false;
+ if(n<68&&!safe.includes(track(seat,n)))for(let i=0;i<16;i++)if(Math.floor(i/4)!==seat&&b[i]>=0&&b[i]<68&&track(Math.floor(i/4),b[i])===track(seat,n)){b[i]=-1;captured=true;}
+ const won=b.slice(seat*4,seat*4+4).every(v=>v===75);
+ return {...g,board:b,dice:0,lastDice:g.dice,turn:g.dice===6||captured||n===75?g.turn:g.turn%4+1,rev:g.rev+1,winner:won?g.turn:0};
+}
+function ParcheesiBoard({g,controller,identity,host,es,readonly}){
+ const can=!readonly&&!g.winner&&g.players.every(Boolean)&&g.players[g.turn-1]===identity;
+ const legal=can?pMoves(g):[];
+ const point=(i,n)=>{const seat=Math.floor(i/4),j=i%4;if(n<0)return [[22,22],[78,22],[78,78],[22,78]][seat].map((v,k)=>v+(k?Math.floor(j/2):j%2)*7-3.5);const a=(track(seat,n)/68)*Math.PI*2-Math.PI/2;if(n<68)return [50+43*Math.cos(a),50+43*Math.sin(a)];const z=43-(n-67)*4.5;const t=seat*Math.PI/2-Math.PI/2;return [50+z*Math.cos(t),50+z*Math.sin(t)];};
+ const name=g.names[g.players[g.winner-1]]||g.players[g.winner-1]||'';
+ return <section style={{gridColumn:'1/-1',gridRow:1,width:'100%',background:'#15102c',color:'white',borderRadius:12,padding:4,boxSizing:'border-box'}}>
+ <div style={{display:'flex',justifyContent:'space-between'}}><strong>RIVYZA Parchís</strong>{host&&!readonly&&<button onClick={controller.close}>×</button>}</div>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:3}}>{g.players.map((p,i)=><button key={i} disabled={readonly||!!p||g.players.includes(identity)} onClick={()=>controller.claim(i)} style={{background:'#241b40',color:'white',border:'2px solid '+pc[i],borderRadius:6,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',boxShadow:g.turn===i+1?'0 0 8px '+pc[i]:'none'}}>{p?g.names[p]||p:es?'Puesto '+(i+1):'Seat '+(i+1)}</button>)}</div>
+ <div style={{position:'relative',aspectRatio:'1',width:'100%',background:'radial-gradient(circle,#35205a,#10142c)',borderRadius:8}}>
+ <svg viewBox="0 0 100 100" style={{width:'100%',height:'100%'}}>{Array.from({length:68},(_,i)=>{const a=i/68*Math.PI*2-Math.PI/2;return <circle key={i} cx={50+43*Math.cos(a)} cy={50+43*Math.sin(a)} r="1.9" fill={safe.includes(i)?'#ffe39a':'#8276ad'}/>})}{pc.map((c,i)=>{const a=i*Math.PI/2-Math.PI/2;return <g key={i}>{Array.from({length:8},(_,j)=><circle key={j} cx={50+(43-(j+1)*4.5)*Math.cos(a)} cy={50+(43-(j+1)*4.5)*Math.sin(a)} r="2" fill={c}/>)}<rect x={[12,68,68,12][i]} y={[12,12,68,68][i]} width="20" height="20" rx="4" fill={c} opacity=".25" stroke={c}/></g>})}<text x="50" y="48" textAnchor="middle" fill="white" fontSize="5" fontWeight="bold">RIVYZA</text><text x="50" y="54" textAnchor="middle" fill="#e2baff" fontSize="5">Parchís</text></svg>
+ {g.board.map((n,i)=>{const [x,y]=point(i,n);return <button key={i} disabled={!legal.includes(i)} onClick={()=>controller.play(i,i)} aria-label={'Ficha '+(i+1)} style={{position:'absolute',left:x+'%',top:y+'%',transform:'translate(-50%,-50%)',width:'5.5%',aspectRatio:'1',padding:0,borderRadius:'50%',background:pc[Math.floor(i/4)],border:legal.includes(i)?'2px solid white':'1px solid #ffffff88',boxShadow:legal.includes(i)?'0 0 10px white':'0 2px 4px #000',zIndex:legal.includes(i)?3:1}}/>})}
+ {g.winner>0&&<div style={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'#10091dbb',zIndex:5}}><div style={{width:'80%',textAlign:'center',padding:12,background:'#35205a',border:'2px solid gold',borderRadius:14,overflowWrap:'anywhere'}}><div>🏆 {es?'¡GANADOR!':'WINNER!'}</div><strong>{name}</strong>{host&&!readonly&&<button style={{display:'block',margin:'8px auto'}} onClick={controller.restart}>{es?'Nueva partida':'New game'}</button>}</div></div>}
+ </div><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:4,fontSize:12}}><span>{!g.players.every(Boolean)?(es?'Esperando 4 jugadores':'Waiting for 4 players'):g.winner?'':(can?(es?'Tu turno':'Your turn'):(g.names[g.players[g.turn-1]]||'') )}{can&&g.dice?(es?' · Elige ficha':' · Choose piece'):''}</span><button disabled={!can||!!g.dice} onClick={()=>controller.play(-1,-1)} style={{background:'#743ac4',color:'white',borderRadius:8,padding:8}}>🎲 {g.dice||g.lastDice||'—'} {es?'Lanzar':'Roll'}</button></div>{controller.error&&<small>{controller.error}</small>}</section>;
+}
+
 export function useCheckers(room,hostId,enabled,relay){
  const host=room.localParticipant.identity===hostId;
  const [game,setGame]=useState(null),[error,setError]=useState(''),ref=useRef(null);
@@ -22,7 +52,8 @@ export function useCheckers(room,hostId,enabled,relay){
  const update=g=>{ref.current=g;setGame(g);};
  const broadcast=g=>{update(g);send({kind:'state',game:g});};
  const move=(id,from,to,rev)=>{
- const g=ref.current;if(!g||!g.players.every(Boolean)||g.winner||g.rev!==rev||id!==g.players[g.turn===1?0:1])return;
+ const g=ref.current;if(!g||!g.players.every(Boolean)||g.winner||g.rev!==rev||id!==g.players[g.mode==='parcheesi'?g.turn-1:g.turn===1?0:1])return;
+ if(g.mode==='parcheesi'){const h=pAction(g,from,to);if(h)broadcast(h);return;}
  if(g.mode==='tic'){if(!Number.isInteger(to)||to<0||to>8||g.board[to])return;const b=g.board.slice();b[to]=g.turn;const win=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(a=>a.every(i=>b[i]===g.turn));broadcast({...g,board:b,turn:-g.turn,rev:g.rev+1,winner:win?g.turn:b.every(Boolean)?2:0,win:win||[]});return;}
  const m=moves(g.board,g.turn,g.forced).find(m=>m[0]===from&&m[1]===to);if(!m)return;
  const b=g.board.slice();b[to]=b[from];b[from]=0;if(m[2]>=0)b[m[2]]=0;
@@ -30,7 +61,7 @@ export function useCheckers(room,hostId,enabled,relay){
  const more=m[2]>=0&&!crown&&moves(b,g.turn,to).length>0,turn=more?g.turn:-g.turn;
  broadcast({...g,board:b,turn,forced:more?to:-1,rev:g.rev+1,winner:moves(b,turn,more?to:-1).length?0:g.turn});
  };
- const claim=(id,seat,participant)=>{const g=ref.current;if(!g||g.winner||![0,1].includes(seat)||g.players[seat]||g.players.includes(id))return;const p=participant||(id===hostId?room.localParticipant:[...room.remoteParticipants.values()].find(p=>p.identity===id));if(!p||(id!==hostId&&!p.permissions?.canPublish)){send({kind:'reject',id,message:'You must be on camera / Debes estar en cámara'});return;}const players=g.players.slice();players[seat]=id;broadcast({...g,players,names:{...g.names,[id]:p.name||id}});};
+ const claim=(id,seat,participant)=>{const g=ref.current;if(!g||g.winner||!Number.isInteger(seat)||seat<0||seat>=g.players.length||g.players[seat]||g.players.includes(id))return;const p=participant||(id===hostId?room.localParticipant:[...room.remoteParticipants.values()].find(p=>p.identity===id));if(!p||(id!==hostId&&!p.permissions?.canPublish)){send({kind:'reject',id,message:'You must be on camera / Debes estar en cámara'});return;}const players=g.players.slice();players[seat]=id;broadcast({...g,players,names:{...g.names,[id]:p.name||id}});};
  useEffect(()=>{
  if(!enabled){update(null);return;}
  const receive=(bytes,p,k,t)=>{try{const d=JSON.parse(new TextDecoder().decode(bytes));if(!p){if(host&&t===topic&&d.gameProtocol==='checkers-v2'&&d.serverSender){if(d.kind==='claim')claim(d.serverSender,d.seat);if(d.kind==='move')move(d.serverSender,d.from,d.to,d.rev);}return;}if(d.gameProtocol!=='checkers-v2')return;if(d.kind==='state'&&p.identity===hostId&&!host){update(d.game);if(d.game?.players?.includes(room.localParticipant.identity))setError('');}if(d.kind==='reject'&&p.identity===hostId&&d.id===room.localParticipant.identity)setError(d.message);if(host&&d.kind==='claim')claim(p.identity,d.seat,p);if(host&&d.kind==='move')move(p.identity,d.from,d.to,d.rev);}catch{}};
@@ -38,12 +69,13 @@ export function useCheckers(room,hostId,enabled,relay){
  const timer=host?setInterval(()=>send({kind:'state',game:ref.current}),1500):null;
  return()=>{room.off(RoomEvent.DataReceived,receive);if(timer)clearInterval(timer);};
  },[room,hostId,enabled,host]);
- return {game,error,open:(mode)=>{if(host)broadcast({mode:mode==='tic'?'tic':'checkers',board:mode==='tic'?Array(9).fill(0):initial(),players:[null,null],names:{},turn:1,forced:-1,rev:0,winner:0});},claim:seat=>{if(host)claim(hostId,seat);else {setError('Waiting for host / Esperando al anfitrión…');command({kind:'claim',seat});}},restart:()=>{const g=ref.current;if(host&&g?.winner)broadcast({...g,board:g.mode==='tic'?Array(9).fill(0):initial(),win:[],players:[null,null],names:{},turn:1,forced:-1,rev:g.rev+1,winner:0});},close:()=>{if(host)broadcast(null);},play:(from,to)=>{const g=ref.current;if(!g)return;if(host)move(hostId,from,to,g.rev);else command({kind:'move',from,to,rev:g.rev});}};
+ return {game,error,open:(mode)=>{if(host)broadcast(mode==='parcheesi'?startP():{mode:mode==='tic'?'tic':'checkers',board:mode==='tic'?Array(9).fill(0):initial(),players:[null,null],names:{},turn:1,forced:-1,rev:0,winner:0});},claim:seat=>{if(host)claim(hostId,seat);else {setError('Waiting for host / Esperando al anfitrión…');command({kind:'claim',seat});}},restart:()=>{const g=ref.current;if(host&&g?.winner)broadcast(g.mode==='parcheesi'?{...startP(),rev:g.rev+1}:{...g,board:g.mode==='tic'?Array(9).fill(0):initial(),win:[],players:[null,null],names:{},turn:1,forced:-1,rev:g.rev+1,winner:0});},close:()=>{if(host)broadcast(null);},play:(from,to)=>{const g=ref.current;if(!g)return;if(host)move(hostId,from,to,g.rev);else command({kind:'move',from,to,rev:g.rev});}};
 }
 export function CheckersBoard({controller,identity,host,es,readonly=false}){
  const {game:g}=controller,[selected,setSelected]=useState(-1);
  useEffect(()=>setSelected(g?.forced??-1),[g?.rev]);
  if(!g)return null;
+ if(g.mode==='parcheesi')return <ParcheesiBoard g={g} controller={controller} identity={identity} host={host} es={es} readonly={readonly}/>;
  const can=!readonly&&g.players.every(Boolean)&&!g.winner&&g.players[g.turn===1?0:1]===identity;
  const tic=g.mode==='tic';
  const legal=can&&!tic?moves(g.board,g.turn,g.forced):[];
