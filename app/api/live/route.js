@@ -44,7 +44,7 @@ function roomService() {
 async function liveParticipant(roomId, guestId) {
   return (await roomService().listParticipants(`rivyza-${roomId}`)).find(p => p.identity === guestId);
 }
-function cameraCapacity(slots) { return slots === 3 ? 7 : slots; }
+function cameraCapacity(slots) { return slots === 5 ? 4 : slots === 3 ? 7 : slots; }
 function effectivePositions(metadata, members, hostId, slots) {
   slots = cameraCapacity(slots);
   const ids = [...new Set([hostId,...members.filter(p=>p.permission?.canPublish).map(p=>p.identity)])].sort((a,b)=>a===hostId?-1:b===hostId?1:a.localeCompare(b));
@@ -362,6 +362,7 @@ export async function POST(req) {
       if (!Number.isInteger(slots) || slots < 1 || slots > 14 || !positions || typeof positions !== 'object' || Array.isArray(positions)) return json({error:'Distribución inválida'},400);
       const members = await svc.listParticipants(`rivyza-${room.id}`);
       const ids = new Set(members.filter(p=>p.identity===room.host_id || p.permission?.canPublish).map(p=>p.identity));
+      if(slots===5 && new Set([...ids,room.host_id]).size>4) return json({error:'Gaming Room: máximo cuatro participantes en cámara. Baja a los invitados adicionales primero.'},409);
       // Include host even during a brief connection gap.
       ids.add(room.host_id);
       const clean = Object.fromEntries(Object.entries(positions).filter(([id])=>ids.has(id)||Object.hasOwn(previous.positions||{},id)));
