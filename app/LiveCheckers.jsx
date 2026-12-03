@@ -38,7 +38,7 @@ function ParcheesiBoard({g,controller,identity,host,es,readonly}){
  const axis=[4,8.5,13,17.5,22,26.5,31,35.5,40,50,60,64.5,69,73.5,78,82.5,87,91.5,96];
  const center=([x,y])=>[axis[x],axis[y]];
  const lane=(seat,j)=>{let x=9,y=17-j;for(let k=0;k<seat;k++)[x,y]=[18-y,x];return [x,y];};
- const point=(i,n)=>{const seat=Math.floor(i/4),j=i%4;if(n<0)return [[21,79],[21,21],[79,21],[79,79]][seat].map((v,k)=>v+(k?Math.floor(j/2):j%2)*11-5.5);return center(n<68?cells[track(seat,n)]:lane(seat,n-68));};
+ const point=(i,n)=>{const seat=Math.floor(i/4),j=i%4;if(n<0)return [[21,79],[21,24],[79,24],[79,79]][seat].map((v,k)=>v+(k?Math.floor(j/2):j%2)*11-5.5);return center(n<68?cells[track(seat,n)]:lane(seat,n-68));};
  const name=g.names[g.players[g.winner-1]]||g.players[g.winner-1]||'';
  return <section style={{gridColumn:'1/-1',gridRow:1,width:'100%',background:'#15102c',color:'white',borderRadius:12,padding:4,boxSizing:'border-box'}}>
  <div style={{display:'flex',justifyContent:'space-between'}}><strong>RIVYZA Parchís</strong>{host&&!readonly&&<button onClick={controller.close}>×</button>}</div>
