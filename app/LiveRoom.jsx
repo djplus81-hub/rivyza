@@ -1089,7 +1089,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   }, [room]);
   const [slots, setSlots] = useState(10);
   const cameraCount = slots === 5 ? 4 : slots === 3 ? 7 : slots;
-  const checkers=useCheckers(room,hostId,slots===5);
+  const checkers=useCheckers(room,hostId,slots===5,async command=>{const {data:{session}}=await supabase.auth.getSession();if(!session)throw Error('Sign in again');const res=await fetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'checkers_command',roomId:liveRoomId,command})});const result=await res.json();if(!res.ok)throw Error(result.error||'Game connection error');return result;});
   const [layoutReady,setLayoutReady]=useState(false);
   const [, refreshCapacity] = useState(0);
   useEffect(() => {
