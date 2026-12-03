@@ -1757,13 +1757,13 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         const y=(Math.max(a.top,b.top)+Math.min(a.bottom,b.bottom))/2-base.top;
         tiles.splice(0,tiles.length,{id:tiles[0].id,x,y});
       }
-      setGiftGeometry({stage,tiles,size:grid.classList.contains('rivyza-live-solo')?Math.min(base.width*.72,340):Math.min(base.width*1.25,520),noticeY:grid.classList.contains('rivyza-live-solo')?Math.max(g.top+12,Math.min(g.top+g.height*.52,(chatBox?.top??g.bottom)-60)):g.bottom+8,noticeX:g.left+4});
+      setGiftGeometry({stage,tiles,size:grid.classList.contains('rivyza-live-solo')?Math.min(base.width*.72,340):Math.min(base.width*1.25,520),noticeY:Math.min(window.innerHeight-110,Math.max(0,slots===5?Math.max(g.bottom+76,window.innerHeight*.5+Math.min(base.width*1.25,520)/2+12):soloLayout?Math.max(g.top+12,Math.min(g.top+g.height*.52+48,(chatBox?.top??g.bottom)-60)):g.bottom+56)),noticeX:g.left+4});
     };
     measure();const observer=new ResizeObserver(measure);observer.observe(grid);observer.observe(stage);if(chatRef.current)observer.observe(chatRef.current);
     const mutation=new MutationObserver(measure);mutation.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['data-gift-recipient','class']});
     window.addEventListener('resize',measure);
     return()=>{observer.disconnect();mutation.disconnect();window.removeEventListener('resize',measure);};
-  },[testGift,activeGift]);
+  },[testGift,activeGift,slots]);
   const [receivedGiftCoins,setReceivedGiftCoins]=useState({});
   const [giftHistory,setGiftHistory]=useState(null);
   const [giftHistoryRows,setGiftHistoryRows]=useState(null);
