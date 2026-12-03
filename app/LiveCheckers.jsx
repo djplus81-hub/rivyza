@@ -14,9 +14,10 @@ function moves(b,t,forced=-1){
  }}
  return jumps.length?jumps:forced>=0?[]:steps;
 }
-export function useCheckers(room,hostId,enabled){
+export function useCheckers(room,hostId,enabled,relay){
  const host=room.localParticipant.identity===hostId;
  const [game,setGame]=useState(null),[error,setError]=useState(''),ref=useRef(null);
+ const command=async data=>{try{if(!relay)throw Error('Game connection unavailable');await relay(data);}catch(e){setError(e.message||'Connection error');}};
  const send=(data)=>room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({...data,gameProtocol:'checkers-v2'})),{reliable:true,topic}).catch(e=>{console.warn('Checkers data:',e);if(data.kind==='claim'||data.kind==='move')setError('Connection error / Error de conexión');});
  const update=g=>{ref.current=g;setGame(g);};
  const broadcast=g=>{update(g);send({kind:'state',game:g});};
@@ -31,12 +32,12 @@ export function useCheckers(room,hostId,enabled){
  const claim=(id,seat,participant)=>{const g=ref.current;if(!g||g.rev!==0||![0,1].includes(seat)||g.players[seat]||g.players.includes(id))return;const p=participant||(id===hostId?room.localParticipant:[...room.remoteParticipants.values()].find(p=>p.identity===id));if(!p||(id!==hostId&&!p.permissions?.canPublish)){send({kind:'reject',id,message:'You must be on camera / Debes estar en cámara'});return;}const players=g.players.slice();players[seat]=id;broadcast({...g,players,names:{...g.names,[id]:p.name||id}});};
  useEffect(()=>{
  if(!enabled){update(null);return;}
- const receive=(bytes,p,k,t)=>{if(!p)return;try{const d=JSON.parse(new TextDecoder().decode(bytes));if(d.gameProtocol!=='checkers-v2')return;if(d.kind==='state'&&p.identity===hostId&&!host){update(d.game);if(d.game?.players?.includes(room.localParticipant.identity))setError('');}if(d.kind==='reject'&&p.identity===hostId&&d.id===room.localParticipant.identity)setError(d.message);if(host&&d.kind==='claim')claim(p.identity,d.seat,p);if(host&&d.kind==='move')move(p.identity,d.from,d.to,d.rev);}catch{}};
+ const receive=(bytes,p,k,t)=>{try{const d=JSON.parse(new TextDecoder().decode(bytes));if(!p){if(host&&t===topic&&d.gameProtocol==='checkers-v2'&&d.serverSender){if(d.kind==='claim')claim(d.serverSender,d.seat);if(d.kind==='move')move(d.serverSender,d.from,d.to,d.rev);}return;}if(d.gameProtocol!=='checkers-v2')return;if(d.kind==='state'&&p.identity===hostId&&!host){update(d.game);if(d.game?.players?.includes(room.localParticipant.identity))setError('');}if(d.kind==='reject'&&p.identity===hostId&&d.id===room.localParticipant.identity)setError(d.message);if(host&&d.kind==='claim')claim(p.identity,d.seat,p);if(host&&d.kind==='move')move(p.identity,d.from,d.to,d.rev);}catch{}};
  room.on(RoomEvent.DataReceived,receive);
  const timer=host?setInterval(()=>send({kind:'state',game:ref.current}),1500):null;
  return()=>{room.off(RoomEvent.DataReceived,receive);if(timer)clearInterval(timer);};
  },[room,hostId,enabled,host]);
- return {game,error,open:()=>{if(host)broadcast({board:initial(),players:[null,null],names:{},turn:1,forced:-1,rev:0,winner:0});},claim:seat=>{if(host)claim(hostId,seat);else {setError('Waiting for host / Esperando al anfitrión…');send({kind:'claim',seat});}},close:()=>{if(host)broadcast(null);},play:(from,to)=>{const g=ref.current;if(!g)return;if(host)move(hostId,from,to,g.rev);else send({kind:'move',from,to,rev:g.rev});}};
+ return {game,error,open:()=>{if(host)broadcast({board:initial(),players:[null,null],names:{},turn:1,forced:-1,rev:0,winner:0});},claim:seat=>{if(host)claim(hostId,seat);else {setError('Waiting for host / Esperando al anfitrión…');command({kind:'claim',seat});}},close:()=>{if(host)broadcast(null);},play:(from,to)=>{const g=ref.current;if(!g)return;if(host)move(hostId,from,to,g.rev);else command({kind:'move',from,to,rev:g.rev});}};
 }
 export function CheckersBoard({controller,identity,host,es,readonly=false}){
  const {game:g}=controller,[selected,setSelected]=useState(-1);
