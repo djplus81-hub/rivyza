@@ -320,7 +320,7 @@ export async function POST(req) {
       const d=input.command||{};
       let command;
       if(d.kind==='claim'&&[0,1,2,3].includes(d.seat))command={kind:'claim',seat:d.seat};
-      else if(d.kind==='move'&&((d.from===-1&&d.to===-1)||[d.from,d.to].every(n=>Number.isInteger(n)&&n>=0&&n<64))&&Number.isInteger(d.rev)&&d.rev>=0)command={kind:'move',from:d.from,to:d.to,rev:d.rev};
+      else if(d.kind==='move'&&((d.from===-1&&[-1,1,2,3,4,5,6].includes(d.to))||[d.from,d.to].every(n=>Number.isInteger(n)&&n>=0&&n<64))&&Number.isInteger(d.rev)&&d.rev>=0)command={kind:'move',from:d.from,to:d.to,rev:d.rev};
       else return json({error:'Invalid command'},400);
       await svc.sendData(name,new TextEncoder().encode(JSON.stringify({...command,gameProtocol:'checkers-v2',serverSender:uid})),0,{topic:'rivyza-checkers-v1',destinationIdentities:[room.host_id]});
       return json({ok:true});
