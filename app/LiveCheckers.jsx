@@ -19,16 +19,21 @@ const pc=['#20c85a','#ed243b','#168bff','#ffcf43'];
 const safe=[0,8,17,25,34,42,51,59];
 const startP=()=>({mode:'parcheesi',board:Array(16).fill(-1),players:Array(4).fill(null),names:{},turn:1,forced:-1,rev:0,winner:0,dice:0,bonus:0,started:false});
 const nextP=g=>{for(let i=1;i<=4;i++){const t=(g.turn-1+i)%4+1;if(g.players[t-1])return t;}return g.turn;};
-const track=(seat,n)=>(seat*17+n)%68;
-function pMoves(g,d=g.dice){if(!d)return [];const seat=g.turn-1;return g.board.map((n,i)=>{if(Math.floor(i/4)!==seat||n===75)return -1;if(n===-1)return d===5||g.dicePair?.includes(5)?i:-1;return n+d<=75?i:-1;}).filter(i=>i>=0);}
+const exits=[56,39,22,5];
+const track=(seat,n)=>(exits[seat]-1+n)%68+1;
+const pDice=g=>g.remaining||[];
+function pMoves(g,d=g.dice){if(!d)return [];const seat=g.turn-1;return g.board.map((n,i)=>Math.floor(i/4)===seat&&(n===-1?d===5:n<71&&n+d<=71)?i:-1).filter(i=>i>=0);}
 function pAction(g,from,to){
- const next=()=>({...g,turn:nextP(g),dice:0,bonus:0,rev:g.rev+1});
- if(from===-1&&!g.dice){const pair=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],dice=pair[0]+pair[1];const h={...g,dice,dicePair:pair,rollId:g.rev+1,rev:g.rev+1};return pMoves(h).length?h:{...h,turn:nextP(g),dice:0,lastDice:dice};}
+ const finish=h=>({...h,remaining:[],dice:0,turn:h.dicePair?.[0]===h.dicePair?.[1]?h.turn:nextP(h)});
+ const advance=h=>{const remaining=pDice(h).filter(d=>pMoves(h,d).length);return remaining.length?{...h,remaining,dice:remaining[0]}:finish(h);};
+ if(from===-1&&!g.dice){const pair=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];return advance({...g,remaining:pair.slice().sort((a,b)=>(b===5)-(a===5)),dicePair:pair,rollId:g.rev+1,rev:g.rev+1});}
+ if(from===-1&&to>=1&&to<=6&&pDice(g).includes(to))return {...g,dice:to,rev:g.rev+1};
  if(!pMoves(g).includes(from)||to!==from)return null;
- const b=g.board.slice(),seat=g.turn-1,n=b[from]===-1?0:b[from]+g.dice;b[from]=n;let captured=false;
- if(n<68&&!safe.includes(track(seat,n)))for(let i=0;i<16;i++)if(Math.floor(i/4)!==seat&&b[i]>=0&&b[i]<68&&track(Math.floor(i/4),b[i])===track(seat,n)){b[i]=-1;captured=true;}
- const won=b.slice(seat*4,seat*4+4).every(v=>v===75);
- return {...g,board:b,dice:0,lastDice:g.dice,turn:g.dicePair?.[0]===g.dicePair?.[1]||captured||n===75?g.turn:nextP(g),rev:g.rev+1,winner:won?g.turn:0};
+ const b=g.board.slice(),seat=g.turn-1,n=b[from]===-1?0:b[from]+g.dice;b[from]=n;
+ if(n<64&&![5,12,17,22,29,34,39,46,51,56,63,68].includes(track(seat,n)))for(let i=0;i<16;i++)if(Math.floor(i/4)!==seat&&b[i]>=0&&b[i]<64&&track(Math.floor(i/4),b[i])===track(seat,n))b[i]=-1;
+ const remaining=pDice(g).slice();remaining.splice(remaining.indexOf(g.dice),1);
+ const h={...g,board:b,remaining,rev:g.rev+1,winner:b.slice(seat*4,seat*4+4).every(v=>v===71)?g.turn:0};
+ return h.winner?{...h,dice:0,remaining:[]}:advance(h);
 }
 function ParcheesiBoard({g,controller,identity,host,es,readonly}){
  const [rolling,setRolling]=useState(false);
@@ -36,11 +41,10 @@ function ParcheesiBoard({g,controller,identity,host,es,readonly}){
  const count=g.players.filter(Boolean).length;
  const can=!readonly&&!g.winner&&g.started&&g.players[g.turn-1]===identity;
  const legal=can&&!rolling?pMoves(g):[];
- const cells=[[8,18],[8,17],[8,16],[8,15],[8,14],[8,13],[8,12],[8,11],[7,10],[6,10],[5,10],[4,10],[3,10],[2,10],[1,10],[0,10],[0,9],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,7],[8,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[9,0],[10,0],[10,1],[10,2],[10,3],[10,4],[10,5],[10,6],[10,7],[11,8],[12,8],[13,8],[14,8],[15,8],[16,8],[17,8],[18,8],[18,9],[18,10],[17,10],[16,10],[15,10],[14,10],[13,10],[12,10],[11,10],[10,11],[10,12],[10,13],[10,14],[10,15],[10,16],[10,17],[10,18],[9,18]];
- const axis=[4,8.5,13,17.5,22,26.5,31,35.5,40,50,60,64.5,69,73.5,78,82.5,87,91.5,96];
- const center=([x,y])=>[axis[x],axis[y]];
- const lane=(seat,j)=>{let x=9,y=17-j;for(let k=0;k<seat;k++)[x,y]=[18-y,x];return [x,y];};
- const point=(i,n)=>{const seat=Math.floor(i/4),j=i%4;if(n<0)return [[21,79],[21,18.5],[79,18.5],[79,79]][seat].map((v,k)=>v+(k?Math.floor(j/2):j%2)*11-5.5);return center(n<68?cells[track(seat,n)]:lane(seat,n-68));};
+ const point=(i,n)=>{const seat=Math.floor(i/4),j=i%4;if(n<0)return [[20,79],[20,18],[79,18],[79,79]][seat].map((v,k)=>v+(k?Math.floor(j/2):j%2)*11-5.5);
+ const num=track(seat,n),a=[40.5,50,59.5],top=[3.8,8,12.2,16.4,20.6,24.8,29,33.2],bottom=[64,68.2,72.4,76.6,80.8,85,89.2,93.4],left=[4,8.5,13,17.5,22,26.5,31,35.5],right=[64.5,69,73.5,78,82.5,87,91.5,96];
+ if(n>=64){const k=n-64;if(k===7)return [[43,50],[50,43],[57,50],[50,57]][seat];return [[left[k+1],50],[50,top[k+1]],[right[6-k],50],[50,bottom[6-k]]][seat];}
+ if(num<=8)return [a[2],bottom[8-num]];if(num<=16)return [right[num-9],58];if(num===17)return [right[7],50];if(num<=25)return [right[25-num],40];if(num<=33)return [a[2],top[33-num]];if(num===34)return [50,top[0]];if(num<=42)return [a[0],top[num-35]];if(num<=50)return [left[50-num],40];if(num===51)return [left[0],50];if(num<=59)return [left[num-52],58];if(num<=67)return [a[0],bottom[num-60]];return [50,bottom[7]];};
  const name=g.names[g.players[g.winner-1]]||g.players[g.winner-1]||'';
  return <section style={{position:'relative',zIndex:40,pointerEvents:readonly?'none':'auto',gridColumn:'1/-1',gridRow:1,width:'100%',background:'#15102c',color:'white',borderRadius:12,padding:4,boxSizing:'border-box'}}>
  <div style={{display:'flex',justifyContent:'space-between'}}><strong>RIVYZA Parchís</strong>{host&&!readonly&&<button onClick={controller.close}>×</button>}</div>
@@ -54,7 +58,7 @@ function ParcheesiBoard({g,controller,identity,host,es,readonly}){
  {legal.map(i=>{const n=g.board[i]<0?0:g.board[i]+g.dice,[x,y]=point(i,n);return <span key={'dest'+i} style={{position:'absolute',left:x+'%',top:y+'%',transform:'translate(-50%,-50%)',width:'4%',aspectRatio:'1',borderRadius:'50%',border:'2px solid #aaffc9',boxShadow:'0 0 8px #50ffad',pointerEvents:'none',zIndex:2}}/>;})}
  {g.board.map((n,i)=>{if(g.started&&!g.players[Math.floor(i/4)])return null;const [x,y]=point(i,n);return <button key={i} disabled={!legal.includes(i)} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();controller.play(i,i);}} aria-label={'Ficha '+(i+1)} style={{position:'absolute',left:x+'%',top:y+'%',transform:'translate(-50%,-50%)',width:'5.5%',aspectRatio:'1',padding:0,borderRadius:'50%',background:'radial-gradient(circle at 30% 22%,#fff 0%, '+pc[Math.floor(i/4)]+' 25%, '+pc[Math.floor(i/4)]+' 48%, #101020 100%)',border:legal.includes(i)?'2px solid white':'1px solid #ffd76a',boxShadow:legal.includes(i)?'0 0 10px white':'0 2px 4px #000, inset 0 -2px 2px #0008',zIndex:legal.includes(i)?3:1}}/>})}
  {g.winner>0&&<div style={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'#10091dbb',zIndex:5}}><div style={{width:'80%',textAlign:'center',padding:12,background:'#35205a',border:'2px solid gold',borderRadius:14,overflowWrap:'anywhere'}}><div>🏆 {es?'¡GANADOR!':'WINNER!'}</div><strong>{name}</strong>{host&&!readonly&&<button style={{display:'block',margin:'8px auto'}} onClick={controller.restart}>{es?'Nueva partida':'New game'}</button>}</div></div>}
- </div><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:4,fontSize:12}}><span>{!g.started?(count<2?(es?'Elijan 2 puestos':'Choose 2 seats'):''):g.winner?'':(can?(es?'Tu turno':'Your turn'):(g.names[g.players[g.turn-1]]||'') )}{can&&g.dice?(es?' · Elige ficha':' · Choose piece'):''}</span><span>{g.dicePair?g.dicePair.join(' + ')+' = '+(g.dicePair[0]+g.dicePair[1]):(es?'Toca la R para lanzar':'Tap R to roll')}</span></div>{controller.error&&<small>{controller.error}</small>}</section>;
+ </div><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:4,fontSize:12}}><span>{!g.started?(count<2?(es?'Elijan 2 puestos':'Choose 2 seats'):''):g.winner?'':(can?(es?'Tu turno':'Your turn'):(g.names[g.players[g.turn-1]]||'') )}{can&&g.dice?(es?' · Elige ficha':' · Choose piece'):''}</span><span>{g.dicePair?g.dicePair.join(' + ')+' = '+(g.dicePair[0]+g.dicePair[1]):(es?'Toca la R para lanzar':'Tap R to roll')}</span></div>{can&&g.dice>0&&<div style={{display:'flex',justifyContent:'center',gap:8}}>{[...new Set(pDice(g))].map(d=><button key={d} onClick={()=>controller.play(-1,d)} style={{background:g.dice===d?'#743ac4':'#241b40',color:'white',border:'1px solid gold',borderRadius:8,padding:'5px 14px'}}>{d}</button>)}</div>}{controller.error&&<small>{controller.error}</small>}</section>;
 }
 
 export function useCheckers(room,hostId,enabled,relay){
