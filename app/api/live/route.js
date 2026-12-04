@@ -312,6 +312,18 @@ export async function POST(req) {
       try{await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-test-gift-server-v1'});}catch{}
       return json({event});
     }
+    if(input.action==='laser_crown'){
+      const v=input.value;if(![1,30,100].includes(v))return json({error:'Invalid crown'},400);
+      const svc=roomService(),name='rivyza-'+room.id;
+      const members=await svc.listParticipants(name);
+      if(!members.some(p=>p.identity===uid))return json({error:'Debes estar dentro del LIVE'},403);
+      const {data:blocked,error:be}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',uid).maybeSingle();
+      if(be)throw be;if(blocked)return json({error:'No autorizado'},403);
+      const {data:profile,error:pe}=await db.from('profiles').select('display_name,username,avatar_url').eq('id',uid).maybeSingle();if(pe)throw pe;
+      const event={type:'rivyza-laser',id:crypto.randomUUID(),v,name:profile?.display_name||profile?.username||'RIVYZA',avatar:profile?.avatar_url||null};
+      await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-laser-crown'});
+      return json({ok:true});
+    }
     if(input.action==='checkers_command'){
       const svc=roomService(),name='rivyza-'+room.id;
       const members=await svc.listParticipants(name);
