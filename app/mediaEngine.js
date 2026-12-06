@@ -1,0 +1,33 @@
+// RIVYZA Media Engine 1.0 — browser-side photo optimization.
+export async function optimizePhoto(file, {maxEdge=1920, quality=0.86}={}) {
+  if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size < 160000) return file;
+  // Preserve potentially animated WebP and transparent PNG originals.
+  if (file.type !== 'image/jpeg') return file;
+  let url, canvas;
+  try {
+    url=URL.createObjectURL(file);
+    const image=await new Promise((resolve,reject)=>{
+      const img=new Image();
+      const timer=setTimeout(()=>reject(new Error('Image decode timeout')),10000);
+      img.onload=()=>{clearTimeout(timer);resolve(img)};
+      img.onerror=()=>{clearTimeout(timer);reject(new Error('Image decode failed'))};
+      img.src=url;
+    });
+    const w=image.naturalWidth,h=image.naturalHeight;
+    if(!w||!h)return file;
+    const scale=Math.min(1,maxEdge/Math.max(w,h));
+    canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(w*scale));
+    canvas.height=Math.max(1,Math.round(h*scale));
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return file;
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>{
+      const timer=setTimeout(()=>resolve(null),10000);
+      canvas.toBlob(b=>{clearTimeout(timer);resolve(b)},'image/jpeg',quality);
+    });
+    if(!blob||blob.type!=='image/jpeg'||blob.size>=file.size)return file;
+    return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:blob.type,lastModified:file.lastModified});
+  } catch {return file;}
+  finally {if(url)URL.revokeObjectURL(url);if(canvas){canvas.width=0;canvas.height=0;}}
+}
