@@ -1,7 +1,7 @@
 "use client";
 // RIVYZA FOLLOW V2 + POST AVATAR FIX V3
 import useScreenWakeLock from "./useScreenWakeLock";
-import {renderAvatarCrop} from "./mediaEngine";
+import {renderAvatarCrop,turboUpload} from "./mediaEngine";
 import { createPortal } from "react-dom";
 import {useEffect,useMemo,useState,useCallback,useRef,useId} from "react";
 import {createClient} from "@supabase/supabase-js";
@@ -3224,29 +3224,8 @@ async function applyPostCrop(){
  }
  // Supabase Storage resumable upload: 6MB chunks, retry on temporary network errors.
  async function uploadVideoResumable(file,path){
-   const {Upload}=await import("tus-js-client");
-   const {data:{session},error:sessionError}=await supabase.auth.getSession();
-   if(sessionError||!session?.access_token)throw new Error("Tu sesión venció. Vuelve a iniciar sesión.");
-   const base=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,"");
-   if(!base)throw new Error("Falta configurar la URL de Supabase.");
-   await new Promise((resolve,reject)=>{
-     const upload=new Upload(file,{
-       endpoint:`${base}/storage/v1/upload/resumable`,
-       headers:{authorization:`Bearer ${session.access_token}`,apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY},
-       uploadDataDuringCreation:true,
-       chunkSize:6*1024*1024,
-       retryDelays:[0,1000,3000,5000,10000,20000],
-       removeFingerprintOnSuccess:true,
-       metadata:{bucketName:"media",objectName:path,contentType:(path.toLowerCase().endsWith(".webm")?"video/webm":path.toLowerCase().endsWith(".mov")?"video/quicktime":"video/mp4"),cacheControl:"3600"},
-       onError:reject,
-       onProgress:(sent,total)=>setPublishStage(`Subiendo video… ${Math.min(100,Math.round(sent/Math.max(1,total)*100))}%`),
-       onSuccess:resolve
-     });
-     upload.findPreviousUploads().then(previous=>{
-       if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
-       upload.start();
-     }).catch(reject);
-   });
+   const contentType=path.toLowerCase().endsWith(".webm")?"video/webm":path.toLowerCase().endsWith(".mov")?"video/quicktime":"video/mp4";
+   await turboUpload(supabase,"media",path,file,{contentType,onProgress:p=>setPublishStage(`Subiendo video… ${p}%`)});
  }
  // Portada del primer fotograma: archivo JPG independiente, sin alterar el video ni su audio.
  async function createVideoCover(file){
