@@ -4027,7 +4027,7 @@ async function applyPostCrop(){
       setSocialNotices((notices.data||[]).map(n=>({...n,actor:byId[n.actor_id],relatedPost:postsById[n.post_id]||null})));
       // Miniaturas de historias respondidas: consultar únicamente historias aún vigentes.
       // No almacenar copias de imágenes en mensajes; al expirar desaparecen.
-      const storyIds=[...new Set((messages.data||[]).map(m=>m.story_id).filter(Boolean))];
+      const storyIds=[...new Set((messages.data||[]).map(m=>m.story_id||String(m.body||"").match(/[?&]story=([a-f0-9-]{36})/i)?.[1]).filter(Boolean))];
       if(storyIds.length){
         const {data:replyStories,error:storyLookupError}=await supabase.from("rivyza_stories")
           .select("id,user_id,media_path,media_type,expires_at").in("id",storyIds)
@@ -4618,7 +4618,15 @@ async function applyPostCrop(){
             </div>}
             {m.audio_path?<div className="rivyza-voice-bubble"><button type="button" onClick={()=>playVoice(m)} aria-label={voicePlayingId===m.id?"Pausar audio":"Reproducir audio"}>{voicePlayingId===m.id?<Pause size={20}/>:<Play size={20}/>}</button><div className="rivyza-voice-seek" role="slider" tabIndex={0} aria-label="Adelantar o retroceder mensaje de voz" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((voiceProgress[m.id]||0)*100)} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();seekVoice(m,(e.clientX-r.left)/r.width);}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();seekVoice(m,(voiceProgress[m.id]||0)+(e.key==="ArrowRight"?.05:-.05));}}}>
             {Array.from({length:30},(_,i)=><span key={i} className={i/30<=(voiceProgress[m.id]||0)?"played":""} style={{height:(6+Math.round(Math.abs(Math.sin((i+1)*1.71)*Math.cos((i+2)*.49))*18))+"px"}}/>)}
-          </div><small>{Math.min(60,m.audio_duration||0)}s</small></div> : /[?&]live=[a-zA-Z0-9_-]{1,100}/.test(m.body||'') ? (()=>{
+          </div><small>{Math.min(60,m.audio_duration||0)}s</small></div> : /[?&]story=([a-f0-9-]{36})/i.test(m.body||'') ? (()=>{
+            const id=m.body.match(/[?&]story=([a-f0-9-]{36})/i)[1], st=storyReplyMedia[id];
+            const owner=st?.user_id===user?.id?(profile?.display_name||profile?.username):st?.user_id===m.sender_id?(m.sender?.display_name||m.sender?.username):null;
+            const available=st&&Date.parse(st.expires_at)>Date.now();
+            return <button type="button" disabled={!available} onClick={()=>{const url=new URL(window.location.href);url.searchParams.set('story',id);window.history.replaceState(null,'',url);setSocialPeer(null);setView('home');}} style={{display:'flex',flexDirection:'column',gap:8,width:190,maxWidth:'100%',padding:10,border:'1px solid #a855f766',borderRadius:14,background:'#21182f',color:'#fff',textAlign:'left',cursor:available?'pointer':'default'}}>
+              <strong>{appLanguage==='en'?'Shared story':'Historia compartida'}</strong>
+              {available?<><div style={{width:'100%',height:220,overflow:'hidden',borderRadius:10,background:'#111'}}>{st.media_type==='video'?<video src={st.url+'#t=0.1'} muted playsInline preload="metadata" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<img src={st.url} alt="" loading="lazy" style={{width:'100%',height:'100%',objectFit:'cover'}}/>}</div>{owner&&<strong>{owner}</strong>}<span style={{color:'#e9baff'}}>{appLanguage==='en'?'▶ View story':'▶ Ver historia'}</span></>:<span>{appLanguage==='en'?'Story unavailable or expired':'Historia no disponible o caducada'}</span>}
+            </button>;
+          })() : /[?&]live=[a-zA-Z0-9_-]{1,100}/.test(m.body||'') ? (()=>{
             const body=m.body||'';
             const owner=body.match(/👑\s*(.+?)\s+te invita a su LIVE/i)?.[1]?.trim() || 'RIVYZA';
             const sender=m.sender_id===user?.id ? (profile?.display_name||profile?.username||displayName||username||'Tú') : (socialPeer?.display_name||socialPeer?.username||'Un usuario');
