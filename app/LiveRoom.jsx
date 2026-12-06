@@ -2587,6 +2587,8 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
   useEffect(()=>{welcomeVisit.current=false; privateVisitId.current=crypto.randomUUID();},[roomId,user?.id]);
   const [session, setSession] = useState(null);
   const [confirmStop, setConfirmStop] = useState(false);
+  const [rewards,setRewards]=useState(null);
+  const stoppingForRewards=useRef(false);
   const [crownOpen,setCrownOpen]=useState(false);
   useEffect(()=>{setCrownOpen(false);},[roomId]);
   useEffect(() => { setConfirmStop(false); }, [roomId]);
@@ -2722,10 +2724,21 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
     const timer = setInterval(check, 5000);
     return () => { active = false; clearInterval(timer); };
   }, [roomId, session?.host, api, exitToHome]);
+  async function finishWithRewards() {
+    if(stoppingForRewards.current)return;
+    stoppingForRewards.current=true;
+    try {
+      await api('stop',{roomId});
+      setSession(null);setConfirmStop(false);
+      setRewards({loading:true});
+      try {setRewards(await api(null,{mode:'rewards',room:roomId},'GET'));}
+      catch {setRewards({failed:true});}
+    } catch(e){setError(e.message);stoppingForRewards.current=false;}
+  }
   async function leave() {
     if (session?.host && roomId) {
       if (!window.confirm('¿Salir del LIVE? Pulsa Aceptar para terminarlo para todos.')) return;
-      try { await api('stop', { roomId }); } catch (e) { setError(e.message); return; }
+      await finishWithRewards(); return;
     }
     // Withdraw a pending camera request before disconnecting from this LIVE.
     if (roomId && !session?.host) {
@@ -2742,8 +2755,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
   async function stopLive() {
     if (!roomId || !session?.host) return;
     try {
-      await api('stop', { roomId });
-      exitToHome();
+      await finishWithRewards();
     } catch (e) { setError(e.message); }
   }
 
@@ -2795,6 +2807,13 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
     window.addEventListener('resize', schedule);
     return () => { cancelAnimationFrame(frame); root.classList.remove('rz-live-keyboard'); root.removeEventListener('pointerdown', beforeFocus, true); root.removeEventListener('focusin', schedule); root.removeEventListener('focusout', schedule); vv.removeEventListener('resize', schedule); vv.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
   }, []);
+  if(rewards){
+    const en=lang==='en', t=(es,english)=>en?english:es;
+    const d=rewards.duration, duration=Number.isFinite(d)?[Math.floor(d/3600),Math.floor(d/60)%60,d%60].map(n=>String(n).padStart(2,'0')).join(':'):'—';
+    const panel={background:'#160d2aee',border:'1px solid #a65aff',borderRadius:16,padding:14,margin:'12px 0',boxShadow:'0 0 12px #852cbb66'};
+    const ranking=(title,rows,key)=><section style={panel}><h3 style={{color:'#e5b5ff',margin:'0 0 12px'}}>{title}</h3>{rows==null?<p>{t('Datos no disponibles','Data unavailable')}</p>:!rows.length?<p>{t('Sin actividad','No activity')}</p>:rows.map((p,i)=><div key={p.sender_id||p.user_id||i} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 0',borderBottom:'1px solid #ffffff22'}}><span>{i+1}</span>{p.avatar_url&&<img src={p.avatar_url} alt="" style={{width:34,height:34,borderRadius:'50%',objectFit:'cover'}}/>}<span style={{flex:1,overflowWrap:'anywhere'}}>{p.display_name||p.username||t('Usuario','User')}</span><strong>{Number(p[key]||0).toLocaleString()}</strong></div>)}</section>;
+    return <main style={{position:'fixed',inset:0,zIndex:2147483000,overflowY:'auto',color:'white',background:'#0c061c',padding:'max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))',boxSizing:'border-box'}}><div style={{maxWidth:520,margin:'auto'}}><div style={{height:110,background:'linear-gradient(0deg,#0c061c,transparent),url(https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/live-assets/live-rewards-background.webp) center top / 100% auto no-repeat'}}/><h1 style={{textAlign:'center',color:'#e4c1ff'}}>RIVYZA LIVE Rewards</h1><p style={{textAlign:'center'}}>{t('Tu LIVE ha terminado','Your LIVE has ended')}</p><section style={{...panel,textAlign:'center'}}><small>{t('Ganancias estimadas · modo de prueba','Estimated earnings · test mode')}</small><h2 style={{fontSize:36,color:'#ffd45b',margin:8}}>$0.00 USD</h2></section>{rewards.loading?<p>{t('Cargando resultados…','Loading results…')}</p>:rewards.failed?<p>{t('No se pudieron cargar las estadísticas.','Could not load statistics.')}</p>:<><section style={panel}><p>{t('Duración del LIVE','LIVE duration')}: <strong>{duration}</strong></p><p>Tap Tap: <strong>{rewards.likes??'—'}</strong></p><p>{t('Regalos gratuitos recibidos (hasta 1,000)','Free gifts received (up to 1,000)')}: <strong>{rewards.giftCount??'—'}</strong></p></section>{ranking(t('Donadores · puntos de prueba','Gift donors · test points'),rewards.gifts,'coins')}{ranking('Top Tap Tap',rewards.top,'likes_count')}</>}<button type="button" onClick={()=>{setRewards(null);stoppingForRewards.current=false;exitToHome();}} style={{width:'100%',padding:16,borderRadius:24,border:'1px solid #d99cff',background:'linear-gradient(90deg,#7434da,#d22a9d)',color:'white',fontWeight:800,fontSize:16}}>{t('Continuar a Para Ti','Continue to For You')}</button></div></main>;
+  }
   return <main className="rivyza-live-studio">
     <style>{`
 .rivyza-live-bottom-drawer.rivyza-v32-popover{padding:12px!important;gap:7px!important;max-height:48dvh;overflow-y:auto}
@@ -3003,7 +3022,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
     </section> : <section className="rivyza-live-stage">
       {session ? <LiveKitRoom key={`${roomId}-${session.joinEpoch||0}-${connectionKey}`} token={session.token} serverUrl={session.serverUrl}
         onDisconnected={async reason => {
-          if (reason === DisconnectReason.CLIENT_INITIATED) return;
+          if (stoppingForRewards.current || reason === DisconnectReason.CLIENT_INITIATED) return;
           if (reason === DisconnectReason.PARTICIPANT_REMOVED || reason === DisconnectReason.ROOM_DELETED) {
             exitToHome(); return;
           }
