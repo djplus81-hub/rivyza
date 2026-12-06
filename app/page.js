@@ -3344,6 +3344,18 @@ async function applyPostCrop(){
        finalPath=renderResult.outputPath;
      }
 
+     if(uploadType==="video"&&!musicSelected&&publishFile.size>12*1024*1024){
+       setPublishStage("Optimizando video…");
+       try{
+         const {data:{session}}=await supabase.auth.getSession();
+         if(session?.access_token){
+           const response=await fetch("/api/compress-video",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({videoPath:path}),signal:AbortSignal.timeout(130000)});
+           const result=await response.json();
+           if(response.ok&&result.ok&&typeof result.outputPath==="string"&&result.outputPath.startsWith(user.id+"/"))finalPath=result.outputPath;
+         }
+       }catch(e){console.warn("Media Engine: using original video",e);}
+     }
+
      // El JPG comparte la ruta final del video con sufijo .jpg; no requiere columna SQL.
      // Si el iPhone no permite extraer un fotograma, publicar normalmente sin portada.
      if(uploadType==="video"&&videoCover){
