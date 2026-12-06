@@ -69,6 +69,22 @@ export async function GET(req) {
     if (!auth) return json({ error: 'Inicia sesión' }, 401);
     const db = adminClient();
     const params = new URL(req.url).searchParams;
+    if (params.get('mode') === 'rewards') {
+      const {data:room,error:re}=await db.from('rivyza_live_rooms').select('id,host_id,status,created_at,ended_at').eq('id',params.get('room')).maybeSingle();
+      if(re)throw re;
+      if(!room||room.host_id!==auth.user.id)return json({error:'No autorizado'},403);
+      if(room.status!=='ended')return json({error:'LIVE active'},409);
+      const [likes,gifts,totals,events]=await Promise.all([
+        db.from('rivyza_live_like_users').select('user_id,likes_count').eq('room_id',room.id).order('likes_count',{ascending:false}).limit(100),
+        db.rpc('rivyza_live_gift_senders',{p_room:room.id,p_recipient:room.host_id}),
+        db.from('rivyza_live_like_totals').select('likes_count').eq('room_id',room.id).maybeSingle(),
+        db.from('rivyza_live_test_gifts').select('event_id,coins').eq('room_id',room.id).eq('recipient_id',room.host_id).limit(1000)
+      ]);
+      const ids=(likes.data||[]).map(x=>x.user_id);
+      const profiles=ids.length?await db.from('profiles').select('id,display_name,username,avatar_url').in('id',ids):{data:[]};
+      const byId=new Map((profiles.data||[]).map(x=>[x.id,x]));
+      return json({duration:Math.max(0,Math.floor((Date.parse(room.ended_at)-Date.parse(room.created_at))/1000)),likes:totals.error?null:Number(totals.data?.likes_count||0),top:likes.error?null:(likes.data||[]).map(x=>({...x,...byId.get(x.user_id)})),gifts:gifts.error?null:gifts.data||[],giftCount:events.error?null:events.data.length,earnings:0});
+    }
     if (params.get('mode') === 'gift_senders') {
       const room=await getRoom(db,params.get('room'));
       const recipient=params.get('recipient');
