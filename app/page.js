@@ -431,22 +431,6 @@ function HomePageContent(){
     const timeout=setTimeout(()=>setLivePreviewInvite(true),15000);
     return()=>clearTimeout(timeout);
   },[view,activeLivePreview,discoverLiveRooms.length]);
-  useEffect(()=>{
-    if(!["home","livePreview","alerts"].includes(view) || !supabase || !user?.id)return;
-    let active=true;
-    const refresh=async()=>{
-      try{
-        const {data}=await supabase.auth.getSession();
-        if(!data.session)return;
-        const response=await fetch('/api/live',{headers:{Authorization:`Bearer ${data.session.access_token}`},cache:'no-store'});
-        const payload=await response.json();
-        if(!response.ok)throw new Error(payload.error||'No se pudieron cargar los LIVE');
-        if(active){setDiscoverLiveRooms(payload.rooms||[]);setDiscoverLiveError('');}
-      }catch(e){if(active)setDiscoverLiveError(e.message||'No se pudieron cargar los LIVE');}
-    };
-    refresh();const timer=setInterval(refresh,8000);
-    return()=>{active=false;clearInterval(timer);};
-  },[view,supabase,user?.id]);
 
   const [privateAccount,setPrivateAccount]=useState(false);
   const [appearance,setAppearance]=useState("dark");
@@ -557,19 +541,31 @@ function HomePageContent(){
   };
   useEffect(()=>{
     if(!supabase||!user?.id)return;
-    let mounted=true;
+    let mounted=true, generation=0;
     async function updateLiveHosts(){
+      const request=++generation;
       try{
         const {data}=await supabase.auth.getSession();
         if(!data?.session)return;
         const response=await fetch("/api/live",{headers:{Authorization:`Bearer ${data.session.access_token}`},cache:"no-store"});
-        if(!response.ok)return;
+        if(!response.ok)throw Error("No se pudieron cargar los LIVE");
         const result=await response.json();
-        if(mounted){setLiveHostRooms(result.rooms||[]);setLiveHostIds((result.rooms||[]).map(room=>room.host_id).filter(Boolean));}
-      }catch(e){}
+        if(mounted&&request===generation){const rooms=result.rooms||[];setLiveHostRooms(rooms);setDiscoverLiveRooms(rooms);setLiveHostIds(rooms.map(room=>room.host_id).filter(Boolean));setDiscoverLiveError('');}
+      }catch(e){if(mounted&&request===generation)setDiscoverLiveError(e.message||'Error');}
     }
-    updateLiveHosts();const interval=setInterval(updateLiveHosts,15000);
-    return()=>{mounted=false;clearInterval(interval)};
+    const channel=supabase.channel('rivyza-live-indicator-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'rivyza_live_rooms'},payload=>{
+      if(!mounted)return;
+      const row=payload.new||{}, id=row.id||payload.old?.id;
+      if(id&&(payload.eventType==='DELETE'||row.status==='ended')){
+        ++generation;
+        setLiveHostRooms(rooms=>rooms.filter(r=>r.id!==id));
+        setDiscoverLiveRooms(rooms=>rooms.filter(r=>r.id!==id));
+        if(row.host_id)setLiveHostIds(ids=>ids.filter(x=>x!==row.host_id));
+      }
+      updateLiveHosts();
+    }).subscribe(status=>{if(status==='SUBSCRIBED')updateLiveHosts()});
+    updateLiveHosts();const interval=setInterval(updateLiveHosts,8000);
+    return()=>{mounted=false;clearInterval(interval);supabase.removeChannel(channel)};
   },[supabase,user?.id]);
 
   // Tocar el avatar rojo abre el LIVE como espectador, nunca como invitado.
