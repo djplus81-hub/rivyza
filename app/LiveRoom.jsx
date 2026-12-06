@@ -1774,6 +1774,46 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     return()=>{observer.disconnect();mutation.disconnect();window.removeEventListener('resize',measure);};
   },[testGift,activeGift,slots]);
   const [receivedGiftCoins,setReceivedGiftCoins]=useState({});
+  const [warx,setWarx]=useState(null),[warxOpen,setWarxOpen]=useState(false),[warxMode,setWarxMode]=useState(1),[warxTeams,setWarxTeams]=useState([[],[]]),[warxNow,setWarxNow]=useState(Date.now());
+  const warxRef=useRef(null);
+  const warxTotals=useRef({});
+  useEffect(()=>{warxTotals.current=receivedGiftCoins;},[receivedGiftCoins]);
+  const warxSend=useCallback((type,state,destination)=>room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({type,state,roomId:liveRoomId})),{reliable:true,topic:'rivyza-warx-v1',...(destination?{destinationIdentities:[destination]}:{})}),[room,liveRoomId]);
+  const warxApply=useCallback(state=>{warxRef.current=state;setWarx(state);},[]);
+  const warxBroadcast=useCallback(state=>{warxApply(state);warxSend('state',state).catch(()=>{});},[warxApply,warxSend]);
+  useEffect(()=>{
+    warxApply(null);
+    const receive=(bytes,sender,kind,topic)=>{
+      if(topic!=='rivyza-warx-v1'||!sender?.identity)return;
+      try{const d=JSON.parse(new TextDecoder().decode(bytes));if(d.roomId!==liveRoomId)return;
+        if(isHost&&d.type==='request')warxSend('state',warxRef.current,sender.identity).catch(()=>{});
+        else if(!isHost&&sender.identity===hostId&&d.type==='state')warxApply(d.state);
+        else if(isHost&&d.type==='answer'){
+          const w=warxRef.current;if(!w||w.phase!=='invite'||d.state?.id!==w.id||!w.teams.flat().includes(sender.identity))return;
+          if(!d.state.accept){warxBroadcast({...w,phase:'cancelled'});return;}
+          const accepted=[...new Set([...w.accepted,sender.identity])];
+          const ready=w.teams.flat().every(id=>accepted.includes(id));
+          warxBroadcast({...w,accepted,...(ready?{phase:'running',end:Date.now()+300000,base:{...warxTotals.current},scores:[0,0]}:{})});
+        }
+      }catch{}
+    };
+    const joined=p=>{if(isHost)warxSend('state',warxRef.current,p.identity).catch(()=>{});};
+    const request=()=>{if(!isHost)warxSend('request',null).catch(()=>{});};
+    room.on(RoomEvent.DataReceived,receive);room.on(RoomEvent.ParticipantConnected,joined);room.on(RoomEvent.Reconnected,request);request();
+    const timer=setInterval(()=>{const now=Date.now();setWarxNow(now);const w=warxRef.current;if(!isHost||!w)return;
+      if(w.phase==='invite'&&now>w.deadline){warxBroadcast({...w,phase:'cancelled'});return;}
+      if(w.phase!=='running')return;
+      if(now>=w.end){warxBroadcast({...w,phase:'done'});return;}
+      const scores=w.teams.map(team=>team.reduce((sum,id)=>sum+Math.max(0,(warxTotals.current[id]||0)-(w.base[id]||0)),0));
+      if(scores.some((v,i)=>v!==w.scores[i]))warxBroadcast({...w,scores});
+    },250);
+    return()=>{clearInterval(timer);room.off(RoomEvent.DataReceived,receive);room.off(RoomEvent.ParticipantConnected,joined);room.off(RoomEvent.Reconnected,request);};
+  },[room,liveRoomId,isHost,hostId,warxApply,warxSend,warxBroadcast]);
+  function startWarx(){
+    if(!isHost||warxTeams.some(t=>t.length!==warxMode)||new Set(warxTeams.flat()).size!==warxMode*2)return;
+    const accepted=warxTeams.flat().includes(hostId)?[hostId]:[];
+    warxBroadcast({id:crypto.randomUUID(),phase:'invite',teams:warxTeams.map(t=>[...t]),accepted,deadline:Date.now()+30000,scores:[0,0]});setWarxOpen(false);
+  }
   const [giftHistory,setGiftHistory]=useState(null);
   const [giftHistoryRows,setGiftHistoryRows]=useState(null);
   const [giftHistoryError,setGiftHistoryError]=useState(false);
@@ -2207,6 +2247,14 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
         })}
       </div>,document.querySelector('.rivyza-live-stage'))}
     <LaserOverlay room={room}/>
+    {isHost&&<button type="button" onClick={()=>{setDrawer(false);setWarxOpen(true);}} style={{position:'absolute',top:4,right:4,zIndex:60,background:'#652c91',color:'#fff',border:0,borderRadius:10,padding:'5px 8px',fontSize:11}}>⚔ WARX</button>}
+    {warx&&warx.phase!=='cancelled'&&<div style={{position:'absolute',top:32,left:'5%',width:'90%',zIndex:59,background:'#171123ee',color:'#fff',padding:8,borderRadius:12,boxSizing:'border-box',textAlign:'center'}}>
+      <strong>RIVYZA WARX · {warx.teams[0].length} VS {warx.teams[1].length}</strong>
+      {warx.phase==='invite'?<div>{es?'Esperando aceptación':'Waiting for acceptance'} ({warx.accepted.length}/{warx.teams.flat().length}) {warx.teams.flat().includes(user?.id)&&!warx.accepted.includes(user?.id)&&<><button onClick={()=>warxSend('answer',{id:warx.id,accept:true},hostId).catch(()=>{})}>{es?'Aceptar':'Accept'}</button><button onClick={()=>warxSend('answer',{id:warx.id,accept:false},hostId).catch(()=>{})}>{es?'Rechazar':'Decline'}</button></>}</div>:<><div>{warx.phase==='done'?(warx.scores[0]===warx.scores[1]?(es?'Empate':'Tie'):(warx.scores[0]>warx.scores[1]?(es?'Ganó rojo':'Red wins'):(es?'Ganó azul':'Blue wins'))):(()=>{const t=Math.max(0,Math.ceil((warx.end-warxNow)/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')})()}</div><div style={{display:'flex',justifyContent:'space-between',fontSize:12}}><span style={{color:'#ff527d'}}>{warx.teams[0].map(id=>profiles[id]?.display_name||participants.find(p=>p.identity===id)?.name||'R').join(' + ')} · {warx.scores[0]}</span><span style={{color:'#65aaff'}}>{warx.scores[1]} · {warx.teams[1].map(id=>profiles[id]?.display_name||participants.find(p=>p.identity===id)?.name||'R').join(' + ')}</span></div><div style={{display:'flex',height:8,borderRadius:8,overflow:'hidden'}}><div style={{background:'#f33e68',width:(warx.scores[0]+warx.scores[1]?100*warx.scores[0]/(warx.scores[0]+warx.scores[1]):50)+'%'}}/><div style={{background:'#398cff',flex:1}}/></div></>}
+      {isHost&&<button onClick={()=>{warxBroadcast(null);if(warx.phase==='done')setWarxOpen(true);}}>{warx.phase==='done'?(es?'Revancha':'Rematch'):(es?'Cancelar':'Cancel')}</button>}
+    </div>}
+    {isHost&&warxOpen&&createPortal(<div style={{position:'fixed',inset:0,zIndex:2147483000,background:'#0009',display:'grid',placeItems:'center'}}><section style={{background:'#20152f',color:'#fff',padding:18,borderRadius:18,width:'85%',maxHeight:'80vh',overflow:'auto'}}><strong>RIVYZA WARX · 05:00</strong><button onClick={()=>setWarxOpen(false)} style={{float:'right'}}>×</button><div>{[1,2].map(n=><button key={n} onClick={()=>{setWarxMode(n);setWarxTeams([[],[]]);}} style={{background:warxMode===n?'#9b42d5':'#443550',color:'#fff',padding:10}}>{n} VS {n}</button>)}</div>{[0,1].map(i=><div key={i}><h4 style={{color:i?'#65aaff':'#ff527d'}}>{i?(es?'Azul':'Blue'):(es?'Rojo':'Red')}</h4>{shown.map(p=><label key={p.identity} style={{display:'block'}}><input type="checkbox" checked={warxTeams[i].includes(p.identity)} disabled={warxTeams[1-i].includes(p.identity)||(!warxTeams[i].includes(p.identity)&&warxTeams[i].length>=warxMode)} onChange={()=>setWarxTeams(prev=>prev.map((t,j)=>j!==i?t:t.includes(p.identity)?t.filter(id=>id!==p.identity):[...t,p.identity]))}/>{p.name||profiles[p.identity]?.display_name||'R'}</label>)}</div>)}<button disabled={warxTeams.some(t=>t.length!==warxMode)||['running','invite'].includes(warx?.phase)} onClick={startWarx}>{es?'Invitar a batalla':'Invite to battle'}</button></section></div>,document.body)}
+
     {activeGift&&giftGeometry&&createPortal(<div style={{position:slots===5?'fixed':'absolute',inset:0,zIndex:slots===5?2147481900:56,pointerEvents:'none',overflow:'visible'}}>
       {activeGift&&(slots===5?[{id:'gaming-center',x:'50%',y:'50%'}]:giftGeometry.tiles.filter(p=>activeGift.targets.includes(p.id))).map(p=><img alt="" key={activeGift.animationKey||activeGift.id+':'+p.id} src={'https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/'+(activeGift.type==='rainbow'?'R%20Rainbow.gif':activeGift.type==='fire'?'R%20Fire.gif':activeGift.type==='rocket'?'R%20Rocket.gif':activeGift.type==='crown'?'VIP%20Crown.gif':activeGift.type==='diamond'?'R%20Diamond.gif':activeGift.type==='rose'?'Rose%20Bouauet.gif':activeGift.type==='heart'?'02_corazon_3.gif':'R%20star.gif')+'?play='+encodeURIComponent(activeGift.animationKey||activeGift.id)} onError={e=>{e.currentTarget.style.display='none';}} style={{position:'absolute',left:p.x,top:p.y,width:giftGeometry.size*(activeGift.type==='star'?0.84375:activeGift.type==='heart'?0.63:activeGift.type==='rose'?0.65:activeGift.type==='crown'?0.8:activeGift.type==='rocket'?0.65:1),height:giftGeometry.size*(activeGift.type==='star'?0.84375:activeGift.type==='heart'?0.63:activeGift.type==='rose'?0.65:activeGift.type==='crown'?0.8:activeGift.type==='rocket'?0.65:1),transform:'translate(-50%,-50%)',objectFit:'contain',pointerEvents:'none',animation:'none'}}/>)}
     </div>,giftGeometry.stage)}
