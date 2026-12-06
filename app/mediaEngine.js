@@ -50,3 +50,36 @@ export async function renderAvatarCrop(image, crop) {
     });
   } finally {canvas.width=0;canvas.height=0;}
 }
+
+ // Turbo Upload: direct storage, small-file fast path, resumable large transfers.
+export async function turboUpload(supabase,bucket,path,file,{onProgress=()=>{},contentType=file.type||'application/octet-stream'}={}){
+ if(file.size<=6*1024*1024){
+   const {error}=await supabase.storage.from(bucket).upload(path,file,{contentType,upsert:false,cacheControl:'3600'});
+   if(error)throw error;
+   onProgress(100);return;
+ }
+ const {Upload}=await import('tus-js-client');
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error||!session?.access_token)throw new Error('Session expired');
+ const base=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ if(!base)throw new Error('Storage URL missing');
+ const url=new URL(base);
+ if(/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname))url.hostname=url.hostname.replace('.supabase.co','.storage.supabase.co');
+ const endpoint=url.origin+'/storage/v1/upload/resumable';
+ await new Promise((resolve,reject)=>{
+   const upload=new Upload(file,{
+     endpoint,headers:{authorization:'Bearer '+session.access_token,apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY},
+     uploadDataDuringCreation:true,chunkSize:6*1024*1024,retryDelays:[0,1000,3000,5000,10000,20000,30000],
+     removeFingerprintOnSuccess:true,
+     fingerprint:async()=>JSON.stringify(['rivyza-turbo-v1',endpoint,bucket,path,file.name,file.size,file.lastModified]),
+     metadata:{bucketName:bucket,objectName:path,contentType,cacheControl:'3600'},
+     onProgress:(sent,total)=>onProgress(Math.min(100,Math.round(sent/Math.max(1,total)*100))),
+     onError:reject,onSuccess:()=>{onProgress(100);resolve();}
+   });
+   upload.findPreviousUploads().then(previous=>{
+     const match=previous.find(p=>p.metadata?.bucketName===bucket&&p.metadata?.objectName===path);
+     if(match)upload.resumeFromPreviousUpload(match);
+     upload.start();
+   }).catch(()=>upload.start());
+ });
+}
