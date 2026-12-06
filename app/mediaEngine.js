@@ -31,3 +31,22 @@ export async function optimizePhoto(file, {maxEdge=1920, quality=0.86}={}) {
   } catch {return file;}
   finally {if(url)URL.revokeObjectURL(url);if(canvas){canvas.width=0;canvas.height=0;}}
 }
+
+ // Photo Boost: render the user's selected crop directly at avatar resolution.
+export async function renderAvatarCrop(image, crop) {
+  if (!image || !crop || ![crop.x,crop.y,crop.width,crop.height].every(Number.isFinite) || crop.width<=0 || crop.height<=0) throw new Error('Invalid avatar crop');
+  const canvas=document.createElement('canvas');
+  const size=Math.max(1,Math.min(512,Math.round(Math.min(crop.width,crop.height))));
+  canvas.width=size;canvas.height=size;
+  try {
+    const ctx=canvas.getContext('2d');
+    if(!ctx)throw new Error('Canvas unavailable');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,crop.x,crop.y,crop.width,crop.height,0,0,size,size);
+    return await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('Avatar encoding timeout')),10000);
+      canvas.toBlob(blob=>{clearTimeout(timer);if(blob&&blob.type==='image/jpeg')resolve(blob);else reject(new Error('Avatar encoding failed'));},'image/jpeg',0.86);
+    });
+  } finally {canvas.width=0;canvas.height=0;}
+}
