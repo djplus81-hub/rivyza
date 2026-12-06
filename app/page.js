@@ -612,6 +612,8 @@ function HomePageContent(){
   const [appealDrafts,setAppealDrafts]=useState({});
   const [adminNotice,setAdminNotice]=useState([]);
   const [storyCreateSignal,setStoryCreateSignal]=useState(0);
+  const [sharedStoryFile,setSharedStoryFile]=useState(null);
+  const [sharingStory,setSharingStory]=useState(false);
   const [welcomeNotice,setWelcomeNotice]=useState(null);
   useEffect(()=>{
     setWelcomeNotice(null);
@@ -2568,6 +2570,25 @@ async function applyPostCrop(){
     return()=>{cancelled=true;};
   },[user?.id,supabase]);
 
+  async function addPostToStory(){
+    const post=sharePost;
+    if(!post||!user?.id||sharingStory)return;
+    if(post.visibility!=="public"&&post.user_id!==user.id){setShareError("Esta publicación no es pública.");return;}
+    setSharingStory(true);setShareError("");
+    try{
+      const url=new URL(post.media_path,window.location.origin);
+      if(!["http:","https:"].includes(url.protocol))throw Error("Archivo no disponible.");
+      const response=await fetch(url.href,{mode:"cors",credentials:"omit"});
+      if(!response.ok)throw Error("No se pudo obtener el archivo.");
+      const blob=await response.blob();
+      const photo=post.media_type==="photo";
+      const mime=blob.type.startsWith(photo?"image/":"video/")?blob.type:(photo?"image/jpeg":"video/mp4");
+      const ext=mime.includes("png")?"png":mime.includes("webp")?"webp":mime.includes("quicktime")?"mov":mime.includes("webm")?"webm":photo?"jpg":"mp4";
+      setSharedStoryFile(new File([blob],"RIVYZA-"+post.id+"."+ext,{type:mime}));
+      setSharePost(null);setView("alerts");
+    }catch(e){setShareError(e.message||"No se pudo agregar a historia.");}
+    finally{setSharingStory(false);}
+  }
   function renderShareSheet(){
     if(!sharePost)return null;
     const people=sharePeople.filter(p=>`${p.display_name||""} ${p.username||""}`.toLocaleLowerCase().includes(shareSearch.trim().replace(/^@/,"").toLocaleLowerCase()));
@@ -2582,7 +2603,7 @@ async function applyPostCrop(){
         <div className="rv-share-people" onTouchStart={e=>e.stopPropagation()} onTouchMove={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()} onPointerDown={e=>e.stopPropagation()} onPointerMove={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>{shareLoading?<small>Buscando amigos…</small>:people.length?people.map(person=><button key={person.id} type="button" className="rv-share-person" onClick={()=>toggleShareRecipient(person.id)}><span className="rv-share-avatar" style={{outline:shareSelected.includes(person.id)?"2px solid #f52b88":"none"}}>{person.avatar_url?<img src={person.avatar_url} alt=""/>:(person.display_name||person.username||"R").slice(0,1).toUpperCase()}{shareSelected.includes(person.id)&&<Check size={16} style={{position:"absolute",bottom:0,right:0,background:"#e82b75",borderRadius:"50%"}}/>}</span><small>{person.display_name||person.username||"Usuario"}</small></button>):<small>No hay amigos disponibles.</small>}</div>
         {shareSelected.length>0&&<button type="button" className="rv-share-send" disabled={shareSending} onClick={sendSharedPost}>{shareSending?"Enviando…":`Enviar (${shareSelected.length})`}</button>}
         <div className="rv-share-grid">{action("Repost",RefreshCw,"#d8b900",pending("Repost"))}{action("WhatsApp",MessageCircle,"#20ba60",()=>external("wa"))}{action("SMS",MessageSquare,"#23c86b",()=>external("sms"))}{action("Copiar enlace",LinkIcon,"#2166ef",copyShareLink)}{action("Facebook",Facebook,"#1877f2",()=>external("fb"))}{action("Estado",MessageCircle,"#20ba60",()=>external("status"))}</div>
-        <div className="rv-share-grid">{action("Reportar",ShieldCheck,"#484c55",()=>{const id=sharePost.id;openPost(sharePost);setSharePost(null);startReport("post",id);},sharePost.user_id===user?.id)}{action("No me interesa",Ban,"#484c55",()=>{setFeedPosts(rows=>rows.filter(p=>p.id!==sharePost.id));setShareSuccess("Publicación ocultada de esta vista.");})}{action(preparedMusicVideo?.postId===sharePost.id?"Guardar video":"Descargar",Download,"#484c55",downloadSharedPost,shareDownloading||!user?.id||(sharePost.user_id!==user.id&&sharePost.visibility!=="public"))}{action("Añadir a historia",Plus,"#484c55",pending("Añadir a historia"))}{action("Promocionar",Radio,"#484c55",pending("Promocionar"))}{action("Dueto",Users,"#484c55",pending("Dueto"))}</div>
+        <div className="rv-share-grid">{action("Reportar",ShieldCheck,"#484c55",()=>{const id=sharePost.id;openPost(sharePost);setSharePost(null);startReport("post",id);},sharePost.user_id===user?.id)}{action("No me interesa",Ban,"#484c55",()=>{setFeedPosts(rows=>rows.filter(p=>p.id!==sharePost.id));setShareSuccess("Publicación ocultada de esta vista.");})}{action(preparedMusicVideo?.postId===sharePost.id?"Guardar video":"Descargar",Download,"#484c55",downloadSharedPost,shareDownloading||!user?.id||(sharePost.user_id!==user.id&&sharePost.visibility!=="public"))}{action(sharingStory?(appLanguage==="en"?"Loading…":"Cargando…"):(appLanguage==="en"?"Add to Story":"Añadir a historia"),Plus,"#484c55",addPostToStory,sharingStory||!user?.id||(sharePost.visibility!=="public"&&sharePost.user_id!==user.id))}{action("Promocionar",Radio,"#484c55",pending("Promocionar"))}{action("Dueto",Users,"#484c55",pending("Dueto"))}</div>
         {(shareError||shareSuccess||shareDownloadStage)&&<p className="rv-share-note" role="status">{shareError||shareDownloadStage||shareSuccess}</p>}
       </section></div>,document.body);
   }
@@ -4517,7 +4538,7 @@ async function applyPostCrop(){
     return <main className="social-screen">
       <header className="social-top" style={view==="messages"?{display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}:undefined}><button onClick={()=>setView(view==="messages"?socialChatReturnView:view==="activity"||view==="officialNotices"?"alerts":view==="inbox"?socialInboxReturnView:view==="privateInbox"||view==="privateGate"?"alerts":"publicProfile")}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button><h2 style={view==="messages"?{flex:"1 1 0",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",textAlign:"left",margin:0}:undefined}>{view==="alerts"?(appLanguage==="en"?"Alerts":"Alertas"):view==="activity"?(appLanguage==="en"?"Activity & followers":"Actividad y seguidores"):view==="officialNotices"?(appLanguage==="en"?"RIVYZA notifications":"Notificaciones de RIVYZA"):view==="inbox"?(appLanguage==="en"?"Messages":"Mensajes"):view==="privateInbox"||view==="privateGate"?(appLanguage==="en"?"Private messages":"Mensajes privados"):view==="messages"?(socialPeer?.display_name||socialPeer?.username||"Chat"):t("Configuración y privacidad")}</h2>{view==="messages"&&socialPeer?.id&&<CallButtons peer={socialPeer}/>}{view==="alerts"||view==="inbox"?<button type="button" onClick={()=>setStoryCreateSignal(v=>v+1)} aria-label={appLanguage==="en"?"Create story":"Crear historia"}><Plus size={24}/></button>:<button onClick={()=>openSocialInbox(view)} aria-label={(appLanguage==="en"?"Messages":"Mensajes")}><MessageCircle size={22}/></button>}</header>
       {socialError&&<p className="social-error">{socialError}</p>}
-      {(view==="alerts"||view==="inbox")&&<RivyzaStories key={view} supabase={supabase} user={user} profile={profile} language={appLanguage} onOpenProfile={openUserProfile} createSignal={storyCreateSignal}/>}
+      {(view==="alerts"||view==="inbox")&&<RivyzaStories key={view} supabase={supabase} user={user} profile={profile} language={appLanguage} onOpenProfile={openUserProfile} createSignal={storyCreateSignal} sharedFile={sharedStoryFile} onSharedFileConsumed={()=>setSharedStoryFile(null)}/>}
       {view==="alerts"&&<div className="social-list rivyza-alerts-organized">
         
 
