@@ -1,6 +1,7 @@
 "use client";
 // RIVYZA FOLLOW V2 + POST AVATAR FIX V3
 import useScreenWakeLock from "./useScreenWakeLock";
+import {renderAvatarCrop} from "./mediaEngine";
 import { createPortal } from "react-dom";
 import {useEffect,useMemo,useState,useCallback,useRef,useId} from "react";
 import {createClient} from "@supabase/supabase-js";
@@ -79,11 +80,7 @@ const DEEPAR_EFFECTS = [
 
 function createImage(url){return new Promise((resolve,reject)=>{const i=new Image();i.addEventListener("load",()=>resolve(i));i.addEventListener("error",reject);i.setAttribute("crossOrigin","anonymous");i.src=url;});}
 async function getCroppedBlob(src,pixelCrop){
-  const image=await createImage(src),canvas=document.createElement("canvas"),size=768;
-  canvas.width=size;canvas.height=size;
-  const ctx=canvas.getContext("2d");
-  ctx.drawImage(image,pixelCrop.x,pixelCrop.y,pixelCrop.width,pixelCrop.height,0,0,size,size);
-  return new Promise(resolve=>canvas.toBlob(blob=>resolve(blob),"image/jpeg",0.88));
+  return renderAvatarCrop(await createImage(src),pixelCrop);
 }
 
 
