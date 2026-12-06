@@ -54,4 +54,26 @@ app.post('/render',async(req,res)=>{
   }catch(err){console.error('render failed:',err);return res.status(422).json({error:String(err.message||err).slice(0,500)});}
   finally{await rm(dir,{recursive:true,force:true});}
 });
+// Media Engine: optimize ordinary posts without changing their framing.
+app.post('/compress',async(req,res)=>{
+  const actual=Buffer.from(req.get('x-worker-secret')||''),expected=Buffer.from(process.env.WORKER_SECRET);
+  if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return res.status(401).json({error:'Unauthorized'});
+  const {videoPath,outputPath}=req.body||{};
+  if(!safePath(videoPath)||!safePath(outputPath)||videoPath===outputPath||!outputPath.endsWith('.mp4'))return res.status(400).json({error:'Invalid paths'});
+  let dir;
+  try{
+    dir=await mkdtemp(path.join(os.tmpdir(),'rivyza-compress-'));
+    const input=path.join(dir,'input'),output=path.join(dir,'output.mp4');
+    await download(bucket,videoPath,input);
+    const duration=await probe(input);
+    if(!Number.isFinite(duration)||duration<=0||duration>60.5)throw new Error('Video must be 60 seconds or less');
+    await run('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',input,'-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(iw,if(gte(iw,ih),1920,1080))':h='min(ih,if(gte(iw,ih),1080,1920))':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",' -c:v'.trim(),'libx264','-preset','fast','-crf','24','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',output]);
+    const bytes=await readFile(output),original=await readFile(input);
+    if(bytes.length>=original.length)return res.json({ok:true,outputPath:videoPath,bytes:original.length,optimized:false});
+    const {error}=await supabase.storage.from(bucket).upload(outputPath,bytes,{contentType:'video/mp4',upsert:false,cacheControl:'3600'});
+    if(error)throw error;
+    return res.json({ok:true,outputPath,bytes:bytes.length,originalBytes:original.length,optimized:true});
+  }catch(err){console.error('compress failed',err);return res.status(422).json({error:'Video optimization failed'});}
+  finally{if(dir)await rm(dir,{recursive:true,force:true});}
+});
 app.listen(Number(process.env.PORT)||8080,'0.0.0.0');
