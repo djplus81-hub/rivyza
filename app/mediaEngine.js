@@ -51,10 +51,18 @@ export async function renderAvatarCrop(image, crop) {
   } finally {canvas.width=0;canvas.height=0;}
 }
 
+// Smart Cache: bounded browser cache lifetimes for uniquely named media.
+export const MEDIA_CACHE_SECONDS=86400;
+export const AVATAR_CACHE_SECONDS=3600;
+export const STORY_CACHE_SECONDS=3600;
+export function mediaCacheControl(bucket){
+ return String(bucket==='media'?MEDIA_CACHE_SECONDS:bucket==='avatars'?AVATAR_CACHE_SECONDS:STORY_CACHE_SECONDS);
+}
+
  // Turbo Upload: direct storage, small-file fast path, resumable large transfers.
 export async function turboUpload(supabase,bucket,path,file,{onProgress=()=>{},contentType=file.type||'application/octet-stream'}={}){
  if(file.size<=6*1024*1024){
-   const {error}=await supabase.storage.from(bucket).upload(path,file,{contentType,upsert:false,cacheControl:'3600'});
+   const {error}=await supabase.storage.from(bucket).upload(path,file,{contentType,upsert:false,cacheControl:mediaCacheControl(bucket)});
    if(error)throw error;
    onProgress(100);return;
  }
@@ -72,7 +80,7 @@ export async function turboUpload(supabase,bucket,path,file,{onProgress=()=>{},c
      uploadDataDuringCreation:true,chunkSize:6*1024*1024,retryDelays:[0,1000,3000,5000,10000,20000,30000],
      removeFingerprintOnSuccess:true,
      fingerprint:async()=>JSON.stringify(['rivyza-turbo-v1',endpoint,bucket,path,file.name,file.size,file.lastModified]),
-     metadata:{bucketName:bucket,objectName:path,contentType,cacheControl:'3600'},
+     metadata:{bucketName:bucket,objectName:path,contentType,cacheControl:mediaCacheControl(bucket)},
      onProgress:(sent,total)=>onProgress(Math.min(100,Math.round(sent/Math.max(1,total)*100))),
      onError:reject,onSuccess:()=>{onProgress(100);resolve();}
    });
