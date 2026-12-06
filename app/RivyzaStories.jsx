@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,useCallback} from 'react';
+import {optimizePhoto} from './mediaEngine';
 import useScreenWakeLock from './useScreenWakeLock';
 import {createPortal} from 'react-dom';
 import MediaStickers,{bakeStickers} from './MediaStickers';
@@ -249,7 +250,8 @@ const timer=useRef(null),lastTick=useRef(0),touch=useRef(null),video=useRef(null
   if(!file.type.startsWith('video/')&&!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error(tx('Formato no permitido.','Unsupported format.'));
   const framedFile=file.type.startsWith('image/')?await matchStoryPreviewCrop(file,previewBox.current):file;
    const photoFile=file.type.startsWith('image/')&&(editorOverlays.length||editorFilter!=='original')?await renderStoryPhoto(framedFile,editorFilter,editorOverlays):framedFile;
-   const finalFile=file.type.startsWith('video/')?await renderStoryVideo(file,previewBox.current,editorFilter,editorOverlays,stickers,supabase,storyStart,storyLength):stickers.length?await bakeStickers(photoFile,stickers,supabase):photoFile;
+   const renderedFile=file.type.startsWith('video/')?await renderStoryVideo(file,previewBox.current,editorFilter,editorOverlays,stickers,supabase,storyStart,storyLength):stickers.length?await bakeStickers(photoFile,stickers,supabase):photoFile;
+ const finalFile=await optimizePhoto(renderedFile);
  if(finalFile.size>50*1024*1024)throw Error(tx('Máximo 50 MB por historia.','Maximum 50 MB per story.'));
   const ext=finalFile.name.split('.').pop().toLowerCase();const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
   const {error:upErr}=await supabase.storage.from('rivyza-stories').upload(path,finalFile,{contentType:finalFile.type,upsert:false});if(upErr)throw upErr;
