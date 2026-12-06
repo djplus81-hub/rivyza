@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,useCallback} from 'react';
-import {optimizePhoto} from './mediaEngine';
+import {optimizePhoto,turboUpload} from './mediaEngine';
 import useScreenWakeLock from './useScreenWakeLock';
 import {createPortal} from 'react-dom';
 import MediaStickers,{bakeStickers} from './MediaStickers';
@@ -254,7 +254,7 @@ const timer=useRef(null),lastTick=useRef(0),touch=useRef(null),video=useRef(null
  const finalFile=await optimizePhoto(renderedFile);
  if(finalFile.size>50*1024*1024)throw Error(tx('Máximo 50 MB por historia.','Maximum 50 MB per story.'));
   const ext=finalFile.name.split('.').pop().toLowerCase();const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
-  const {error:upErr}=await supabase.storage.from('rivyza-stories').upload(path,finalFile,{contentType:finalFile.type,upsert:false});if(upErr)throw upErr;
+  await turboUpload(supabase,'rivyza-stories',path,finalFile);
   const {error:dbErr}=await supabase.from('rivyza_stories').insert({user_id:user.id,media_path:path,media_type:file.type.startsWith('video/')?'video':'image'});
   if(dbErr){await supabase.storage.from('rivyza-stories').remove([path]);throw dbErr}setUpload(false);setFile(null);resetEditor();await load();
  }catch(e){setError(e.message||'Error')}finally{setBusy(false)}}
