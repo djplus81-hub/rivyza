@@ -12,11 +12,26 @@ export default function PostMusicMedia({post,detail=false,videoRef=null,onDouble
   const originalVolume=Math.max(0,Math.min(1,Number(post.original_volume??50)/100));
   const musicVolume=Math.max(0,Math.min(1,Number(post.music_volume??50)/100));
 
+  // Instant Play: warm only nearby feed media, using the actual playback element.
+  const [nearby,setNearby]=useState(detail);
   useEffect(()=>{
     const node=root.current;if(!node)return;
-    const observer=new IntersectionObserver(entries=>setVisible((entries[0]?.intersectionRatio||0)>=0.65),{threshold:[0,.65,1]});
-    observer.observe(node);return()=>observer.disconnect();
-  },[]);
+    if(typeof IntersectionObserver==='undefined'){setVisible(true);setNearby(true);return;}
+    const scrollRoot=detail?null:node.closest('.home-real-feed');
+    const connection=navigator.connection;
+    const constrained=connection?.saveData||/^(slow-2g|2g)$/.test(connection?.effectiveType||'');
+    const observer=new IntersectionObserver(entries=>setVisible(!document.hidden&&(entries[0]?.intersectionRatio||0)>=0.65),{root:scrollRoot,threshold:[0,.65,1]});
+    const warm=new IntersectionObserver(entries=>setNearby(!document.hidden&&Boolean(entries[0]?.isIntersecting)),{root:scrollRoot,rootMargin:constrained?'0px':'0px 0px 100% 0px',threshold:0});
+    const refresh=()=>{
+      if(document.hidden){setVisible(false);setNearby(false);}
+      else{observer.unobserve(node);warm.unobserve(node);observer.observe(node);warm.observe(node);}
+    };
+    observer.observe(node);warm.observe(node);
+    document.addEventListener('visibilitychange',refresh);
+    return()=>{observer.disconnect();warm.disconnect();document.removeEventListener('visibilitychange',refresh);};
+  },[detail,post.id]);
+  const warmMedia=detail||visible||nearby;
+
 
   // Photo music: on a cold Safari load, wait for metadata AND seek completion
   // before playing. Otherwise the first playback can start at second zero.
@@ -221,7 +236,7 @@ export default function PostMusicMedia({post,detail=false,videoRef=null,onDouble
     }else tap.current={time:now,x:e.clientX,y:e.clientY};
   }
   return <div ref={root} className={detail?"rivyza-music-detail":"rivyza-music-feed"} onPointerDown={e=>{if(e.isPrimary)down.current={x:e.clientX,y:e.clientY,time:Date.now()};}} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null;tap.current=null;}} style={{touchAction:"pan-y",position:"relative"}}>
-    {post.media_type==="video"?<video ref={node=>{video.current=node;if(videoRef)videoRef.current=node;}} className={detail?"":"feed-media"} src={post.media_path} poster={post.thumbnail_url||post.poster_url||post.cover_url||undefined} playsInline loop preload="auto"  controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate nofullscreen"/>:<img className={detail?"":"feed-media"} src={post.media_path} alt={post.caption||"Publicación en RIVYZA"}/>}
-    {hasMusic&&<audio ref={music} src={post.music_path} preload="auto"/>}
+    {post.media_type==="video"?<video ref={node=>{video.current=node;if(videoRef)videoRef.current=node;}} className={detail?"":"feed-media"} src={post.media_path} poster={post.thumbnail_url||post.poster_url||post.cover_url||undefined} playsInline loop preload={warmMedia?"auto":"none"}  controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate nofullscreen"/>:<img className={detail?"":"feed-media"} src={post.media_path} alt={post.caption||"Publicación en RIVYZA"} loading={warmMedia?"eager":"lazy"} decoding="async"/>}
+    {hasMusic&&<audio ref={music} src={post.music_path} preload={visible?"auto":"none"}/>}
   </div>;
 }
