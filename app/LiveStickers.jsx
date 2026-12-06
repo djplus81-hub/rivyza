@@ -13,7 +13,7 @@ const sanitize=items=>Array.isArray(items)?items.slice(0,60).filter(s=>s&&typeof
 export default function LiveStickers({room,isHost,hostId,liveRoomId,supabase,lang='es'}){
   const [stage,setStage]=useState(null),[items,setItems]=useState([]),[catalog,setCatalog]=useState([]),[catalogError,setCatalogError]=useState(false),[panel,setPanel]=useState(''),[selected,setSelected]=useState(null),[draft,setDraft]=useState(''),[color,setColor]=useState('#ffffff');
   const [menuOpen,setMenuOpen]=useState(false);
-  const [editExpanded,setEditExpanded]=useState(true);
+  const [editExpanded,setEditExpanded]=useState(false);
   const [geometry,setGeometry]=useState(null);
   const geometryRef=useRef(null);
   useEffect(()=>{
