@@ -4800,7 +4800,7 @@ async function applyPostCrop(){
       <header className={"profile-topbar compact rv-visitor-topbar"+(!coverPencilVisible?" rv-profile-scrolled":"")}>
         <button className="profile-back" onClick={()=>{if(profileFromControl){setProfileFromControl(false);setSelectedPost(null);setView("control");return;}if(profileFromLive){returnToLive();return;}setSelectedPost(null);if(profileReturnToChat){setProfileReturnToChat(false);setView("messages");}else setView("home");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
         <span/>
-        {adminOwner&&<button type="button" className="rivyza-admin-dots" aria-label="Administrar este perfil" onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
+        {adminOwner&&coverPencilVisible&&<button type="button" className="rivyza-admin-dots" style={{marginLeft:"auto"}} aria-label="Administrar este perfil" onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
       </header>
 
 
@@ -4886,6 +4886,7 @@ async function applyPostCrop(){
 
       <section className="profile-content-section">
         <div className="profile-content-tabs visitor-tabs">
+          {adminOwner&&!coverPencilVisible&&<button type="button" className="rivyza-admin-dots" style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",width:40,height:40,padding:7,margin:0,color:"inherit",display:"flex",alignItems:"center",justifyContent:"center"}} aria-label="Administrar este perfil" onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
           <button className={viewedProfileTab==="posts"?"active":""} onClick={()=>setViewedProfileTab("posts")}><Grid3X3 size={20}/></button>
           {viewedLikesAllowed&&<button className={viewedProfileTab==="likes"?"active":""} onClick={()=>setViewedProfileTab("likes")} aria-label="Me gusta"><Heart size={20}/></button>}
           {visitorFavoritesAllowed&&<button type="button" className={viewedProfileTab==="favorites"?"active":""} onClick={()=>setViewedProfileTab("favorites")} aria-label="Favoritos"><Bookmark size={20}/></button>}
