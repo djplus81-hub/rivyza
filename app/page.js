@@ -713,7 +713,7 @@ function HomePageContent(){
   const [coverPencilVisible,setCoverPencilVisible]=useState(true);
 
   const [profileCoverEnabled,setProfileCoverEnabled]=useState(false),[profileCoverSaving,setProfileCoverSaving]=useState(false);
-  useEffect(()=>{let frame=0;const update=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const hero=document.querySelector(".rv-own-topbar")?.parentElement?.querySelector(".profile-hero");setCoverPencilVisible(!hero||hero.getBoundingClientRect().bottom>(document.querySelector(".rv-own-topbar")?.getBoundingClientRect().bottom||46));});};window.addEventListener("scroll",update,true);window.addEventListener("resize",update);update();return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",update,true);window.removeEventListener("resize",update);};},[profileCoverEnabled]);
+  useEffect(()=>{let frame=0;const update=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const hero=document.querySelector(".rv-own-topbar,.rv-visitor-topbar")?.parentElement?.querySelector(".profile-hero");setCoverPencilVisible(!hero||hero.getBoundingClientRect().bottom>(document.querySelector(".rv-own-topbar,.rv-visitor-topbar")?.getBoundingClientRect().bottom||46));});};window.addEventListener("scroll",update,true);window.addEventListener("resize",update);update();return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",update,true);window.removeEventListener("resize",update);};},[profileCoverEnabled]);
   useEffect(()=>{let active=true;setProfileCoverEnabled(false);if(!user?.id)return;try{setProfileCoverEnabled(localStorage.getItem("rivyza-cover-enabled:"+user.id)==="true");}catch{}supabase.storage.from("avatars").download(user.id+"/profile-cover-state.json").then(async({data,error})=>{if(!error&&data){const state=JSON.parse(await data.text());if(active)setProfileCoverEnabled(state.enabled===true);}}).catch(()=>{});return()=>{active=false;};},[user?.id]);
   const toggleProfileCover=async()=>{if(!user?.id)return;const next=!profileCoverEnabled;setProfileCoverEnabled(next);try{localStorage.setItem("rivyza-cover-enabled:"+user.id,String(next));}catch{}try{const {error}=await supabase.storage.from("avatars").upload(user.id+"/profile-cover-state.json",new Blob([JSON.stringify({enabled:next})],{type:"application/json"}),{upsert:true,contentType:"application/json",cacheControl:"0"});if(error)console.warn("Background sync",error.message);}catch(e){console.warn("Background sync",e);}};
 
@@ -4785,9 +4785,9 @@ async function applyPostCrop(){
     </main>;
   }
   const renderExistingProfile = () => <main className="public-profile-shell other-profile-shell">
-      <header className="profile-topbar compact">
+      <header className={"profile-topbar compact rv-visitor-topbar"+(!coverPencilVisible?" rv-profile-scrolled":"")}>
         <button className="profile-back" onClick={()=>{if(profileFromControl){setProfileFromControl(false);setSelectedPost(null);setView("control");return;}if(profileFromLive){returnToLive();return;}setSelectedPost(null);if(profileReturnToChat){setProfileReturnToChat(false);setView("messages");}else setView("home");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
-        <div className="profile-top-title">RIVYZA</div>
+        <span/>
         {adminOwner&&<button type="button" className="rivyza-admin-dots" aria-label="Administrar este perfil" onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
       </header>
 
@@ -4817,7 +4817,7 @@ async function applyPostCrop(){
         {adminCases.map(c=><div className="rivyza-admin-item" key={c.id}><strong>{c.kind==="appeal"?"Apelación":"Reporte"} · {c.status==="in_review"?"En revisión":c.status}</strong><p>{c.body}</p><small>{new Date(c.created_at).toLocaleString()}</small>{adminInbox&&<p>Usuario: {c.user_id}</p>}{c.status==="in_review"&&<div className="rivyza-admin-actions"><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Respuesta oficial (motivo):");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:true,p_reply:note.trim()});}}>{appLanguage==="en"?"Accept appeal / remove strike":"Aceptar apelación / quitar X"}</button><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Motivo de la decisión:");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:false,p_reply:note.trim()});}}>Mantener X</button></div>}</div>)}
       </div></div>}
 
-      <div className="social-profile-message"><button onClick={()=>openSocialPeer(viewedProfile)}><MessageCircle size={18}/> {t("Enviar mensaje")}</button></div>
+      
       <section className="profile-hero compact-profile">
 <RivyzaProfileCover supabase={supabase} userId={viewedProfile.id} own={false} lang={appLanguage}/>
         <div className="profile-heading-row">
@@ -4854,7 +4854,7 @@ async function applyPostCrop(){
           <button onClick={()=>openSocialList(viewedProfile.id,"followers")}><strong>{viewedFollowersCount}</strong><span>Followers</span></button>
           <button><strong>{viewedLikesCount}</strong><span>Likes</span></button>
         </div>
-        <div className="visitor-follow-row rivyza-visitor-actions">
+        <div className="visitor-follow-row rivyza-visitor-actions"><div className="social-profile-message"><button onClick={()=>openSocialPeer(viewedProfile)}><MessageCircle size={18}/> {t("Enviar mensaje")}</button></div>
           <button type="button" className={`visitor-follow-btn ${isFollowingViewed?"following":""}`}
             disabled={followBusy||blockedUsers.includes(viewedProfile.id)} onClick={toggleFollowViewed}>
             <UserRoundPlus size={17}/>{followBusy?"...":isFollowingViewed?"Siguiendo":"Seguir"}
