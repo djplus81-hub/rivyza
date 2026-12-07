@@ -280,7 +280,25 @@ export async function POST(req) {
       const b=rows?.[0];if(!b)return json({state:null});
       const old=b.state;let state={...old};const now=Date.now();
       if(old.phase==='invite'&&now>old.deadline)state.phase='cancelled';
-      if(old.phase==='running'&&now>=old.end)state.phase='done';
+      if(old.phase==='running'){
+        const start=old.end-300000;
+        const scores=await Promise.all(old.teams.map(async team=>{
+          let total=0;
+          for(const host of team){
+            let offset=0;
+            for(;;){
+              const {data:gifts,error:ge}=await db.from('rivyza_live_test_gifts').select('coins,event_id').eq('room_id',old.rooms?.[host]||b.room_ids[b.host_ids.indexOf(host)]).eq('recipient_id',host).gte('sent_at',new Date(start).toISOString()).lt('sent_at',new Date(Math.min(now,old.end)).toISOString()).order('event_id').range(offset,offset+499);
+              if(ge)throw ge;
+              total+=(gifts||[]).reduce((sum,g)=>sum+Number(g.coins||0),0);
+              if(!gifts||gifts.length<500)break;
+              offset+=500;
+            }
+          }
+          return total;
+        }));
+        state.scores=scores;
+        if(now>=old.end)state.phase='done';
+      }
       if(input.command==='answer'&&input.id===b.id&&state.phase==='invite'){
         if(input.accept!==true)state.phase='cancelled';
         else {state.accepted=[...new Set([...state.accepted,uid])];if(b.host_ids.every(id=>state.accepted.includes(id))){state.phase='running';state.end=now+300000;}}
