@@ -4054,3 +4054,19 @@ html[data-rivyza-appearance="light"] .public-profile-shell.other-profile-shell .
   visibility:hidden!important;
   pointer-events:none!important;
 }
+
+/* Sticky tabs must stick to the scrollport, not its padded content edge.
+   Move the original top spacing to the hero so the grid cannot scroll above tabs. */
+.public-profile-shell.other-profile-shell:not(:has(.rv-xmas-decor)):not(:has(.rv-profile-cover:not(:empty))) {
+  padding-top:0!important;
+}
+.public-profile-shell.other-profile-shell:not(:has(.rv-xmas-decor)):not(:has(.rv-profile-cover:not(:empty)))>.profile-hero {
+  margin-top:46px!important;
+}
+.public-profile-shell.other-profile-shell:has(.rv-xmas-decor),
+.public-profile-shell.other-profile-shell:has(.rv-profile-cover:not(:empty)) {
+  padding-top:0!important;
+}
+.public-profile-shell.other-profile-shell .profile-content-section>.profile-content-tabs {
+  top:0!important;
+}
