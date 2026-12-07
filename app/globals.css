@@ -3951,3 +3951,9 @@ html[data-rivyza-appearance="light"] .public-profile-shell .profile-content-sect
   html[data-rivyza-appearance="auto"] .public-profile-shell > .profile-topbar.compact,
   html[data-rivyza-appearance="auto"] .public-profile-shell .profile-content-section > .profile-content-tabs { background: var(--rv-surface) !important; }
 }
+
+/* Keep profile header outside the iOS rubber-band scrolling layer. */
+html:has(.public-profile-shell), body:has(.public-profile-shell) { overscroll-behavior: none !important; overflow: hidden !important; }
+.public-profile-shell { overscroll-behavior: none !important; padding-top: 46px !important; }
+.public-profile-shell > .profile-topbar.compact { position: fixed !important; top: 0 !important; left: 50% !important; transform: translateX(-50%); width: min(560px, 100%) !important; z-index: 32 !important; }
+.public-profile-shell .profile-content-section > .profile-content-tabs { top: 0 !important; }
