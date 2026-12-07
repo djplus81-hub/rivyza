@@ -248,6 +248,7 @@ export async function GET(req) {
   } catch (e) { return json({ error: e.message || 'Error de LIVE' }, 500); }
 }
 
+async function getWarxRoom(db,id){const {data,error}=await db.from('rivyza_live_rooms').select('id,host_id').eq('id',id).eq('status','live').maybeSingle();if(error)throw error;return data;}
 export async function POST(req) {
   try {
     if (process.env.RIVYZA_LIVE_BETA_ENABLED !== 'true') return json({ error: 'LIVE aún está en preparación' }, 503);
@@ -256,6 +257,39 @@ export async function POST(req) {
     const input = await req.json();
     const db = adminClient();
     const uid = auth.user.id;
+    if (input.action === 'warx') {
+      const own=await getWarxRoom(db,input.roomId);
+      if(!own||own.host_id!==uid)return json({error:'Host only'},403);
+      const table=()=>db.from('rivyza_warx_battles');
+      if(input.command==='invite'){
+        const teams=input.teams;
+        if(!Array.isArray(teams)||teams.length!==2||!teams.every(t=>Array.isArray(t)&&[1,2].includes(t.length))||teams[0].length!==teams[1].length)return json({error:'Invalid teams'},400);
+        const ids=teams.flat();
+        if(new Set(ids).size!==ids.length||!ids.includes(uid)||!ids.every(id=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id)))return json({error:'Invalid hosts'},400);
+        const {data:rooms,error}=await db.from('rivyza_live_rooms').select('id,host_id').eq('status','live').in('host_id',ids);if(error)throw error;
+        const roomIds=ids.map(id=>rooms.find(r=>r.host_id===id)?.id);
+        if(roomIds.some(id=>!id)||!roomIds.includes(own.id))return json({error:'Host no longer live'},409);
+        const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',ids).in('user_id',ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
+        const {data:busy,error:ee}=await table().select('state').overlaps('host_ids',ids).gt('created_at',new Date(Date.now()-360000).toISOString());if(ee)throw ee;
+        if(busy.some(r=>r.state.phase==='invite'&&r.state.deadline>Date.now()||r.state.phase==='running'&&r.state.end>Date.now()))return json({error:'Host busy'},409);
+        const id=crypto.randomUUID(),state={id,teams,accepted:[uid],phase:'invite',deadline:Date.now()+30000,scores:[0,0]};
+        const {error:ie}=await table().insert({id,creator_id:uid,room_ids:roomIds,host_ids:ids,state});if(ie)throw ie;return json({state});
+      }
+      const {data:rows,error}=await table().select('*').contains('room_ids',[own.id]).gt('created_at',new Date(Date.now()-600000).toISOString()).order('created_at',{ascending:false}).limit(1);if(error)throw error;
+      const b=rows?.[0];if(!b)return json({state:null});
+      const old=b.state;let state={...old};const now=Date.now();
+      if(old.phase==='invite'&&now>old.deadline)state.phase='cancelled';
+      if(old.phase==='running'&&now>=old.end)state.phase='done';
+      if(input.command==='answer'&&input.id===b.id&&state.phase==='invite'){
+        if(input.accept!==true)state.phase='cancelled';
+        else {state.accepted=[...new Set([...state.accepted,uid])];if(b.host_ids.every(id=>state.accepted.includes(id))){state.phase='running';state.end=now+300000;}}
+      }
+      if(input.command==='leave'&&input.id===b.id)state.phase='cancelled';
+      if(JSON.stringify(state)!==JSON.stringify(old)){
+        const {data:updated,error:ue}=await table().update({state}).eq('id',b.id).eq('state',JSON.stringify(old)).select('state').maybeSingle();if(ue)throw ue;if(!updated)return json({error:'Retry battle action'},409);
+      }
+      return json({state:state.phase==='cancelled'?null:state});
+    }
     if (input.action === 'start') {
       await cleanupAbsentHosts(db);
       // OBS enabled is a reservation, not proof of an active RTMP signal.
