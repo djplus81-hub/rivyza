@@ -4010,3 +4010,8 @@ html:has(.public-profile-shell), body:has(.public-profile-shell) { overscroll-be
 .public-profile-shell>.profile-topbar.compact.rv-own-topbar.rv-profile-scrolled button.profile-menu{pointer-events:auto!important;}
 .public-profile-shell:has(>.rv-own-topbar.rv-profile-scrolled) .profile-content-section>.profile-content-tabs{top:0!important;box-sizing:border-box!important;background:#000!important;}
 html[data-rivyza-appearance="light"] .public-profile-shell:has(>.rv-own-topbar.rv-profile-scrolled) .profile-content-section>.profile-content-tabs{background:var(--rv-surface)!important;}
+
+/* Stable own-profile toolbar geometry in both scroll states. */
+.public-profile-shell>.profile-topbar.compact.rv-own-topbar{top:0!important;height:46px!important;transition:none!important;}
+.public-profile-shell>.profile-topbar.compact.rv-own-topbar button.profile-menu{transition:none!important;}
+.public-profile-shell:has(>.rv-own-topbar) .profile-content-section>.profile-content-tabs{top:0!important;}
