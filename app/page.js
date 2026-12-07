@@ -4956,6 +4956,22 @@ async function applyPostCrop(){
     </main>;
 
   const renderOwnOriginalProfile = () => <main className="public-profile-shell">
+      {settingsSheet==="Cambiar de cuenta"&&<div className="rivyza-sheet-overlay" style={{position:"fixed",inset:0,zIndex:2147483002}} onClick={()=>setSettingsSheet("")}><div className="rivyza-sheet-panel" role="dialog" aria-modal="true" aria-label={t("Cambiar de cuenta")} onClick={e=>e.stopPropagation()}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:12}}><strong>{t("Cambiar de cuenta")}</strong><button type="button" onClick={()=>setSettingsSheet("")} aria-label={appLanguage==="en"?"Close":"Cerrar"} style={{background:"transparent",border:0,color:"inherit",fontSize:24}}>×</button></div><div className="rivyza-feature-settings rivyza-account-switcher">
+            <p className="rivyza-account-hint">Toca la foto para cambiar de cuenta.</p>
+            <div className="rivyza-account-gallery">
+              {savedAccounts.map(a=><div key={a.id} className="rivyza-account-tile">
+                <button type="button" disabled={accountBusy} onClick={()=>a.id===user?.id?setSettingsSheet(""):switchSavedAccount(a)} className={"rivyza-account-avatar-button"+(a.id===user?.id?" active":"")} aria-label={"Cambiar a "+a.name}>
+                  {a.avatar?<img src={a.avatar} alt=""/>:<User size={31}/>}
+                </button>
+                <span className="rivyza-account-name">{a.id===user?.id?(profile?.display_name||profile?.username||a.name):a.name}</span>
+                {a.id===user?.id?<small className="rivyza-account-active">✓ Activa</small>:<button className="rivyza-account-remove" type="button" onClick={()=>{if(window.confirm("¿Quitar esta cuenta guardada del dispositivo?"))removeSavedAccount(a);}}>Quitar</button>}
+              </div>)}
+              <div className="rivyza-account-tile"><button type="button" className="rivyza-account-avatar-button rivyza-account-add" onClick={addSavedAccount} disabled={accountBusy||savedAccounts.length>=5} aria-label="Agregar otra cuenta"><Plus size={32}/></button><span className="rivyza-account-name">Agregar cuenta</span></div>
+            </div>
+            <p className="rivyza-account-hint">{appLanguage==="en"?"Up to 5 accounts on this device. If a session expires, sign in again.":"Hasta 5 cuentas en este dispositivo. Si una sesión caduca, tendrás que iniciar sesión de nuevo."}</p>
+            {accountError&&<p role="alert" className="rivyza-privacy-error">{accountError}</p>}
+          </div></div></div>}
+
       <header className="profile-topbar compact">
         <button className="profile-back" onClick={()=>{setUploadOpen(false);if(profileFromControl){setProfileFromControl(false);setSelectedPost(null);setView("control");return;}if(profileFromLive){returnToLive();return;}setView("home");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
         <div className="profile-top-title">RIVYZA</div>
@@ -4966,7 +4982,7 @@ async function applyPostCrop(){
         <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",columnGap:12,rowGap:10,alignItems:"center"}}>
         <div className="profile-heading-row" style={{display:"contents"}}> 
           <div className="profile-heading-copy">
-            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{profile?.display_name||"DJ Plus"} <button type="button" aria-label={appLanguage==="en"?"Switch account":"Cambiar de cuenta"} onClick={()=>{setSettingsSheet("Cambiar de cuenta");setView("socialSettings");}} style={{display:"inline-flex",alignItems:"center",verticalAlign:"middle",background:"transparent",border:0,color:"inherit",fontSize:18,padding:"2px 6px",cursor:"pointer"}}>⌄</button></h1>
+            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{profile?.display_name||"DJ Plus"} <button type="button" aria-label={appLanguage==="en"?"Switch account":"Cambiar de cuenta"} onClick={()=>{setSettingsSheet("Cambiar de cuenta");}} style={{display:"inline-flex",alignItems:"center",verticalAlign:"middle",background:"transparent",border:0,color:"inherit",fontSize:18,padding:"2px 6px",cursor:"pointer"}}>⌄</button></h1>
             <div className="public-handle">@{profile?.username||"DJPLUS"}</div>
             {profile?.show_country && profile?.country_code && (
               <div className="profile-country">
