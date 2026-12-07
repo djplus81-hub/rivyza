@@ -1780,46 +1780,19 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const warxRef=useRef(null);
   const warxTotals=useRef({});
   useEffect(()=>{warxTotals.current=receivedGiftCoins;},[receivedGiftCoins]);
-  const warxSend=useCallback((type,state,destination)=>room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({type,state,roomId:liveRoomId})),{reliable:true,topic:'rivyza-warx-v1',...(destination?{destinationIdentities:[destination]}:{})}),[room,liveRoomId]);
   const warxApply=useCallback(state=>{warxRef.current=state;setWarx(state);},[]);
-  const warxBroadcast=useCallback(state=>{warxApply(state);warxSend('state',state).catch(()=>{});},[warxApply,warxSend]);
-  useEffect(()=>{
-    warxApply(null);
-    const receive=(bytes,sender,kind,topic)=>{
-      if(topic!=='rivyza-warx-v1'||!sender?.identity)return;
-      try{const d=JSON.parse(new TextDecoder().decode(bytes));if(d.roomId!==liveRoomId)return;
-        if(isHost&&d.type==='request')warxSend('state',warxRef.current,sender.identity).catch(()=>{});
-        else if(!isHost&&sender.identity===hostId&&d.type==='state')warxApply(d.state);
-        else if(isHost&&d.type==='leave'){
-          const w=warxRef.current;if(w&&d.state?.id===w.id&&w.teams.flat().includes(sender.identity))warxBroadcast(null);
-        }
-        else if(isHost&&d.type==='answer'){
-          const w=warxRef.current;if(!w||w.phase!=='invite'||d.state?.id!==w.id||!w.teams.flat().includes(sender.identity))return;
-          if(!d.state.accept){warxBroadcast({...w,phase:'cancelled'});return;}
-          const accepted=[...new Set([...w.accepted,sender.identity])];
-          const ready=w.teams.flat().every(id=>accepted.includes(id));
-          warxBroadcast({...w,accepted,...(ready?{phase:'running',end:Date.now()+300000,base:{...warxTotals.current},scores:[0,0]}:{})});
-        }
-      }catch{}
-    };
-    const joined=p=>{if(isHost)warxSend('state',warxRef.current,p.identity).catch(()=>{});};
-    const request=()=>{if(!isHost)warxSend('request',null).catch(()=>{});};
-    room.on(RoomEvent.DataReceived,receive);room.on(RoomEvent.ParticipantConnected,joined);room.on(RoomEvent.Reconnected,request);request();
-    const timer=setInterval(()=>{const now=Date.now();setWarxNow(now);const w=warxRef.current;if(!isHost||!w)return;
-      if(w.phase==='invite'&&now>w.deadline){warxBroadcast({...w,phase:'cancelled'});return;}
-      if(w.phase!=='running')return;
-      if(now>=w.end){warxBroadcast({...w,phase:'done'});return;}
-      const scores=w.teams.map(team=>team.reduce((sum,id)=>sum+Math.max(0,(warxTotals.current[id]||0)-(w.base[id]||0)),0));
-      if(scores.some((v,i)=>v!==w.scores[i]))warxBroadcast({...w,scores});
-    },250);
-    return()=>{clearInterval(timer);room.off(RoomEvent.DataReceived,receive);room.off(RoomEvent.ParticipantConnected,joined);room.off(RoomEvent.Reconnected,request);};
-  },[room,liveRoomId,isHost,hostId,warxApply,warxSend,warxBroadcast]);
-  function startWarx(){
+  const warxApi=useCallback(async(command,extra={})=>{const {data:{session}}=await supabase.auth.getSession();if(!session)throw Error('Sign in again');const res=await fetch('/api/live',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'warx',roomId:liveRoomId,command,...extra})});const data=await res.json();if(!res.ok)throw Error(data.error||'WARX error');return data.state;},[supabase,liveRoomId]);
+  const warxLocal=useCallback(state=>{warxApply(state);if(isHost)room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({type:'state',state,roomId:liveRoomId})),{reliable:true,topic:'rivyza-warx-v1'}).catch(()=>{});},[room,liveRoomId,isHost,warxApply]);
+  const warxSend=useCallback(async(type,state)=>{if(!isHost)return;try{warxLocal(await warxApi(type,state||{}));}catch(e){window.alert(e.message);}},[isHost,warxApi,warxLocal]);
+  const warxBroadcast=useCallback(()=>{if(warxRef.current)warxSend('leave',{id:warxRef.current.id});},[warxSend]);
+  useEffect(()=>{let active=true,busy=false;const receive=(bytes,sender,kind,topic)=>{if(isHost||topic!=='rivyza-warx-v1'||sender?.identity!==hostId)return;try{const d=JSON.parse(new TextDecoder().decode(bytes));if(d.roomId===liveRoomId&&d.type==='state')warxApply(d.state);}catch{}};room.on(RoomEvent.DataReceived,receive);
+    async function tick(){setWarxNow(Date.now());if(!isHost||busy)return;busy=true;try{const state=await warxApi('status');if(active){if(JSON.stringify(state)!==JSON.stringify(warxRef.current))warxLocal(state);}}catch{}finally{busy=false;}}
+    const timer=setInterval(tick,1000);tick();const joined=()=>{if(isHost)warxLocal(warxRef.current);};room.on(RoomEvent.ParticipantConnected,joined);return()=>{active=false;clearInterval(timer);room.off(RoomEvent.DataReceived,receive);room.off(RoomEvent.ParticipantConnected,joined);};
+  },[room,liveRoomId,isHost,hostId,warxApi,warxLocal,warxApply]);
+  async function startWarx(){
     if(!isHost||warxTeams.some(t=>t.length!==warxMode)||new Set(warxTeams.flat()).size!==warxMode*2)return;
     if(warxTeams.flat().some(id=>id!==hostId&&!warxHosts.some(p=>p.identity===id)))return;
-    window.alert(es?'La conexión de batallas entre salas aún no está disponible.':'Cross-room battles are not available yet.');return;
-    const accepted=warxTeams.flat().includes(hostId)?[hostId]:[];
-    warxBroadcast({id:crypto.randomUUID(),phase:'invite',teams:warxTeams.map(t=>[...t]),accepted,deadline:Date.now()+30000,scores:[0,0]});setWarxOpen(false);
+    try{warxLocal(await warxApi('invite',{teams:warxTeams}));setWarxOpen(false);}catch(e){window.alert(e.message);}
   }
   const [giftHistory,setGiftHistory]=useState(null);
   const [giftHistoryRows,setGiftHistoryRows]=useState(null);
