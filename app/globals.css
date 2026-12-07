@@ -3994,3 +3994,9 @@ html:has(.public-profile-shell), body:has(.public-profile-shell) { overscroll-be
 .public-profile-shell > .profile-topbar.compact button.profile-menu{background:transparent!important;box-shadow:none!important;}
 .public-profile-shell > .profile-topbar.compact button.profile-menu svg path,.public-profile-shell > .profile-topbar.compact button.profile-menu svg circle{fill:#000;}
 
+
+/* Settings gear: only the SVG silhouette is filled. */
+.public-profile-shell > .profile-topbar.compact button.profile-menu{background:transparent!important;border:0!important;box-shadow:none!important;outline:none;filter:none!important;}
+.public-profile-shell > .profile-topbar.compact button.profile-menu::before,.public-profile-shell > .profile-topbar.compact button.profile-menu::after{content:none!important;display:none!important;}
+.public-profile-shell > .profile-topbar.compact button.profile-menu svg{background:transparent!important;box-shadow:none!important;filter:none!important;}
+.public-profile-shell > .profile-topbar.compact button.profile-menu svg path,.public-profile-shell > .profile-topbar.compact button.profile-menu svg circle{fill:#000!important;}
