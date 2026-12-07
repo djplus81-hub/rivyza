@@ -3983,3 +3983,7 @@ html:has(.public-profile-shell), body:has(.public-profile-shell) { overscroll-be
 .public-profile-shell:has(>.rv-cover-topbar) .profile-content-tabs {
  top:env(safe-area-inset-top,0px)!important;
 }
+
+/* Blend profile cover into the black iOS status area. */
+.public-profile-shell:has(>.rv-cover-topbar) .rv-profile-cover:not(:empty){mask-image:linear-gradient(to bottom,transparent 0%,#000 20%,#000 45%,#0009 72%,transparent 100%)!important;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 20%,#000 45%,#0009 72%,transparent 100%)!important;}
+.public-profile-shell:has(>.rv-cover-topbar) .profile-hero:has(.rv-profile-cover:not(:empty)){background:linear-gradient(to bottom,#000 0%,#000 40px,transparent 125px)!important;}
