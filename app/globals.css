@@ -4008,5 +4008,5 @@ html:has(.public-profile-shell), body:has(.public-profile-shell) { overscroll-be
 /* Single compact sticky row: no separate empty toolbar above media tabs. */
 .public-profile-shell>.profile-topbar.compact.rv-own-topbar.rv-profile-scrolled{background:transparent!important;pointer-events:none!important;top:0!important;height:46px!important;}
 .public-profile-shell>.profile-topbar.compact.rv-own-topbar.rv-profile-scrolled button.profile-menu{pointer-events:auto!important;}
-.public-profile-shell:has(>.rv-own-topbar.rv-profile-scrolled) .profile-content-section>.profile-content-tabs{top:0!important;padding-right:54px!important;box-sizing:border-box!important;background:#000!important;}
+.public-profile-shell:has(>.rv-own-topbar.rv-profile-scrolled) .profile-content-section>.profile-content-tabs{top:0!important;box-sizing:border-box!important;background:#000!important;}
 html[data-rivyza-appearance="light"] .public-profile-shell:has(>.rv-own-topbar.rv-profile-scrolled) .profile-content-section>.profile-content-tabs{background:var(--rv-surface)!important;}
