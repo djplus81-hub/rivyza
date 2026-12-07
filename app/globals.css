@@ -4035,3 +4035,9 @@ html[data-rivyza-appearance="light"] .public-profile-shell:not(:has(>.rv-own-top
 .other-profile-shell .visitor-follow-row{flex-wrap:wrap;}
 .other-profile-shell .visitor-follow-row .social-profile-message{position:static!important;inset:auto!important;transform:none!important;padding:0!important;z-index:auto!important;}
 .other-profile-shell .visitor-follow-row .social-profile-message button{font-size:12px;padding:9px 12px;}
+
+/* Visitor navigation shares the media row, without a second fixed strip. */
+.public-profile-shell.other-profile-shell>.profile-topbar.compact.rv-visitor-topbar{background:transparent!important;pointer-events:none!important;top:0!important;height:46px!important;}
+.public-profile-shell.other-profile-shell>.profile-topbar.compact.rv-visitor-topbar button.profile-back{display:none!important;}
+.public-profile-shell.other-profile-shell .profile-content-section>.profile-content-tabs{top:0!important;background:#000!important;}
+html[data-rivyza-appearance="light"] .public-profile-shell.other-profile-shell .profile-content-section>.profile-content-tabs{background:var(--rv-surface,#fff)!important;}
