@@ -272,7 +272,8 @@ export async function POST(req) {
         const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',ids).in('user_id',ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
         const {data:busy,error:ee}=await table().select('state').overlaps('host_ids',ids).gt('created_at',new Date(Date.now()-360000).toISOString());if(ee)throw ee;
         if(busy.some(r=>r.state.phase==='invite'&&r.state.deadline>Date.now()||r.state.phase==='running'&&r.state.end>Date.now()))return json({error:'Host busy'},409);
-        const id=crypto.randomUUID(),state={id,teams,accepted:[uid],phase:'invite',deadline:Date.now()+30000,scores:[0,0]};
+        const {data:people,error:pe}=await db.from('profiles').select('id,display_name,username').in('id',ids);if(pe)throw pe;
+        const id=crypto.randomUUID(),state={id,teams,rooms:Object.fromEntries(ids.map((id,i)=>[id,roomIds[i]])),names:Object.fromEntries((people||[]).map(p=>[p.id,p.display_name||p.username||'Host'])),accepted:[uid],phase:'invite',deadline:Date.now()+30000,scores:[0,0]};
         const {error:ie}=await table().insert({id,creator_id:uid,room_ids:roomIds,host_ids:ids,state});if(ie)throw ie;return json({state});
       }
       const {data:rows,error}=await table().select('*').contains('room_ids',[own.id]).gt('created_at',new Date(Date.now()-600000).toISOString()).order('created_at',{ascending:false}).limit(1);if(error)throw error;
