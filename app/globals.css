@@ -4015,3 +4015,9 @@ html[data-rivyza-appearance="light"] .public-profile-shell:has(>.rv-own-topbar.r
 .public-profile-shell>.profile-topbar.compact.rv-own-topbar{top:0!important;height:46px!important;transition:none!important;}
 .public-profile-shell>.profile-topbar.compact.rv-own-topbar button.profile-menu{transition:none!important;}
 .public-profile-shell:has(>.rv-own-topbar) .profile-content-section>.profile-content-tabs{top:0!important;}
+
+/* Visitor profiles: stable opaque navigation above sticky media tabs. */
+.public-profile-shell:not(:has(>.rv-own-topbar))>.profile-topbar.compact{top:0!important;height:46px!important;background:#000!important;pointer-events:auto!important;transition:none!important;}
+.public-profile-shell:not(:has(>.rv-own-topbar)) .profile-content-section>.profile-content-tabs{top:46px!important;background:#000!important;}
+.public-profile-shell:not(:has(>.rv-own-topbar)){padding-top:46px!important;}
+html[data-rivyza-appearance="light"] .public-profile-shell:not(:has(>.rv-own-topbar))>.profile-topbar.compact,html[data-rivyza-appearance="light"] .public-profile-shell:not(:has(>.rv-own-topbar)) .profile-content-section>.profile-content-tabs{background:var(--rv-surface,#fff)!important;}
