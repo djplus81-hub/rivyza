@@ -216,7 +216,7 @@ function HomePageContent(){
       const existing=readAccounts();
       const u=session.user;
       const previous=existing.find(a=>a.id===u.id);
-      const entry={...previous,id:u.id,name:u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split("@")[0]||"Cuenta",email:u.email||"",avatar:u.user_metadata?.avatar_url||u.user_metadata?.picture||"",session};
+      const entry={...previous,id:u.id,name:previous?.name||u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split("@")[0]||"Cuenta",email:u.email||"",avatar:previous?.avatar||u.user_metadata?.avatar_url||u.user_metadata?.picture||"",session};
       const updated=previous?existing.map(a=>a.id===u.id?entry:a):[...existing,entry].slice(-5);
       localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(updated));
       localStorage.setItem(ACTIVE_KEY,u.id);
@@ -702,6 +702,16 @@ function HomePageContent(){
   },[settingsSheet,user?.id]);
   useEffect(()=>{if(user?.id)loadSafetySettings();},[user?.id]);
   const [profile,setProfile]=useState(null);
+  useEffect(()=>{
+    if(!user?.id||profile?.id!==user.id)return;
+    const existing=readAccounts(),current=existing.find(a=>a.id===user.id);
+    if(!current)return;
+    const avatar=profile.avatar_url||"",name=profile.display_name||profile.username||current.name;
+    if(current.avatar===avatar&&current.name===name)return;
+    const updated=existing.map(a=>a.id===user.id?{...a,avatar,name}:a);
+    try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(updated));setSavedAccounts(updated);}catch{}
+  },[user?.id,profile?.id,profile?.avatar_url,profile?.display_name,profile?.username,savedAccounts]);
+
   useScreenWakeLock(Boolean(user?.id && profile && ["home","friends","livePreview"].includes(view)));
   const [profilePosts,setProfilePosts]=useState([]);
   const [selectedPost,setSelectedPost]=useState(null);
@@ -4743,7 +4753,7 @@ async function applyPostCrop(){
             <div className="rivyza-account-gallery">
               {savedAccounts.map(a=><div key={a.id} className="rivyza-account-tile">
                 <button type="button" disabled={accountBusy} onClick={()=>a.id===user?.id?setSettingsSheet(""):switchSavedAccount(a)} className={"rivyza-account-avatar-button"+(a.id===user?.id?" active":"")} aria-label={"Cambiar a "+a.name}>
-                  {a.avatar?<img src={a.avatar} alt=""/>:<User size={31}/>}
+                  {(a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar)?<img src={a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar} alt=""/>:<User size={31}/>}
                 </button>
                 <span className="rivyza-account-name">{a.id===user?.id?(profile?.display_name||profile?.username||a.name):a.name}</span>
                 {a.id===user?.id?<small className="rivyza-account-active">✓ Activa</small>:<button className="rivyza-account-remove" type="button" onClick={()=>{if(window.confirm("¿Quitar esta cuenta guardada del dispositivo?"))removeSavedAccount(a);}}>Quitar</button>}
@@ -4972,7 +4982,7 @@ async function applyPostCrop(){
             <div className="rivyza-account-gallery">
               {savedAccounts.map(a=><div key={a.id} className="rivyza-account-tile">
                 <button type="button" disabled={accountBusy} onClick={()=>a.id===user?.id?setSettingsSheet(""):switchSavedAccount(a)} className={"rivyza-account-avatar-button"+(a.id===user?.id?" active":"")} aria-label={"Cambiar a "+a.name}>
-                  {a.avatar?<img src={a.avatar} alt=""/>:<User size={31}/>}
+                  {(a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar)?<img src={a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar} alt=""/>:<User size={31}/>}
                 </button>
                 <span className="rivyza-account-name">{a.id===user?.id?(profile?.display_name||profile?.username||a.name):a.name}</span>
                 {a.id===user?.id?<small className="rivyza-account-active">✓ Activa</small>:<button className="rivyza-account-remove" type="button" onClick={()=>{if(window.confirm("¿Quitar esta cuenta guardada del dispositivo?"))removeSavedAccount(a);}}>Quitar</button>}
