@@ -4041,3 +4041,16 @@ html[data-rivyza-appearance="light"] .public-profile-shell:not(:has(>.rv-own-top
 .public-profile-shell.other-profile-shell>.profile-topbar.compact.rv-visitor-topbar button.profile-back{display:none!important;}
 .public-profile-shell.other-profile-shell .profile-content-section>.profile-content-tabs{top:0!important;background:#000!important;}
 html[data-rivyza-appearance="light"] .public-profile-shell.other-profile-shell .profile-content-section>.profile-content-tabs{background:var(--rv-surface,#fff)!important;}
+
+/* Profile media tabs: use one sticky row at the safe-area edge.
+   Override the earlier scrolled-header offset without changing scroll geometry. */
+.public-profile-shell.other-profile-shell:has(>.rv-visitor-topbar.rv-profile-scrolled) .profile-content-section>.profile-content-tabs,
+.public-profile-shell:has(>.rv-own-topbar.rv-profile-scrolled) .profile-content-section>.profile-content-tabs {
+  top:0!important;
+  background:var(--rv-surface,#000)!important;
+  box-sizing:border-box!important;
+}
+.public-profile-shell.other-profile-shell:has(>.rv-visitor-topbar.rv-profile-scrolled)>.profile-topbar.compact {
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
