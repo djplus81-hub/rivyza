@@ -4000,3 +4000,7 @@ html:has(.public-profile-shell), body:has(.public-profile-shell) { overscroll-be
 .public-profile-shell > .profile-topbar.compact button.profile-menu::before,.public-profile-shell > .profile-topbar.compact button.profile-menu::after{content:none!important;display:none!important;}
 .public-profile-shell > .profile-topbar.compact button.profile-menu svg{background:transparent!important;box-shadow:none!important;filter:none!important;}
 .public-profile-shell > .profile-topbar.compact button.profile-menu svg path,.public-profile-shell > .profile-topbar.compact button.profile-menu svg circle{fill:#000!important;}
+
+/* Prevent scrolling thumbnails from showing through the fixed toolbar. */
+.public-profile-shell>.profile-topbar.compact.rv-own-topbar.rv-profile-scrolled{background:#000!important;pointer-events:auto!important;}
+.public-profile-shell:has(>.rv-profile-scrolled) .profile-content-tabs{top:calc(46px + env(safe-area-inset-top,0px))!important;background:#000!important;}
