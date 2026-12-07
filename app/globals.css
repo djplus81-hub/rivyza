@@ -3957,3 +3957,29 @@ html:has(.public-profile-shell), body:has(.public-profile-shell) { overscroll-be
 .public-profile-shell { overscroll-behavior: none !important; padding-top: 46px !important; }
 .public-profile-shell > .profile-topbar.compact { position: fixed !important; top: 0 !important; left: 50% !important; transform: translateX(-50%); width: min(560px, 100%) !important; z-index: 32 !important; }
 .public-profile-shell .profile-content-section > .profile-content-tabs { top: 0 !important; }
+
+/* Edge-to-edge profile cover, including iOS safe area. */
+.public-profile-shell:has(>.rv-cover-topbar)>.rv-cover-topbar {
+ top:env(safe-area-inset-top,0px)!important;
+}
+.public-profile-shell:has(>.rv-cover-topbar) .profile-hero:has(.rv-profile-cover:not(:empty)) {
+ padding-top:calc(env(safe-area-inset-top,0px) + clamp(145px,40vw,224px))!important;
+}
+.public-profile-shell:has(>.rv-cover-topbar) .rv-profile-cover:not(:empty) {
+ height:calc(env(safe-area-inset-top,0px) + clamp(230px,65vw,364px))!important;
+ aspect-ratio:auto!important;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 45%,#0009 72%,transparent 100%)!important;
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,#0009 72%,transparent 100%)!important;
+}
+.public-profile-shell:has(>.rv-cover-topbar) .rv-profile-cover img {
+ object-fit:cover!important;object-position:center top!important;
+}
+.public-profile-shell:has(>.rv-cover-topbar) .rv-profile-cover:empty {
+ top:calc(46px + env(safe-area-inset-top,0px))!important;
+}
+.public-profile-shell:has(>.rv-cover-topbar) .profile-hero:has(.rv-profile-cover:empty) {
+ padding-top:calc(env(safe-area-inset-top,0px) + 46px + clamp(160px,43vw,240px))!important;
+}
+.public-profile-shell:has(>.rv-cover-topbar) .profile-content-tabs {
+ top:env(safe-area-inset-top,0px)!important;
+}
