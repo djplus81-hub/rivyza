@@ -4966,7 +4966,7 @@ async function applyPostCrop(){
         <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",columnGap:12,rowGap:10,alignItems:"center"}}>
         <div className="profile-heading-row" style={{display:"contents"}}> 
           <div className="profile-heading-copy">
-            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{profile?.display_name||"DJ Plus"}</h1>
+            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{profile?.display_name||"DJ Plus"} <button type="button" aria-label={appLanguage==="en"?"Switch account":"Cambiar de cuenta"} onClick={()=>{setSettingsSheet("Cambiar de cuenta");setView("socialSettings");}} style={{display:"inline-flex",alignItems:"center",verticalAlign:"middle",background:"transparent",border:0,color:"inherit",fontSize:18,padding:"2px 6px",cursor:"pointer"}}>⌄</button></h1>
             <div className="public-handle">@{profile?.username||"DJPLUS"}</div>
             {profile?.show_country && profile?.country_code && (
               <div className="profile-country">
