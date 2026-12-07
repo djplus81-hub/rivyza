@@ -4021,3 +4021,17 @@ html[data-rivyza-appearance="light"] .public-profile-shell:has(>.rv-own-topbar.r
 .public-profile-shell:not(:has(>.rv-own-topbar)) .profile-content-section>.profile-content-tabs{top:46px!important;background:#000!important;}
 .public-profile-shell:not(:has(>.rv-own-topbar)){padding-top:46px!important;}
 html[data-rivyza-appearance="light"] .public-profile-shell:not(:has(>.rv-own-topbar))>.profile-topbar.compact,html[data-rivyza-appearance="light"] .public-profile-shell:not(:has(>.rv-own-topbar)) .profile-content-section>.profile-content-tabs{background:var(--rv-surface,#fff)!important;}
+
+/* Visitor profiles share the same edge-to-edge and stable scroll geometry. */
+.other-profile-shell:has(.rv-xmas-decor),.other-profile-shell:has(.rv-profile-cover:not(:empty)){padding-top:0!important;}
+.other-profile-shell>.profile-topbar.compact.rv-visitor-topbar{display:flex!important;justify-content:space-between!important;top:0!important;height:46px!important;transition:none!important;}
+.other-profile-shell:has(.rv-xmas-decor)>.profile-topbar.compact.rv-visitor-topbar:not(.rv-profile-scrolled),.other-profile-shell:has(.rv-profile-cover:not(:empty))>.profile-topbar.compact.rv-visitor-topbar:not(.rv-profile-scrolled){background:transparent!important;pointer-events:none!important;}
+.other-profile-shell>.rv-visitor-topbar button{pointer-events:auto!important;}
+.other-profile-shell>.profile-topbar.compact.rv-visitor-topbar.rv-profile-scrolled{background:#000!important;}
+.other-profile-shell .profile-content-section>.profile-content-tabs{top:46px!important;}
+.other-profile-shell .rv-profile-cover:not(:empty){height:clamp(230px,65vw,364px)!important;aspect-ratio:auto!important;mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 45%,#0009 72%,transparent)!important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 45%,#0009 72%,transparent)!important;}
+.other-profile-shell .rv-profile-cover img{object-fit:cover!important;object-position:center top!important;}
+.other-profile-shell .profile-hero:has(.rv-profile-cover:not(:empty)):not(:has(.rv-xmas-decor)){padding-top:clamp(145px,40vw,224px)!important;}
+.other-profile-shell .visitor-follow-row{flex-wrap:wrap;}
+.other-profile-shell .visitor-follow-row .social-profile-message{position:static!important;inset:auto!important;transform:none!important;padding:0!important;z-index:auto!important;}
+.other-profile-shell .visitor-follow-row .social-profile-message button{font-size:12px;padding:9px 12px;}
