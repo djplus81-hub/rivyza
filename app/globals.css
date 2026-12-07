@@ -3930,3 +3930,24 @@ html[data-rivyza-appearance="auto"] .rivyza-feature-settings .rivyza-strikes spa
   margin: 0 !important; padding: 0 !important;
   position: static !important; transform: none !important;
 }
+
+/* RIVYZA — sticky profile header and content tabs; single scroll container. */
+.public-profile-shell > .profile-topbar.compact {
+  position: sticky !important;
+  top: 0 !important;
+  height: 46px !important;
+  z-index: 32 !important;
+  background: #000;
+}
+.public-profile-shell .profile-content-section > .profile-content-tabs {
+  position: sticky !important;
+  top: 46px !important;
+  z-index: 31 !important;
+  background: #000;
+}
+html[data-rivyza-appearance="light"] .public-profile-shell > .profile-topbar.compact,
+html[data-rivyza-appearance="light"] .public-profile-shell .profile-content-section > .profile-content-tabs { background: var(--rv-surface) !important; }
+@media (prefers-color-scheme: light) {
+  html[data-rivyza-appearance="auto"] .public-profile-shell > .profile-topbar.compact,
+  html[data-rivyza-appearance="auto"] .public-profile-shell .profile-content-section > .profile-content-tabs { background: var(--rv-surface) !important; }
+}
