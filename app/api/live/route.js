@@ -271,7 +271,7 @@ export async function POST(req) {
         if(roomIds.some(id=>!id)||!roomIds.includes(own.id))return json({error:'Host no longer live'},409);
         const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',ids).in('user_id',ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
         const {data:busy,error:ee}=await table().select('state').overlaps('host_ids',ids).gt('created_at',new Date(Date.now()-360000).toISOString());if(ee)throw ee;
-        if(busy.some(r=>r.state.phase==='invite'&&r.state.deadline>Date.now()||r.state.phase==='running'&&r.state.end>Date.now()))return json({error:'Host busy'},409);
+        if(busy.some(r=>r.state.phase==='invite'&&r.state.deadline>Date.now()||r.state.phase==='running'&&r.state.end>Date.now()||['ready','countdown'].includes(r.state.phase)&&r.state.deadline>Date.now()))return json({error:'Host busy'},409);
         const {data:people,error:pe}=await db.from('profiles').select('id,display_name,username').in('id',ids);if(pe)throw pe;
         const id=crypto.randomUUID(),state={id,teams,rooms:Object.fromEntries(ids.map((id,i)=>[id,roomIds[i]])),names:Object.fromEntries((people||[]).map(p=>[p.id,p.display_name||p.username||'Host'])),accepted:[uid],phase:'invite',deadline:Date.now()+30000,scores:[0,0]};
         const {error:ie}=await table().insert({id,creator_id:uid,room_ids:roomIds,host_ids:ids,state});if(ie)throw ie;return json({state});
@@ -280,6 +280,8 @@ export async function POST(req) {
       const b=rows?.[0];if(!b)return json({state:null});
       const old=b.state;let state={...old};const now=Date.now();
       if(old.phase==='invite'&&now>old.deadline)state.phase='cancelled';
+      if(old.phase==='ready'&&now>old.deadline)state.phase='cancelled';
+      if(old.phase==='countdown'&&now>=old.startAt){state.phase='running';state.end=old.startAt+300000;}
       if(old.phase==='running'){
         const start=old.end-300000;
         const scores=await Promise.all(old.teams.map(async team=>{
@@ -316,14 +318,18 @@ export async function POST(req) {
       }
       if(input.command==='answer'&&input.id===b.id&&state.phase==='invite'){
         if(input.accept!==true)state.phase='cancelled';
-        else {state.accepted=[...new Set([...state.accepted,uid])];if(b.host_ids.every(id=>state.accepted.includes(id))){state.phase='running';state.end=now+300000;}}
+        else {state.accepted=[...new Set([...state.accepted,uid])];if(b.host_ids.every(id=>state.accepted.includes(id))){state.phase='ready';state.ready=[];state.deadline=now+120000;}}
+      }
+      if(input.command==='ready'&&input.id===b.id&&state.phase==='ready'&&b.host_ids.includes(uid)){
+        state.ready=[...new Set([...(state.ready||[]),uid])];
+        if(b.host_ids.every(id=>state.ready.includes(id))){state.phase='countdown';state.startAt=now+4000;state.deadline=state.startAt+300000;}
       }
       if(input.command==='rematch'){
         if(input.id!==b.id||old.phase!=='done'||!b.host_ids.includes(uid))return json({error:'Battle not ready for rematch'},409);
         const {data:live,error:le}=await db.from('rivyza_live_rooms').select('id,host_id').eq('status','live').in('id',b.room_ids);if(le)throw le;
         if(!b.host_ids.every(id=>live?.some(r=>r.host_id===id&&r.id===old.rooms?.[id])))return json({error:'Opponent no longer live'},409);
         const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',b.host_ids).in('user_id',b.host_ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
-        state={...old,phase:'running',end:now+300000,scores:[0,0],supporters:[[],[]]};
+        state={...old,phase:'ready',ready:[],deadline:now+120000,end:null,startAt:null,scores:[0,0],supporters:[[],[]]};
       }
       if(input.command==='leave'&&input.id===b.id)state.phase='cancelled';
       if(JSON.stringify(state)!==JSON.stringify(old)){
