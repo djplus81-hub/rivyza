@@ -420,7 +420,11 @@ export async function POST(req) {
       const {data:blocked,error:be}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',uid).maybeSingle();
       if(be)throw be;if(blocked)return json({error:'No autorizado'},403);
       const {data:profile,error:pe}=await db.from('profiles').select('display_name,username,avatar_url').eq('id',uid).maybeSingle();if(pe)throw pe;
-      const event={type:'rivyza-laser',id:crypto.randomUUID(),v,name:profile?.display_name||profile?.username||'RIVYZA',avatar:profile?.avatar_url||null};
+      if(uid===room.host_id)return json({error:'No puedes enviarte regalos a ti mismo'},400);
+      const requestId=typeof input.requestId==='string'&&/^[a-f0-9-]{36}$/i.test(input.requestId)?input.requestId:crypto.randomUUID();
+      const event={type:'rivyza-laser',id:uid+':'+requestId,v,name:profile?.display_name||profile?.username||'RIVYZA',avatar:profile?.avatar_url||null};
+      const {error:giftError}=await db.from('rivyza_live_test_gifts').upsert({room_id:room.id,event_id:event.id,recipient_id:room.host_id,coins:v},{onConflict:'room_id,event_id,recipient_id',ignoreDuplicates:true});
+      if(giftError)throw giftError;
       await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-laser-crown'});
       return json({ok:true});
     }
