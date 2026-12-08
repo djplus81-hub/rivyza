@@ -13,7 +13,6 @@ const sanitize=items=>Array.isArray(items)?items.slice(0,60).filter(s=>s&&typeof
 export default function LiveStickers({room,isHost,hostId,liveRoomId,supabase,lang='es'}){
   const [stage,setStage]=useState(null),[items,setItems]=useState([]),[catalog,setCatalog]=useState([]),[catalogError,setCatalogError]=useState(false),[panel,setPanel]=useState(''),[selected,setSelected]=useState(null),[draft,setDraft]=useState(''),[color,setColor]=useState('#ffffff');
   const [menuOpen,setMenuOpen]=useState(false);
-  const [editExpanded,setEditExpanded]=useState(false);
   const [geometry,setGeometry]=useState(null);
   const geometryRef=useRef(null);
   useEffect(()=>{
@@ -132,14 +131,13 @@ export default function LiveStickers({room,isHost,hostId,liveRoomId,supabase,lan
     <div className="rivyza-sticker-layer" style={{position:'absolute',inset:0,zIndex:55,pointerEvents:'none',overflow:'hidden'}}>
       {items.map(s=>{const pos=locate(s,geometry);return <div key={s.id} onPointerDown={e=>startDrag(e,s)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} style={{position:'absolute',left:pos?pos.x:`${s.x}%`,top:pos?pos.y:`${s.y}%`,...(s.kind==='text'?{color:s.color,fontSize:23*(pos?.textUnit||1),fontWeight:800,textShadow:'0 2px 4px #000,0 0 8px #000',whiteSpace:'pre-wrap',maxWidth:'90%',textAlign:'center',transform:`translate(-50%,-50%) rotate(${s.rotation}deg) scale(${s.scale})`}:{width:pos?pos.w*s.size/100:`${s.size}%`,transform:`translate(-50%,-50%) rotate(${s.rotation}deg)`}),touchAction:'none',pointerEvents:isHost?'auto':'none',cursor:isHost?'grab':'default',userSelect:'none',outline:isHost&&selected===s.id?'1px dashed #ffffff99':'none'}}>{s.kind==='text'?s.text:<img src={url(s.file)} draggable={false} alt="Sticker" style={{display:'block',width:'100%',height:'auto',pointerEvents:'none'}}/>}</div>})}
     </div>
-    {isHost&&<div style={{position:'fixed',right:19,bottom:'calc(96px + env(safe-area-inset-bottom,0px))',zIndex:90,display:(panel==='text'||panel==='edit')?'none':'flex',alignItems:'center',gap:6,pointerEvents:'auto'}}>
+    {isHost&&<div style={{position:'fixed',right:19,bottom:'calc(96px + env(safe-area-inset-bottom,0px))',zIndex:90,display:'flex',alignItems:'center',gap:6,pointerEvents:'auto'}}>
       <div aria-hidden={!menuOpen} style={{display:'flex',gap:6,overflow:'hidden',maxWidth:menuOpen?180:0,opacity:menuOpen?1:0,transition:'max-width .22s ease, opacity .18s ease',pointerEvents:menuOpen?'auto':'none'}}>
         <button type="button" tabIndex={menuOpen?0:-1} onClick={()=>toggle('text')} style={{...buttonStyle,whiteSpace:'nowrap',height:48}}>Aa {tx('Texto','Text')}</button>
         <button type="button" tabIndex={menuOpen?0:-1} onClick={()=>toggle('stickers')} style={{...buttonStyle,whiteSpace:'nowrap',height:48}}>✨ Stickers</button>
       </div>
-      <div style={{position:'relative',width:editExpanded?58:0,height:65,flexShrink:0,transition:'width .24s ease'}}>
-        <button type="button" aria-label={tx('Texto y stickers','Text and stickers')} aria-expanded={menuOpen} tabIndex={editExpanded?0:-1} onClick={()=>{close();setMenuOpen(v=>!v)}} style={{...buttonStyle,background:'#251b36e8',border:'1px solid #ffffff66',width:58,height:65,position:'absolute',right:0,display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:3,opacity:editExpanded?1:0,transform:editExpanded?'translateX(0)':'translateX(76px)',transition:'transform .24s ease, opacity .18s ease',pointerEvents:editExpanded?'auto':'none'}}><span style={{fontSize:24,lineHeight:1}}>{menuOpen?'›':'✦'}</span><span style={{fontSize:10}}>{tx('Editar','Edit')}</span></button>
-        <button type="button" aria-label={editExpanded?tx('Ocultar Editar','Hide Edit'):tx('Mostrar Editar','Show Edit')} aria-expanded={editExpanded} onClick={()=>{setMenuOpen(false);setEditExpanded(v=>!v)}} style={{position:'absolute',right:-19,top:13,width:18,height:39,padding:0,border:'1px solid #ffffff44',borderRight:0,borderRadius:'9px 0 0 9px',background:'#251b36aa',color:'#fff',fontSize:19,lineHeight:1,cursor:'pointer'}}>{editExpanded?'›':'‹'}</button>
+      <div style={{position:'relative',width:0,height:65,flexShrink:0}}>
+        <button type="button" aria-label={menuOpen||panel?tx('Ocultar herramientas','Hide tools'):tx('Mostrar herramientas','Show tools')} aria-expanded={Boolean(menuOpen||panel)} onClick={()=>{if(menuOpen||panel){close();setMenuOpen(false);}else setMenuOpen(true);}} style={{position:'absolute',right:-19,top:13,width:18,height:39,padding:0,border:'1px solid #ffffff44',borderRight:0,borderRadius:'9px 0 0 9px',background:'#251b36aa',color:'#fff',fontSize:19,lineHeight:1,cursor:'pointer'}}>{menuOpen||panel?'›':'‹'}</button>
       </div>
     </div>}
     {isHost&&(panel==='text'||(panel==='edit'&&active))&&<div className="rz-live-note-panel" style={{position:'fixed',bottom:'calc(76px + env(safe-area-inset-bottom,0px))',left:8,right:8,zIndex:96,pointerEvents:'auto'}}>
