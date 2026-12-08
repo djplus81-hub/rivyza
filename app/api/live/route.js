@@ -385,7 +385,10 @@ export async function POST(req) {
       const {data:totals,error:totalsError}=await db.rpc('rivyza_live_test_gift_totals',{p_room:room.id});
       if(totalsError)throw totalsError;
       event.totals=Object.fromEntries((totals||[]).map(x=>[x.recipient_id,Number(x.coins)]));
-      try{await svc.sendData(name,new TextEncoder().encode(JSON.stringify(event)),0,{topic:'rivyza-test-gift-server-v1'});}catch{}
+      const {data:battleRows,error:battleError}=await db.from('rivyza_warx_battles').select('state,room_ids').contains('room_ids',[room.id]).order('created_at',{ascending:false}).limit(1);if(battleError)throw battleError;
+      const battle=battleRows?.[0];const linked=battle&&['running','done'].includes(battle.state?.phase)&&targets.some(id=>battle.state.teams.flat().includes(id));
+      const destinations=linked?[...new Set([room.id,...battle.room_ids])]:[room.id];
+      await Promise.allSettled(destinations.map(id=>svc.sendData('rivyza-'+id,new TextEncoder().encode(JSON.stringify(id===room.id?event:{...event,totals:undefined})),0,{topic:'rivyza-test-gift-server-v1'})));
       return json({event});
     }
     if(input.action==='laser_crown'){
