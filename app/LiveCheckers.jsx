@@ -92,8 +92,9 @@ export function useCheckers(room,hostId,enabled,relay){
  const update=g=>{ref.current=g;setGame(g);};
  const broadcast=g=>{update(g);send({kind:'state',game:g});};
  const move=(id,from,to,rev)=>{
- const g=ref.current;if(!g||(g.mode==='parcheesi'?!g.started:!g.players.every(Boolean))||g.winner||g.rev!==rev||id!==g.players[g.mode==='parcheesi'?g.turn-1:g.turn===1?0:1])return;
- if(g.mode==='parcheesi'){const h=pAction(g,from,to);if(h)broadcast(h);return;}
+ const g=ref.current;if(!g||(g.mode==='parcheesi'?!g.started:!g.players.every(Boolean))||g.winner)return;
+ if(g.rev!==rev||id!==g.players[g.mode==='parcheesi'?g.turn-1:g.turn===1?0:1]){if(g.mode==='parcheesi')send({kind:'state',game:g});return;}
+ if(g.mode==='parcheesi'){const h=pAction(g,from,to);if(h)broadcast(h);else {send({kind:'state',game:g});const message='Invalid move. Choose a highlighted piece / Movimiento inválido. Elige una ficha marcada';if(id===hostId)setError(message);else send({kind:'reject',id,message});}return;}
  if(g.mode==='dots'){const h=dotsMove(g,to);if(h)broadcast(h);return;}
  if(g.mode==='tic'){if(!Number.isInteger(to)||to<0||to>8||g.board[to])return;const b=g.board.slice();b[to]=g.turn;const win=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(a=>a.every(i=>b[i]===g.turn));broadcast({...g,board:b,turn:-g.turn,rev:g.rev+1,winner:win?g.turn:b.every(Boolean)?2:0,win:win||[]});return;}
  const m=moves(g.board,g.turn,g.forced).find(m=>m[0]===from&&m[1]===to);if(!m)return;
