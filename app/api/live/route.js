@@ -297,6 +297,21 @@ export async function POST(req) {
           return total;
         }));
         state.scores=scores;
+        const rankings=await Promise.all(old.teams.map(async team=>{
+          const totals=new Map();
+          for(const host of team){
+            for(let offset=0;;offset+=500){
+              const {data:gifts,error:ge}=await db.from('rivyza_live_test_gifts').select('coins,event_id').eq('room_id',old.rooms[host]).eq('recipient_id',host).gte('sent_at',new Date(start).toISOString()).lt('sent_at',new Date(Math.min(now,old.end)).toISOString()).order('event_id').range(offset,offset+499);if(ge)throw ge;
+              for(const g of gifts||[]){const id=g.event_id.split(':')[0];if(/^[0-9a-f-]{36}$/i.test(id))totals.set(id,(totals.get(id)||0)+Number(g.coins||0));}
+              if(!gifts||gifts.length<500)break;
+            }
+          }
+          const top=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3);
+          if(!top.length)return [];
+          const {data:people,error:pe}=await db.from('profiles').select('id,display_name,username,avatar_url').in('id',top.map(x=>x[0]));if(pe)throw pe;
+          return top.map(([id,coins])=>({id,coins,name:people?.find(p=>p.id===id)?.display_name||people?.find(p=>p.id===id)?.username||'Supporter',avatar:people?.find(p=>p.id===id)?.avatar_url||null}));
+        }));
+        state.supporters=rankings;
         if(now>=old.end)state.phase='done';
       }
       if(input.command==='answer'&&input.id===b.id&&state.phase==='invite'){
@@ -308,7 +323,7 @@ export async function POST(req) {
         const {data:live,error:le}=await db.from('rivyza_live_rooms').select('id,host_id').eq('status','live').in('id',b.room_ids);if(le)throw le;
         if(!b.host_ids.every(id=>live?.some(r=>r.host_id===id&&r.id===old.rooms?.[id])))return json({error:'Opponent no longer live'},409);
         const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',b.host_ids).in('user_id',b.host_ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
-        state={...old,phase:'running',end:now+300000,scores:[0,0]};
+        state={...old,phase:'running',end:now+300000,scores:[0,0],supporters:[[],[]]};
       }
       if(input.command==='leave'&&input.id===b.id)state.phase='cancelled';
       if(JSON.stringify(state)!==JSON.stringify(old)){
