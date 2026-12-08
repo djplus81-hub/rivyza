@@ -17,7 +17,7 @@ async function renderStoryVideo(file,stage,filter,overlays,stickers,supabase,sta
  const [{FFmpeg},{fetchFile,toBlobURL}]=await Promise.all([import('@ffmpeg/ffmpeg'),import('@ffmpeg/util')]);const ff=new FFmpeg();
  try{const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';await ff.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});await ff.writeFile('source',await fetchFile(file));await ff.writeFile('overlay.png',await fetchFile(png));
  const fx={original:'',warm:',colorbalance=rs=.05:bs=-.04,eq=saturation=1.25',cool:',colorbalance=bs=.05,eq=saturation=.9',vivid:',eq=saturation=1.55:contrast=1.08',bw:',hue=s=0'}[filter]||'';
- const graph='[0:v]scale='+w+':'+h+':force_original_aspect_ratio=increase,crop='+w+':'+h+',setsar=1'+fx+'[v];[v][1:v]overlay=0:0:repeatlast=1[out]';
+ const graph='[0:v]scale='+w+':'+h+':force_original_aspect_ratio=decrease:force_divisible_by=2,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2:color=0x101626,setsar=1'+fx+'[v];[v][1:v]overlay=0:0:repeatlast=1[out]';
  const code=await ff.exec(['-ss',String(start),'-i','source','-i','overlay.png','-filter_complex',graph,'-map','[out]','-map','0:a:0?','-t',String(Math.min(30,length,v.duration-start)),'-c:v','libx264','-preset','ultrafast','-crf','23','-maxrate','4M','-bufsize','8M','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','story.mp4']);if(code!==0)throw Error('Video export failed / Error al preparar video');return new File([await ff.readFile('story.mp4')],'story.mp4',{type:'video/mp4'});
  }finally{ff.terminate();}
 }
@@ -25,7 +25,7 @@ async function renderStoryVideo(file,stage,filter,overlays,stickers,supabase,sta
 const MAX_STORIES=10;
 const STORY_FILTERS={original:'none',warm:'sepia(.25) saturate(1.25)',cool:'saturate(.9) hue-rotate(18deg)',vivid:'saturate(1.55) contrast(1.08)',bw:'grayscale(1)'};
 
-// Igualar el lienzo de publicación a la vista previa real (object-fit: cover).
+// Preserve the full source within the preview frame (object-fit: contain).
 // Sin esto, los stickers se dibujan sobre la foto original, no sobre el recorte visto.
 async function matchStoryPreviewCrop(source,stage){
  const box=stage?.getBoundingClientRect();
@@ -35,13 +35,12 @@ async function matchStoryPreviewCrop(source,stage){
   const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url});
   const iw=img.naturalWidth,ih=img.naturalHeight;
   if(!iw||!ih)throw Error('No se pudo abrir la imagen');
-  let sw=iw,sh=ih,sx=0,sy=0;
-  if(iw/ih>targetRatio){sw=ih*targetRatio;sx=(iw-sw)/2;}
-  else{sh=iw/targetRatio;sy=(ih-sh)/2;}
-  const factor=Math.min(1,1920/Math.max(sw,sh));
-  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*factor));canvas.height=Math.max(1,Math.round(sh*factor));
+  const w=Math.max(1,Math.round(Math.min(1080,1920*targetRatio))),h=Math.max(1,Math.round(w/targetRatio));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible');
-  ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#101626';ctx.fillRect(0,0,w,h);
+  const scale=Math.min(w/iw,h/ih),dw=iw*scale,dh=ih*scale;
+  ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('No se pudo preparar la foto')),'image/jpeg',.94));
   return new File([blob],'historia-encuadrada.jpg',{type:'image/jpeg'});
  }finally{URL.revokeObjectURL(url)}
@@ -71,7 +70,7 @@ const styles=`
 .rz-story-upload-head{position:absolute!important;top:0;left:0;right:0;z-index:12;padding:calc(12px + env(safe-area-inset-top,0px)) 15px 14px;background:linear-gradient(#000a,transparent);align-items:center}
 .rz-story-upload-head h3{font-size:17px!important}.rz-story-upload-head p{display:none!important}
 .rz-story-preview{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important;cursor:default}
-.rz-story-preview img,.rz-story-preview video{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+.rz-story-preview img,.rz-story-preview video{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:0!important}
 .rz-story-upload .rz-editor-tools{position:absolute!important;top:calc(86px + env(safe-area-inset-top,0px));right:12px;z-index:13;width:min(245px,65vw);display:grid;justify-items:end;gap:9px;pointer-events:none}
 .rz-story-upload .rz-editor-tools>*{pointer-events:auto}
 .rz-story-trim-panel{width:100%;box-sizing:border-box;display:grid;gap:8px;padding:10px 12px;border:1px solid #ffffff35;border-radius:12px;background:#16131ef2;color:white}
