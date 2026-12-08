@@ -276,7 +276,7 @@ export async function POST(req) {
         const id=crypto.randomUUID(),state={id,teams,rooms:Object.fromEntries(ids.map((id,i)=>[id,roomIds[i]])),names:Object.fromEntries((people||[]).map(p=>[p.id,p.display_name||p.username||'Host'])),accepted:[uid],phase:'invite',deadline:Date.now()+30000,scores:[0,0]};
         const {error:ie}=await table().insert({id,creator_id:uid,room_ids:roomIds,host_ids:ids,state});if(ie)throw ie;return json({state});
       }
-      const {data:rows,error}=await table().select('*').contains('room_ids',[own.id]).gt('created_at',new Date(Date.now()-600000).toISOString()).order('created_at',{ascending:false}).limit(1);if(error)throw error;
+      const {data:rows,error}=await table().select('*').contains('room_ids',[own.id]).order('created_at',{ascending:false}).limit(1);if(error)throw error;
       const b=rows?.[0];if(!b)return json({state:null});
       const old=b.state;let state={...old};const now=Date.now();
       if(old.phase==='invite'&&now>old.deadline)state.phase='cancelled';
@@ -303,9 +303,16 @@ export async function POST(req) {
         if(input.accept!==true)state.phase='cancelled';
         else {state.accepted=[...new Set([...state.accepted,uid])];if(b.host_ids.every(id=>state.accepted.includes(id))){state.phase='running';state.end=now+300000;}}
       }
+      if(input.command==='rematch'){
+        if(input.id!==b.id||old.phase!=='done'||!b.host_ids.includes(uid))return json({error:'Battle not ready for rematch'},409);
+        const {data:live,error:le}=await db.from('rivyza_live_rooms').select('id,host_id').eq('status','live').in('id',b.room_ids);if(le)throw le;
+        if(!b.host_ids.every(id=>live?.some(r=>r.host_id===id&&r.id===old.rooms?.[id])))return json({error:'Opponent no longer live'},409);
+        const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',b.host_ids).in('user_id',b.host_ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
+        state={...old,phase:'running',end:now+300000,scores:[0,0]};
+      }
       if(input.command==='leave'&&input.id===b.id)state.phase='cancelled';
       if(JSON.stringify(state)!==JSON.stringify(old)){
-        const {data:updated,error:ue}=await table().update({state}).eq('id',b.id).eq('state',JSON.stringify(old)).select('state').maybeSingle();if(ue)throw ue;if(!updated)return json({error:'Retry battle action'},409);
+        const {data:updated,error:ue}=await table().update(input.command==='rematch'?{state,created_at:new Date(now).toISOString()}:{state}).eq('id',b.id).eq('state',JSON.stringify(old)).select('state').maybeSingle();if(ue)throw ue;if(!updated)return json({error:'Retry battle action'},409);
       }
       return json({state:state.phase==='cancelled'?null:state});
     }
