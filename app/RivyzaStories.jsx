@@ -1,4 +1,5 @@
 "use client";
+import {heartRipple} from "./heartRipple";
 import {useEffect,useRef,useState,useCallback} from 'react';
 import {optimizePhoto,turboUpload} from './mediaEngine';
 import useScreenWakeLock from './useScreenWakeLock';
@@ -216,7 +217,7 @@ const timer=useRef(null),lastTick=useRef(0),touch=useRef(null),video=useRef(null
    const now=Date.now(),last=storyTap.current;
    if(last&&last.id===story.id&&now-last.time<320&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<65){
      clearTimeout(storyTapTimer.current);storyTap.current=null;
-     if(!storyLiked)toggleLike(true);
+     heartRipple(e.clientX,e.clientY);if(!storyLiked)toggleLike(true);
      return;
    }
    clearTimeout(storyTapTimer.current);
