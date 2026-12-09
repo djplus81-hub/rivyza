@@ -387,9 +387,9 @@ export async function POST(req) {
     if (!input.roomId || typeof input.roomId !== 'string') return json({ error: 'Sala inválida' }, 400);
     const room = await getRoom(db, input.roomId);
     if (!room || room.status !== 'live') return json({ error: 'El LIVE ya terminó' }, 404);
-    if(input.action==='test_star'||input.action==='test_heart'||input.action==='test_rose'||input.action==='test_diamond'||input.action==='test_crown'||input.action==='test_rocket'||input.action==='test_fire'||input.action==='test_rainbow'||input.action==='test_trophy'||input.action==='test_planet'){
-      const giftType=input.action==='test_planet'?'planet':input.action==='test_trophy'?'trophy':input.action==='test_rainbow'?'rainbow':input.action==='test_fire'?'fire':input.action==='test_rocket'?'rocket':input.action==='test_crown'?'crown':input.action==='test_diamond'?'diamond':input.action==='test_rose'?'rose':input.action==='test_heart'?'heart':'star';
-      const coinValue=giftType==='planet'?30:giftType==='trophy'?25:giftType==='rainbow'?20:giftType==='fire'?18:giftType==='rocket'?15:giftType==='crown'?10:giftType==='diamond'?7:giftType==='rose'?5:giftType==='heart'?3:1;
+    if(input.action==='test_star'||input.action==='test_heart'||input.action==='test_rose'||input.action==='test_diamond'||input.action==='test_crown'||input.action==='test_rocket'||input.action==='test_fire'||input.action==='test_rainbow'||input.action==='test_trophy'||input.action==='test_planet'||input.action==='test_butterfly'){
+      const giftType=input.action==='test_butterfly'?'butterfly':input.action==='test_planet'?'planet':input.action==='test_trophy'?'trophy':input.action==='test_rainbow'?'rainbow':input.action==='test_fire'?'fire':input.action==='test_rocket'?'rocket':input.action==='test_crown'?'crown':input.action==='test_diamond'?'diamond':input.action==='test_rose'?'rose':input.action==='test_heart'?'heart':'star';
+      const coinValue=giftType==='butterfly'?100:giftType==='planet'?30:giftType==='trophy'?25:giftType==='rainbow'?20:giftType==='fire'?18:giftType==='rocket'?15:giftType==='crown'?10:giftType==='diamond'?7:giftType==='rose'?5:giftType==='heart'?3:1;
       const {data:blocked,error}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',uid).maybeSingle();
       if(error)throw error;
       if(blocked)return json({error:'No autorizado'},403);
