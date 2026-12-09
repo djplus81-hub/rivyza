@@ -1755,8 +1755,23 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   },[]);
   useEffect(()=>{
     if(!activeGift)return;
-    const timer=setTimeout(()=>setGiftQueue(q=>q.slice(1)),2200);
-    return()=>clearTimeout(timer);
+    let cancelled=false,timer;
+    const url='https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/'+(activeGift.type==='butterfly'?'Butterflv.webp':activeGift.type==='planet'?'R%20Planet.gif':activeGift.type==='trophy'?'R%20Tronhv.gif':activeGift.type==='rainbow'?'R%20Rainbow.gif':activeGift.type==='fire'?'R%20Fire.gif':activeGift.type==='rocket'?'R%20Rocket.gif':activeGift.type==='crown'?'VIP%20Crown.gif':activeGift.type==='diamond'?'R%20Diamond.gif':activeGift.type==='rose'?'Rose%20Bouauet.gif':activeGift.type==='heart'?'02_corazon_3.gif':'R%20star.gif')+'?play='+encodeURIComponent(activeGift.animationKey||activeGift.id);
+    const finish=()=>{if(!cancelled)setGiftQueue(q=>q.slice(1));};
+    (async()=>{try{
+      const response=await fetch(url,{cache:'force-cache'});if(!response.ok)throw Error('gift download');
+      const b=new Uint8Array(await response.arrayBuffer());let ms=0;
+      if(b[0]===71&&b[1]===73&&b[2]===70){
+        let p=13,delay=0;if(b[10]&128)p+=3*(2**((b[10]&7)+1));
+        const skip=()=>{while(p<b.length){const n=b[p++];if(!n)break;p+=n;}};
+        while(p<b.length){const tag=b[p++];if(tag===0x3b)break;if(tag===0x21){const label=b[p++];if(label===0xf9&&b[p]===4)delay=(b[p+2]+256*b[p+3])*10;skip();}else if(tag===0x2c){const flags=b[p+8];p+=9;if(flags&128)p+=3*(2**((flags&7)+1));p++;skip();ms+=delay<20?100:delay;delay=0;}else break;}
+      }else if(String.fromCharCode(...b.slice(8,12))==='WEBP'){
+        const v=new DataView(b.buffer);for(let p=12;p+8<=b.length;){const n=v.getUint32(p+4,true);if(n>b.length-p-8)break;if(String.fromCharCode(...b.slice(p,p+4))==='ANMF'&&n>=16)ms+=b[p+20]+256*b[p+21]+65536*b[p+22];p+=8+n+(n%2);}
+      }
+      if(!ms)throw Error('unknown animation duration');
+      if(!cancelled)timer=setTimeout(finish,ms);
+    }catch{finish();}})();
+    return()=>{cancelled=true;clearTimeout(timer);};
   },[activeGift]);
   const [giftGeometry,setGiftGeometry]=useState(null);
   useEffect(()=>{
