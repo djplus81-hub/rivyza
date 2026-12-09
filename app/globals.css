@@ -4070,3 +4070,9 @@ html[data-rivyza-appearance="light"] .public-profile-shell.other-profile-shell .
 .public-profile-shell.other-profile-shell .profile-content-section>.profile-content-tabs {
   top:0!important;
 }
+
+/* Profile scrollport: keep initial spacing on the hero, never above sticky tabs. */
+.public-profile-shell:has(>.rv-own-topbar){padding-top:0!important;}
+.public-profile-shell:has(>.rv-own-topbar):not(:has(>.rv-cover-topbar))>.profile-hero{margin-top:46px!important;}
+.public-profile-shell:has(>.rv-own-topbar) .profile-content-section>.profile-content-tabs{top:0!important;background:var(--rv-surface,#000)!important;}
+.public-profile-shell>.profile-topbar.compact.rv-own-topbar.rv-profile-scrolled{background:transparent!important;}
