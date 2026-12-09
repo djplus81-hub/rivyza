@@ -1,4 +1,5 @@
 "use client";
+import {heartRipple} from "./heartRipple";
 import {useEffect,useRef,useState} from "react";
 
 // v8.6: keep original video audio audible on iOS before AudioContext is unlocked.
@@ -232,7 +233,7 @@ export default function PostMusicMedia({post,detail=false,videoRef=null,onDouble
     if(!onDoubleLike||!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>15||Date.now()-d.time>350){tap.current=null;return;}
     const now=Date.now(),last=tap.current;
     if(last&&now-last.time<350&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<45){
-      tap.current=null;onDoubleLike();
+      tap.current=null;heartRipple(e.clientX,e.clientY);onDoubleLike();
     }else tap.current={time:now,x:e.clientX,y:e.clientY};
   }
   return <div ref={root} className={detail?"rivyza-music-detail":"rivyza-music-feed"} onPointerDown={e=>{if(e.isPrimary)down.current={x:e.clientX,y:e.clientY,time:Date.now()};}} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null;tap.current=null;}} style={{touchAction:"pan-y",position:"relative"}}>
