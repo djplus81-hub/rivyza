@@ -322,6 +322,7 @@ function HomePageContent(){
   const [socialChatReturnView,setSocialChatReturnView]=useState("alerts");
   const [socialInboxReturnView,setSocialInboxReturnView]=useState("alerts");
   const [profileReturnToChat,setProfileReturnToChat]=useState(false);
+  const [profileReturnToActivity,setProfileReturnToActivity]=useState(false);
   const [settingsSheet,setSettingsSheet]=useState("");
   const [deleteAccountStep,setDeleteAccountStep]=useState(0);
   const [deleteAccountBusy,setDeleteAccountBusy]=useState(false);
@@ -1875,6 +1876,7 @@ async function applyPostCrop(){
 
   async function openUserProfile(targetProfile){
     if(!targetProfile?.id)return;
+    setProfileReturnToActivity(view==="activity");
     if(targetProfile.id===user?.id){
       setViewedProfile(null);
       setViewedProfilePosts([]);
@@ -4822,7 +4824,7 @@ async function applyPostCrop(){
   }
   const renderExistingProfile = () => <main className="public-profile-shell other-profile-shell">
       <header className={"profile-topbar compact rv-visitor-topbar"+(!coverPencilVisible?" rv-profile-scrolled":"")}>
-        <button className="profile-back" onClick={()=>{if(profileFromControl){setProfileFromControl(false);setSelectedPost(null);setView("control");return;}if(profileFromLive){returnToLive();return;}setSelectedPost(null);if(profileReturnToChat){setProfileReturnToChat(false);setView("messages");}else setView("home");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
+        <button className="profile-back" aria-label={appLanguage==="en"?"Back":"Volver"} style={profileReturnToActivity?{display:"inline-flex",visibility:"visible",opacity:1,pointerEvents:"auto",position:"relative",zIndex:10}:undefined} onClick={()=>{if(profileReturnToActivity){setProfileReturnToActivity(false);setSelectedPost(null);setPostMenuOpen(false);setView("activity");return;}if(profileFromControl){setProfileFromControl(false);setSelectedPost(null);setView("control");return;}if(profileFromLive){returnToLive();return;}setSelectedPost(null);if(profileReturnToChat){setProfileReturnToChat(false);setView("messages");}else setView("home");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
         <span/>
         {adminOwner&&coverPencilVisible&&<button type="button" className="rivyza-admin-dots" style={{marginLeft:"auto"}} aria-label="Administrar este perfil" onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
       </header>
