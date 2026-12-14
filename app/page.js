@@ -871,7 +871,7 @@ function HomePageContent(){
         const [out,inc]=await Promise.all([supabase.from("follows").select("following_id").eq("follower_id",user.id),supabase.from("follows").select("follower_id").eq("following_id",user.id)]);
         if(out.error||inc.error)throw Error("Story friends lookup failed");
         const mutual=new Set((inc.data||[]).map(x=>x.follower_id));
-        const ids=(out.data||[]).map(x=>x.following_id).filter(id=>id!==user.id&&mutual.has(id));
+        const ids=[...new Set([user.id,...(out.data||[]).map(x=>x.following_id).filter(id=>mutual.has(id))])];
         if(!ids.length){if(alive)setFeedStories([]);return;}
         const [stories,profiles]=await Promise.all([supabase.from("rivyza_stories").select("id,user_id,media_path,media_type,created_at,expires_at").in("user_id",ids).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100),supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids)]);
         if(stories.error||profiles.error)throw Error("Story feed lookup failed");
