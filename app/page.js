@@ -859,6 +859,30 @@ function HomePageContent(){
   const [socialListLoading,setSocialListLoading]=useState(false);
   const [feedTab,setFeedTab]=useState("forYou");
   const [feedPosts,setFeedPosts]=useState([]);
+  const [feedStories,setFeedStories]=useState([]);
+  useEffect(()=>{
+    setFeedStories([]);
+    if(!supabase||!user?.id||view!=="home"||feedTab!=="forYou")return;
+    let alive=true,busy=false;
+    const load=async()=>{
+      if(busy)return;busy=true;
+      try{
+        const [out,inc]=await Promise.all([supabase.from("follows").select("following_id").eq("follower_id",user.id),supabase.from("follows").select("follower_id").eq("following_id",user.id)]);
+        if(out.error||inc.error)throw Error("Story friends lookup failed");
+        const mutual=new Set((inc.data||[]).map(x=>x.follower_id));
+        const ids=(out.data||[]).map(x=>x.following_id).filter(id=>id!==user.id&&mutual.has(id));
+        if(!ids.length){if(alive)setFeedStories([]);return;}
+        const [stories,profiles]=await Promise.all([supabase.from("rivyza_stories").select("id,user_id,media_path,media_type,created_at,expires_at").in("user_id",ids).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100),supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids)]);
+        if(stories.error||profiles.error)throw Error("Story feed lookup failed");
+        const people=new Map((profiles.data||[]).map(p=>[p.id,p]));
+        const used=new Set();
+        const rows=(stories.data||[]).filter(s=>{if(used.has(s.user_id)||!people.has(s.user_id))return false;used.add(s.user_id);return true;}).map(s=>({...s,person:people.get(s.user_id),url:supabase.storage.from("rivyza-stories").getPublicUrl(s.media_path).data.publicUrl}));
+        if(alive)setFeedStories(rows);
+      }catch(e){if(alive)setFeedStories([]);}finally{busy=false;}
+    };
+    load();const timer=setInterval(load,45000);
+    return()=>{alive=false;clearInterval(timer);};
+  },[supabase,user?.id,view,feedTab]);
   const feedMoreBusy=useRef(false);
   const [feedHasMore,setFeedHasMore]=useState(false);
   useEffect(()=>{
@@ -5692,7 +5716,7 @@ async function applyPostCrop(){
         <div className="feed-empty-state">{feedMessage||"Todavía no hay publicaciones."}</div>
       )}
 
-      {(()=>{const lives=feedTab==='forYou'?discoverLiveRooms.filter(room=>room.host_id!==user?.id):[];const items=[];feedPosts.forEach((post,i)=>{items.push({post});if((i+1)%3===0&&lives.length) {const room=lives[Math.floor(i/3)];if(room)items.push({room});}});items.push(...lives.slice(Math.floor(feedPosts.length/3)).map(room=>({room})));return items;})().map(({post,room})=>room?<FeedLiveCard key={room.id} room={room} supabase={supabase} onEnter={()=>{enterLiveById(room.id);}}/>:(
+      {(()=>{const lives=feedTab==='forYou'?discoverLiveRooms.filter(room=>room.host_id!==user?.id):[];const items=[];feedPosts.forEach((post,i)=>{items.push({post});if(feedTab==='forYou'&&(i+1)%5===0){const story=feedStories.filter(s=>Date.parse(s.expires_at)>Date.now())[Math.floor(i/5)];if(story)items.push({story});}if((i+1)%3===0&&lives.length) {const room=lives[Math.floor(i/3)];if(room)items.push({room});}});items.push(...lives.slice(Math.floor(feedPosts.length/3)).map(room=>({room})));return items;})().map(({post,room,story})=>story?<FeedStoryPreview key={"story-"+story.id} story={story} language={appLanguage} onOpen={()=>{const url=new URL(window.location.href);url.searchParams.set("story",story.id);window.history.replaceState(null,"",url);openSocialInbox("home");}}/>:room?<FeedLiveCard key={room.id} room={room} supabase={supabase} onEnter={()=>{enterLiveById(room.id);}}/>:(
         <article className="video-card feed-post-card" key={post.id}>
           <div className="feed-media-wrap" data-rv-frame={post.media_type==="photo"&&String(post.media_path).includes("-frame916.")?"916":undefined}>
               <style>{`[data-rv-frame="916"] img{object-fit:contain!important;object-position:center!important;} [data-rv-frame="916"]{background:#000!important;}`}</style>
@@ -5805,4 +5829,43 @@ function ProfileBoomerang({src}) {
     return()=>{disposed=true;stop();observer.disconnect();document.removeEventListener("visibilitychange",sync);};
   },[src]);
   return <video ref={ref} src={src} muted playsInline preload="metadata" />;
+}
+
+function FeedStoryPreview({story,language,onOpen}){
+  const ref=useRef(null),video=useRef(null);
+  const [visible,setVisible]=useState(false),[muted,setMuted]=useState(false),[expired,setExpired]=useState(false);
+  const en=language==="en";
+  useEffect(()=>{
+    const el=ref.current;if(!el)return;
+    const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting&&entry.intersectionRatio>=0.75),{threshold:[0,0.75]});
+    observer.observe(el);return()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
+    const timer=setTimeout(()=>setExpired(true),Math.max(0,Date.parse(story.expires_at)-Date.now()));
+    return()=>clearTimeout(timer);
+  },[story.expires_at]);
+  useEffect(()=>{
+    const v=video.current;if(!v)return;
+    let active=true;
+    const sync=()=>{if(!visible||expired||document.hidden){v.pause();return;}v.muted=muted;v.play().catch(()=>{if(active&&!muted&&visible&&!document.hidden){v.muted=true;setMuted(true);v.play().catch(()=>{});}});};
+    sync();document.addEventListener("visibilitychange",sync);
+    return()=>{active=false;v.pause();document.removeEventListener("visibilitychange",sync);};
+  },[visible,muted,expired]);
+  if(expired)return null;
+  const name=story.person?.display_name||story.person?.username||"RIVYZA";
+  return <article ref={ref} className="video-card feed-post-card" style={{position:"relative",background:"#000",overflow:"hidden"}}>
+    <div style={{position:"absolute",inset:0}}>
+      {story.media_type==="video"?<video ref={video} src={story.url} playsInline loop preload="none" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<img src={story.url} loading="lazy" alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>}
+      <div style={{position:"absolute",inset:0,background:"linear-gradient(transparent 15%,rgba(0,0,0,.38) 50%,transparent 90%)",pointerEvents:"none"}}/>
+    </div>
+    <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:12,color:"#fff",textAlign:"center",pointerEvents:"none",padding:24}}>
+      <div style={{width:88,height:88,borderRadius:"50%",padding:4,background:"linear-gradient(135deg,#22d3ee,#a855f7,#ec4899)",display:"grid",placeItems:"center"}}>
+        {story.person?.avatar_url?<img src={story.person.avatar_url} alt="" style={{width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover"}}/>:<span style={{fontSize:32}}>{name[0]}</span>}
+      </div>
+      <strong style={{fontSize:24,textShadow:"0 2px 8px #000"}}>{name}</strong>
+      <span>{en?"New stories":"Tiene nuevas historias"}</span>
+      <button type="button" onClick={onOpen} style={{pointerEvents:"auto",border:0,borderRadius:28,padding:"12px 24px",background:"linear-gradient(135deg,#2563eb,#a855f7,#db2777)",color:"#fff",fontWeight:800,fontSize:16}}>{en?"▶ View stories":"▶ Ver historias"}</button>
+    </div>
+    {story.media_type==="video"&&<button type="button" aria-label={muted?(en?"Unmute":"Activar sonido"):(en?"Mute":"Silenciar")} onClick={()=>setMuted(v=>!v)} style={{position:"absolute",bottom:24,right:16,border:0,borderRadius:24,padding:12,background:"#0009",color:"#fff"}}>{muted?"🔇":"🔊"}</button>}
+  </article>;
 }
