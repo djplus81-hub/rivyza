@@ -7,7 +7,7 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:19,type:'treasure',coins:500,es:'Tesoro imperial',en:'Imperial Treasure',articleEs:'un',articleEn:'an',icon:'20_tesoro_500.png',file:'Tesoro_Imperial.webp',duration:6000,width:90,height:79,cap:465},
   {slot:20,type:'icewolf',coins:500,es:'Lobo de hielo',en:'Ice Wolf',articleEs:'un',articleEn:'an',icon:'21_lobo_500.png',file:'Lobo_de_Hielo.webp',duration:6000,width:90,height:79,cap:465},
   {slot:21,type:'piano',coins:510,es:'Piano de gala',en:'Gala Piano',articleEs:'un',articleEn:'a',icon:'22_piano_510.png',file:'Piano_de_Gala.webp',duration:6666,width:91,height:81,cap:480},
-  {slot:22,type:'supercar',coins:520,es:'Súper auto',en:'Supercar',articleEs:'un',articleEn:'a',icon:'23_auto_520.png',file:'Super_Auto_520_v3.webp',duration:6500,width:92,height:83,cap:495},
+  {slot:22,type:'supercar',coins:520,es:'Súper auto',en:'Supercar',articleEs:'un',articleEn:'a',icon:'23_auto_520.png',file:'Super_Auto_520_v4.webp',duration:6500,width:92,height:83,cap:495},
   {slot:23,type:'hummingbird',coins:530,es:'Colibrí esmeralda',en:'Emerald Hummingbird',articleEs:'un',articleEn:'an',icon:'24_colibri_530.png',file:'Colibri_Esmeralda.webp',duration:6400,width:93,height:85,cap:510},
   {slot:24,type:'eagle',coins:540,es:'Águila real',en:'Golden Eagle',articleEs:'un',articleEn:'a',icon:'25_aguila_540.png',file:'Aguila_Real.webp',duration:6400,width:94,height:86,cap:525},
   {slot:25,type:'mask',coins:550,es:'Máscara veneciana',en:'Venetian Mask',articleEs:'una',articleEn:'a',icon:'26_mascara_550.png',file:'Mascara_Veneciana.webp',duration:7000,width:94,height:87,cap:540},
