@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { AccessToken, RoomServiceClient, IngressClient } from 'livekit-server-sdk';
 import { cleanupAbsentHosts } from './cleanup-hosts';
+import { extendedGiftAction } from '../../extendedLiveGifts.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -387,9 +388,10 @@ export async function POST(req) {
     if (!input.roomId || typeof input.roomId !== 'string') return json({ error: 'Sala inválida' }, 400);
     const room = await getRoom(db, input.roomId);
     if (!room || room.status !== 'live') return json({ error: 'El LIVE ya terminó' }, 404);
-    if(input.action==='test_star'||input.action==='test_heart'||input.action==='test_rose'||input.action==='test_diamond'||input.action==='test_crown'||input.action==='test_rocket'||input.action==='test_fire'||input.action==='test_rainbow'||input.action==='test_trophy'||input.action==='test_planet'||input.action==='test_butterfly'||input.action==='test_earthquake'||input.action==='test_lion'||['test_guitar','test_motorcycle','test_dolphin','test_dragon'].includes(input.action)){
-      const giftType=['test_guitar','test_motorcycle','test_dolphin','test_dragon'].includes(input.action)?input.action.slice(5):input.action==='test_lion'?'lion':input.action==='test_earthquake'?'earthquake':input.action==='test_butterfly'?'butterfly':input.action==='test_planet'?'planet':input.action==='test_trophy'?'trophy':input.action==='test_rainbow'?'rainbow':input.action==='test_fire'?'fire':input.action==='test_rocket'?'rocket':input.action==='test_crown'?'crown':input.action==='test_diamond'?'diamond':input.action==='test_rose'?'rose':input.action==='test_heart'?'heart':'star';
-      const coinValue=giftType==='guitar'?200:giftType==='motorcycle'?250:giftType==='dolphin'?300:giftType==='dragon'?350:giftType==='lion'?150:giftType==='earthquake'?400:giftType==='butterfly'?100:giftType==='planet'?30:giftType==='trophy'?25:giftType==='rainbow'?20:giftType==='fire'?18:giftType==='rocket'?15:giftType==='crown'?10:giftType==='diamond'?7:giftType==='rose'?5:giftType==='heart'?3:1;
+    const extended=extendedGiftAction(input.action);
+    if(extended||input.action==='test_star'||input.action==='test_heart'||input.action==='test_rose'||input.action==='test_diamond'||input.action==='test_crown'||input.action==='test_rocket'||input.action==='test_fire'||input.action==='test_rainbow'||input.action==='test_trophy'||input.action==='test_planet'||input.action==='test_butterfly'||input.action==='test_earthquake'||input.action==='test_lion'||['test_guitar','test_motorcycle','test_dolphin','test_dragon'].includes(input.action)){
+      const giftType=extended?extended.type:['test_guitar','test_motorcycle','test_dolphin','test_dragon'].includes(input.action)?input.action.slice(5):input.action==='test_lion'?'lion':input.action==='test_earthquake'?'earthquake':input.action==='test_butterfly'?'butterfly':input.action==='test_planet'?'planet':input.action==='test_trophy'?'trophy':input.action==='test_rainbow'?'rainbow':input.action==='test_fire'?'fire':input.action==='test_rocket'?'rocket':input.action==='test_crown'?'crown':input.action==='test_diamond'?'diamond':input.action==='test_rose'?'rose':input.action==='test_heart'?'heart':'star';
+      const coinValue=extended?extended.coins:giftType==='guitar'?200:giftType==='motorcycle'?250:giftType==='dolphin'?300:giftType==='dragon'?350:giftType==='lion'?150:giftType==='earthquake'?400:giftType==='butterfly'?100:giftType==='planet'?30:giftType==='trophy'?25:giftType==='rainbow'?20:giftType==='fire'?18:giftType==='rocket'?15:giftType==='crown'?10:giftType==='diamond'?7:giftType==='rose'?5:giftType==='heart'?3:1;
       const {data:blocked,error}=await db.from('rivyza_live_blocks').select('user_id').eq('host_id',room.host_id).eq('user_id',uid).maybeSingle();
       if(error)throw error;
       if(blocked)return json({error:'No autorizado'},403);
