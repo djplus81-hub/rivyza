@@ -18,7 +18,15 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:30,type:'elephant',coins:600,es:'Gran elefante',en:'Majestic Elephant',articleEs:'un',articleEn:'a',icon:'31_elefante_600.png',file:'Gran_Elefante.webp',duration:7000,width:96,height:91,cap:580},
   {slot:31,type:'horse',coins:650,es:'Corcel negro',en:'Black Stallion',articleEs:'un',articleEn:'a',icon:'32_corcel_650.png',file:'Corcel_Negro.webp',duration:7000,width:97,height:92,cap:590},
   {slot:32,type:'peacockcrown',coins:700,es:'Corona de plumas',en:'Feather Crown',articleEs:'una',articleEn:'a',icon:'33_corona_plumas_700.png',file:'Corona_Plumas.webp',duration:7000,width:98,height:93,cap:600},
+  {slot:33,type:'carriage',coins:750,es:'Carroza de ensueño',en:'Dream Carriage',articleEs:'una',articleEn:'a',icon:'34_carroza_750.png',file:'Carroza_Ensuenio.webp',duration:8000,width:98,height:94,cap:610},
+  {slot:34,type:'jellyfish',coins:800,es:'Medusa de luz',en:'Jellyfish of Light',articleEs:'una',articleEn:'a',icon:'35_medusa_800.png',file:'Medusa_Luz.webp',duration:8000,width:98,height:95,cap:620},
+  {slot:35,type:'polarbear',coins:850,es:'Oso polar',en:'Polar Bear',articleEs:'un',articleEn:'a',icon:'36_oso_850.png',file:'Oso_Polar.webp',duration:8000,width:98,height:95,cap:630},
+  {slot:36,type:'emeraldcomet',coins:900,es:'Cometa esmeralda',en:'Emerald Comet',articleEs:'un',articleEn:'an',icon:'37_cometa_900.png',file:'Cometa_Esmeralda.webp',duration:8000,width:99,height:96,cap:640},
+  {slot:37,type:'ballerina',coins:925,es:'Bailarina de cristal',en:'Crystal Ballerina',articleEs:'una',articleEn:'a',icon:'38_bailarina_925.png',file:'Bailarina_Cristal.webp',duration:8000,width:99,height:97,cap:650},
+  {slot:38,type:'unicorn',coins:950,es:'Unicornio astral',en:'Astral Unicorn',articleEs:'un',articleEn:'an',icon:'39_unicornio_950.png',file:'Unicornio_Astral.webp',duration:8000,width:99,height:98,cap:660},
   {slot:39,type:'hourglass',coins:1000,es:'Reloj del tiempo',en:'Hourglass of Time',articleEs:'un',articleEn:'an',icon:'40_reloj_tiempo_1000.png',file:'Reloj_del_Tiempo.webp',duration:8000,fullscreen:true,sound:'Reloj_del_Tiempo_SFX.m4a',soundGain:0.48},
+  {slot:40,type:'panther',coins:1000,es:'Pantera de neón',en:'Neon Panther',articleEs:'una',articleEn:'a',icon:'41_pantera_1000.png',file:'Pantera_Neon.webp',duration:8000,fullscreen:true,sound:'Pantera_Neon_SFX.m4a',soundGain:0.48},
+  {slot:41,type:'rubywaterfall',coins:1050,es:'Catarata de rubíes',en:'Ruby Waterfall',articleEs:'una',articleEn:'a',icon:'42_catarata_1050.png',file:'Catarata_Rubies.webp',duration:8000,fullscreen:true,sound:'Catarata_Rubies_SFX.m4a',soundGain:0.48},
   {slot:63,type:'palace',coins:3500,es:'Palacio celestial',en:'Celestial Palace',articleEs:'un',articleEn:'a',icon:'64_palacio_3500.png',file:'Palacio_Celestial.webp',duration:12000,fullscreen:true,sound:'Palacio_Celestial_SFX.m4a',soundGain:0.55},
   {slot:69,type:'supernova',coins:5000,es:'Supernova RIVYZA',en:'RIVYZA Supernova',articleEs:'una',articleEn:'a',icon:'70_supernova_5000.png',file:'Supernova_5000.webp',duration:13000,fullscreen:true,sound:'Supernova_5000.m4a',soundGain:0.55}
 ].map(Object.freeze));
