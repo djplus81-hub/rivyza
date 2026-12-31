@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "prebuild": "node scripts/assemble-train-hd.mjs",
+    "predev": "node scripts/assemble-train-hd.mjs"
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.15",

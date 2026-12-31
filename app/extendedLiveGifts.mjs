@@ -54,7 +54,7 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:67,type:'infiniteportal',coins:4500,es:'Portal infinito',en:'Infinite Portal',articleEs:'un',articleEn:'an',icon:'68_portal_infinito_4500.png',file:'Portal_Infinito.webp',duration:13000,fullscreen:true,sound:'Portal_Infinito_SFX_v2.m4a',soundGain:0.55},
   {slot:68,type:'imperialeclipse',coins:4750,es:'Eclipse imperial',en:'Imperial Eclipse',articleEs:'un',articleEn:'an',icon:'69_eclipse_4750.png',file:'Eclipse_Imperial.webp',duration:13000,fullscreen:true,sound:'Eclipse_Imperial_SFX_v2.m4a',soundGain:0.55},
   {slot:69,type:'supernova',coins:5000,es:'Supernova RIVYZA',en:'RIVYZA Supernova',articleEs:'una',articleEn:'a',icon:'70_supernova_5000.png',file:'Supernova_5000.webp',duration:13000,fullscreen:true,sound:'Supernova_5000_v2.m4a',soundGain:0.55},
-  {slot:70,type:'imperialtrain',coins:5250,es:'Tren Imperial de Oro',en:'Imperial Gold Train',articleEs:'un',articleEn:'an',icon:'tren_imperial_icon.png',file:'Tren_Imperial_Realista_v2.webp',duration:10000,fullscreen:true,sound:'Tren_Imperial_Realista_v2_SFX.m4a',soundGain:0.55},
+  {slot:70,type:'imperialtrain',coins:5250,es:'Tren Imperial de Oro',en:'Imperial Gold Train',articleEs:'un',articleEn:'an',icon:'tren_imperial_icon.png',file:'Tren_Imperial_HD_v4.webp',duration:10000,fullscreen:true,sound:'Tren_Imperial_Realista_v2_SFX.m4a',soundGain:0.55},
   {slot:54,type:'imperialtree',coins:2000,es:'Árbol de la Vida Imperial',en:'Imperial Tree of Life',articleEs:'un',articleEn:'an',icon:'Arbol_Vida_Imperial_Icono.png',file:'Arbol_Vida_Imperial_v2.webp',duration:12000,fullscreen:true,sound:'Arbol_Vida_Imperial_SFX.m4a',soundGain:0.55}
 ].map(Object.freeze));
 
