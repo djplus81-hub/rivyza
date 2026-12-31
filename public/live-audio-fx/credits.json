@@ -21,11 +21,19 @@
     "preview": "https://cdn.freesound.org/previews/139/139971_968325-hq.mp3"
   },
   "wow": {
-    "source": "https://freesound.org/people/Alivvie/sounds/323436/",
-    "author": "Alivvie",
-    "title": "wow1.mp3",
+    "source": "https://freesound.org/people/asjaworska1/sounds/727499/",
+    "author": "asjaworska1",
+    "title": "WOW...",
     "license": "CC0-1.0",
-    "preview": "https://cdn.freesound.org/previews/323/323436_4347097-hq.mp3"
+    "preview": "https://cdn.freesound.org/previews/727/727499_12914371-hq.mp3",
+    "file": "wow-v2.m4a",
+    "previous": {
+      "source": "https://freesound.org/people/Alivvie/sounds/323436/",
+      "author": "Alivvie",
+      "title": "wow1.mp3",
+      "license": "CC0-1.0",
+      "preview": "https://cdn.freesound.org/previews/323/323436_4347097-hq.mp3"
+    }
   },
   "drumroll": {
     "source": "https://freesound.org/people/Scheffler/sounds/201211/",

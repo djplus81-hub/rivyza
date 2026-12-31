@@ -3,7 +3,7 @@ export const LIVE_SOUND_EFFECTS=Object.freeze([
  {id:'laugh',es:'Risas',en:'Laugh',emoji:'😂',color:'#f9c64c',duration:4.8},
  {id:'applause',es:'Aplausos',en:'Applause',emoji:'👏',color:'#ff9f70',duration:4.486},
  {id:'cheer',es:'Ovación',en:'Cheer',emoji:'🎉',color:'#be8bff',duration:5.8},
- {id:'wow',es:'¡Guau!',en:'Wow!',emoji:'😲',color:'#73d8ff',duration:.443},
+ {id:'wow',es:'¡Guau!',en:'Wow!',emoji:'😲',color:'#73d8ff',duration:2.48},
  {id:'drumroll',es:'Redoble',en:'Drum roll',emoji:'🥁',color:'#ec77bd',duration:5.6},
  {id:'bell',es:'Campana',en:'Battle bell',emoji:'🔔',color:'#ffd77a',duration:2.65}
 ].map(Object.freeze));
@@ -26,7 +26,7 @@ export function createSoundboardAudio({getContext,fetchAudio,onBlocked=()=>{}}){
   const ctrl=new AbortController(),item={ctrl,promise:null};
   item.promise=(async()=>{
    try{
-    const res=await fetchAudio('/live-audio-fx/'+id+'.m4a',{cache:'force-cache',signal:ctrl.signal});
+    const res=await fetchAudio('/live-audio-fx/'+(id==='wow'?'wow-v2':id)+'.m4a',{cache:'force-cache',signal:ctrl.signal});
     if(!res.ok||Number(res.headers?.get('content-length'))>512000)return null;
     const data=await res.arrayBuffer();if(data.byteLength>512000||closed||ctrl.signal.aborted)return null;
     const buffer=await ctx.decodeAudioData(data);
