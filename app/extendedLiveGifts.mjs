@@ -60,6 +60,7 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:73,type:'imperialfireroses',coins:6500,es:'Jardín Imperial de Rosas de Fuego',en:'Imperial Garden of Fire Roses',articleEs:'un',articleEn:'an',icon:'Jardin_Imperial_Rosas_Fuego_icon.png',file:'Jardin_Imperial_Rosas_Fuego.webp',duration:10000,fullscreen:true,sound:'Jardin_Imperial_Rosas_Fuego_SFX.m4a',soundGain:0.65},
   {slot:74,type:'libertygate',coins:2001,es:'Puerta de la Libertad',en:'Gate of Freedom',articleEs:'una',articleEn:'a',icon:'Puerta_Libertad_icon.png',file:'Puerta_Libertad.webp',duration:10000,fullscreen:true,sound:'Puerta_Libertad_SFX.m4a',soundGain:0.65},
   {slot:75,type:'libertycertificate',coins:801,es:'Carta de Liberación',en:'Release Certificate',articleEs:'una',articleEn:'a',icon:'Carta_Liberacion_icon.png',file:'Carta_Liberacion.webp',duration:10000,width:96,height:96,cap:650,sound:'Carta_Liberacion_SFX.m4a',soundGain:0.65},
+  {slot:76,type:'jungleanimalparty',coins:7000,es:'Fiesta Animal en la Selva',en:'Jungle Animal Party',articleEs:'una',articleEn:'a',icon:'Fiesta_Animal_Selva_icon.png',file:'Fiesta_Animal_Selva.webp',duration:10000,fullscreen:true,sound:'Fiesta_Animal_Selva_SFX.m4a',soundGain:0.65},
   {slot:54,type:'imperialtree',coins:2000,es:'Árbol de la Vida Imperial',en:'Imperial Tree of Life',articleEs:'un',articleEn:'an',icon:'Arbol_Vida_Imperial_Icono.png',file:'Arbol_Vida_Imperial_v2.webp',duration:12000,fullscreen:true,sound:'Arbol_Vida_Imperial_SFX.m4a',soundGain:0.55}
 ].map(Object.freeze));
 
