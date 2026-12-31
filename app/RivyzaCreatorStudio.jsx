@@ -1,4 +1,5 @@
 "use client";
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 import {useEffect,useRef,useState} from 'react';
 import { ArrowLeft, Clock, Gift, Heart, RefreshCw, Film } from 'lucide-react';
 
@@ -9,11 +10,11 @@ const ui={
   text:{fontSize:13,color:'#b7b2c6',lineHeight:1.45}, icon:{verticalAlign:'middle',marginRight:6}
 };
 function duration(n){if(n==null||!Number.isFinite(n))return '—';const s=Math.max(0,Math.floor(n));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');}
-function dateText(value,lang){const d=new Date(value);return !value||Number.isNaN(d.getTime())?'—':d.toLocaleString(lang==='en'?'en-US':'es-US',{dateStyle:'medium',timeStyle:'short'});}
-function formatted(n,lang){return n==null||!Number.isFinite(Number(n))?'—':Number(n).toLocaleString(lang==='en'?'en-US':'es-US');}
+function dateText(value,lang){const d=new Date(value);return !value||Number.isNaN(d.getTime())?'—':d.toLocaleString(localeFormat(lang),{dateStyle:'medium',timeStyle:'short'});}
+function formatted(n,lang){return n==null||!Number.isFinite(Number(n))?'—':Number(n).toLocaleString(localeFormat(lang));}
 
 export default function RivyzaCreatorStudio({supabase,userId,lang='es',onBack}){
-  const en=lang==='en', tr=(es,english)=>en?english:es;
+  const en=lang==='en', tr=(es,english)=>uiText(lang,es,english);
   const [rooms,setRooms]=useState([]),[more,setMore]=useState(null),[detail,setDetail]=useState(null),[busy,setBusy]=useState(true),[error,setError]=useState('');
   const request=useRef(null);
   useEffect(()=>{

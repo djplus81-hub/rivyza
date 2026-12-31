@@ -3,20 +3,6 @@
   "scope": "Static paired UI-copy inventory; dynamic messages and remaining hardcoded text require review",
   "messages": [
     {
-      "en": " · Choose piece",
-      "es": " · Elige ficha",
-      "contexts": [
-        "LiveCheckers.jsx"
-      ]
-    },
-    {
-      "en": " · More hosts needed",
-      "es": " · Faltan anfitriones",
-      "contexts": [
-        "LiveRoom.jsx"
-      ]
-    },
-    {
       "en": " (choose one below)",
       "es": " (elige cuál abajo)",
       "contexts": [
@@ -45,58 +31,15 @@
       ]
     },
     {
-      "en": "? Join",
-      "es": "? Entrar",
+      "en": " · Choose piece",
+      "es": " · Elige ficha",
       "contexts": [
-        "page.js"
+        "LiveCheckers.jsx"
       ]
     },
     {
-      "en": ". Each sanction is subject to review. A rejected chat comment or report alone does not add a strike.",
-      "es": ". Las sanciones están sujetas a revisión. Un comentario filtrado o un reporte por sí solo no añade una X.",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "‹ Back to RIVYZA",
-      "es": "‹ Volver a RIVYZA",
-      "contexts": [
-        "control/page.js"
-      ]
-    },
-    {
-      "en": "@Username",
-      "es": "@Usuario",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "← Back",
-      "es": "← Volver",
-      "contexts": [
-        "LiveRoom.jsx"
-      ]
-    },
-    {
-      "en": "↑ New posts",
-      "es": "↑ Nuevas publicaciones",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "↑ View previous messages",
-      "es": "↑ Ver mensajes anteriores",
-      "contexts": [
-        "LiveRoom.jsx",
-        "page.js"
-      ]
-    },
-    {
-      "en": "↓ Go to latest",
-      "es": "↓ Ir al más reciente",
+      "en": " · More hosts needed",
+      "es": " · Faltan anfitriones",
       "contexts": [
         "LiveRoom.jsx"
       ]
@@ -123,180 +66,8 @@
       ]
     },
     {
-      "en": "▰ RIVYZA DOMINOES",
-      "es": "▰ RIVYZA DOMINÓ",
-      "contexts": [
-        "LiveDomino.jsx"
-      ]
-    },
-    {
-      "en": "▶ Listen to clip",
-      "es": "▶ Escuchar fragmento",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "▶ Preview selection",
-      "es": "▶ Escuchar selección",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "▶ View stories",
-      "es": "▶ Ver historias",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "● LIVE",
-      "es": "● EN VIVO",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "● PRIVATE · Not broadcasting",
-      "es": "● PRIVADO · No estás transmitiendo",
-      "contexts": [
-        "LiveRoom.jsx"
-      ]
-    },
-    {
-      "en": "⚠ OFFICIAL RIVYZA NOTICE",
-      "es": "⚠ AVISO OFICIAL DE RIVYZA",
-      "contexts": [
-        "LiveRoom.jsx",
-        "page.js"
-      ]
-    },
-    {
-      "en": "⚠ Send official warning",
-      "es": "⚠ Enviar aviso oficial",
-      "contexts": [
-        "control/page.js"
-      ]
-    },
-    {
-      "en": "✓ Active",
-      "es": "✓ Activa",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "✓ Cancel registration",
-      "es": "✓ Cancelar registro",
-      "contexts": [
-        "LiveEvents.jsx"
-      ]
-    },
-    {
-      "en": "✦ RIVYZA Effects",
-      "es": "✦ RIVYZA Efectos",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "❌ Active X",
-      "es": "❌ X activa",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "🎤 Voice message",
-      "es": "🎤 Mensaje de voz",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "🎨 Customize background",
-      "es": "🎨 Personalizar fondo",
-      "contexts": [
-        "LiveRoom.jsx",
-        "page.js"
-      ]
-    },
-    {
-      "en": "👥 Share on RIVYZA",
-      "es": "👥 Compartir en RIVYZA",
-      "contexts": [
-        "LiveRoom.jsx",
-        "page.js"
-      ]
-    },
-    {
-      "en": "💗 Top 8 likes",
-      "es": "💗 Top 8 de Likes",
-      "contexts": [
-        "LiveRoom.jsx",
-        "page.js"
-      ]
-    },
-    {
-      "en": "💗 Welcome",
-      "es": "💗 Bienvenida",
-      "contexts": [
-        "LiveRoom.jsx"
-      ]
-    },
-    {
-      "en": "📌 Pin to position 1",
-      "es": "📌 Fijar en posición 1",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "📌 Pin to position 2",
-      "es": "📌 Fijar en posición 2",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "🔇 Monitor muted",
-      "es": "🔇 Monitor silenciado",
-      "contexts": [
-        "ObsPilot.jsx"
-      ]
-    },
-    {
-      "en": "🔊 Enable sound",
-      "es": "🔊 Activar sonido",
-      "contexts": [
-        "LiveRoom.jsx"
-      ]
-    },
-    {
-      "en": "🔊 Mute monitor",
-      "es": "🔊 Silenciar monitor",
-      "contexts": [
-        "ObsPilot.jsx"
-      ]
-    },
-    {
-      "en": "🔴 RIVYZA · New notice",
-      "es": "🔴 RIVYZA · Nuevo aviso",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
-      "en": "🔴 Start my LIVE",
-      "es": "🔴 Iniciar mi LIVE",
-      "contexts": [
-        "LiveRoom.jsx"
-      ]
-    },
-    {
-      "en": "🗑️ Delete post",
-      "es": "🗑️ Eliminar publicación",
+      "en": ". Each sanction is subject to review. A rejected chat comment or report alone does not add a strike.",
+      "es": ". Las sanciones están sujetas a revisión. Un comentario filtrado o un reporte por sí solo no añade una X.",
       "contexts": [
         "page.js"
       ]
@@ -348,6 +119,20 @@
       "es": "Corazones de 8 bits",
       "contexts": [
         "liveDeepAREffects.js",
+        "page.js"
+      ]
+    },
+    {
+      "en": "? Join",
+      "es": "? Entrar",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "@Username",
+      "es": "@Usuario",
+      "contexts": [
         "page.js"
       ]
     },
@@ -559,9 +344,6 @@
     {
       "en": "Add to Story",
       "es": "Compartir a historias",
-      "alternatives": [
-        "Añadir a historia"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
@@ -696,6 +478,13 @@
       ]
     },
     {
+      "en": "Angel Wings",
+      "es": "Alas de ángel",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Anyone can comment on your posts.",
       "es": "Cualquiera puede comentar tus publicaciones.",
       "contexts": [
@@ -815,6 +604,13 @@
       ]
     },
     {
+      "en": "Astral Unicorn",
+      "es": "Unicornio astral",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Audio effects",
       "es": "Efectos de audio",
       "contexts": [
@@ -843,6 +639,20 @@
       "es": "Procesador de audio no disponible.",
       "contexts": [
         "LiveVoiceEffects.jsx"
+      ]
+    },
+    {
+      "en": "Aurora Kingdom",
+      "es": "Reino de auroras",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Aurora of Fire",
+      "es": "Aurora de fuego",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -942,6 +752,13 @@
       ]
     },
     {
+      "en": "Black Stallion",
+      "es": "Corcel negro",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Block",
       "es": "Bloquear",
       "contexts": [
@@ -1001,9 +818,6 @@
     {
       "en": "Blocked users",
       "es": "Usuarios bloqueados",
-      "alternatives": [
-        "Bloqueados"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
@@ -1036,6 +850,13 @@
       "es": "Pozo",
       "contexts": [
         "LiveDomino.jsx"
+      ]
+    },
+    {
+      "en": "Bridge of Stars",
+      "es": "Puente de estrellas",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -1168,6 +989,7 @@
       "contexts": [
         "LiveChess.jsx",
         "LiveRoom.jsx",
+        "PostMore.jsx",
         "PrivateCalls.jsx",
         "RivyzaStories.jsx",
         "page.js"
@@ -1207,6 +1029,20 @@
       "es": "No se puede publicar: revisa tu sesión y selecciona una foto o video.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Celestial Orchid",
+      "es": "Orquídea celestial",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Celestial Palace",
+      "es": "Palacio celestial",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -1566,6 +1402,13 @@
       ]
     },
     {
+      "en": "Club LIVE notifications",
+      "es": "Avisos de LIVE del club",
+      "contexts": [
+        "RivyzaCommunity.jsx"
+      ]
+    },
+    {
       "en": "Coins",
       "es": "Monedas",
       "contexts": [
@@ -1590,9 +1433,6 @@
     {
       "en": "Comment",
       "es": "Comentario",
-      "alternatives": [
-        "Comentar"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
@@ -1827,6 +1667,13 @@
       ]
     },
     {
+      "en": "Could not change notifications.",
+      "es": "No se pudieron cambiar los avisos.",
+      "contexts": [
+        "RivyzaCommunity.jsx"
+      ]
+    },
+    {
       "en": "Could not change photo.",
       "es": "No se pudo cambiar la foto.",
       "contexts": [
@@ -2010,17 +1857,17 @@
       ]
     },
     {
-      "en": "Could not load friends: ",
-      "es": "No se pudo cargar la lista de amigos: ",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
       "en": "Could not load friends.",
       "es": "No se pudieron cargar los amigos.",
       "contexts": [
         "RivyzaStories.jsx"
+      ]
+    },
+    {
+      "en": "Could not load friends: ",
+      "es": "No se pudo cargar la lista de amigos: ",
+      "contexts": [
+        "page.js"
       ]
     },
     {
@@ -2311,6 +2158,13 @@
       "es": "No se pudo guardar la historia",
       "contexts": [
         "RivyzaStories.jsx"
+      ]
+    },
+    {
+      "en": "Could not save the change. Try again.",
+      "es": "No se pudo guardar el cambio. Intenta de nuevo.",
+      "contexts": [
+        "PostMore.jsx"
       ]
     },
     {
@@ -2617,6 +2471,27 @@
       ]
     },
     {
+      "en": "Crystal Ballerina",
+      "es": "Bailarina de cristal",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Crystal Colossus",
+      "es": "Coloso de cristal",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Crystal Swans",
+      "es": "Cisnes de cristal",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "CURRENT LEVEL",
       "es": "NIVEL ACTUAL",
       "contexts": [
@@ -2694,9 +2569,6 @@
     {
       "en": "Delete",
       "es": "Eliminar",
-      "alternatives": [
-        "Borrar"
-      ],
       "contexts": [
         "LiveStickers.jsx",
         "page.js"
@@ -2873,6 +2745,27 @@
       ]
     },
     {
+      "en": "Diamond Galaxy",
+      "es": "Galaxia de diamantes",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Diamond Throne",
+      "es": "Trono de diamantes",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Diamond Tornado",
+      "es": "Tornado de diamantes",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Disabled",
       "es": "Desactivadas",
       "contexts": [
@@ -2912,6 +2805,13 @@
       "es": "Descartar",
       "contexts": [
         "LiveParticipation.jsx"
+      ]
+    },
+    {
+      "en": "Dismiss LIVE alert",
+      "es": "Cerrar aviso del LIVE",
+      "contexts": [
+        "page.js"
       ]
     },
     {
@@ -3074,9 +2974,6 @@
     {
       "en": "Draw",
       "es": "Empate",
-      "alternatives": [
-        "Tablas"
-      ],
       "contexts": [
         "LiveCheckers.jsx",
         "LiveChess.jsx"
@@ -3101,6 +2998,13 @@
       "es": "Robar ficha",
       "contexts": [
         "LiveDomino.jsx"
+      ]
+    },
+    {
+      "en": "Dream Carriage",
+      "es": "Carroza de ensueño",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -3225,6 +3129,20 @@
       ]
     },
     {
+      "en": "Emerald Comet",
+      "es": "Cometa esmeralda",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Emerald Hummingbird",
+      "es": "Colibrí esmeralda",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "empty",
       "es": "vacía",
       "contexts": [
@@ -3236,16 +3154,13 @@
       "es": "es",
       "contexts": [
         "DiscoverySearch.jsx",
-        "LiveParticipation.jsx"
+        "LiveParticipation.jsx",
+        "PostMore.jsx"
       ]
     },
     {
       "en": "en-US",
       "es": "es-US",
-      "alternatives": [
-        "es-419",
-        "es"
-      ],
       "contexts": [
         "LiveDiscoveryRanking.jsx",
         "LiveEvents.jsx",
@@ -3253,8 +3168,8 @@
         "RivyzaCommunity.jsx",
         "RivyzaCreatorStudio.jsx",
         "RivyzaStories.jsx",
-        "page.js",
-        "control/page.js"
+        "control/page.js",
+        "page.js"
       ]
     },
     {
@@ -3329,6 +3244,13 @@
       ]
     },
     {
+      "en": "Enchanted Garden",
+      "es": "Jardín encantado",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "End",
       "es": "Terminar",
       "contexts": [
@@ -3373,9 +3295,6 @@
     {
       "en": "English",
       "es": "Inglés",
-      "alternatives": [
-        "Español"
-      ],
       "contexts": [
         "page.js"
       ]
@@ -3535,15 +3454,15 @@
       ]
     },
     {
-      "en": "example: djplus",
-      "es": "ejemplo: djplus",
+      "en": "example.com",
+      "es": "ejemplo.com",
       "contexts": [
         "page.js"
       ]
     },
     {
-      "en": "example.com",
-      "es": "ejemplo.com",
+      "en": "example: djplus",
+      "es": "ejemplo: djplus",
       "contexts": [
         "page.js"
       ]
@@ -3663,10 +3582,24 @@
       ]
     },
     {
+      "en": "Fans receive a notification when your LIVE starts.",
+      "es": "Tus fans reciben avisos al iniciar LIVE.",
+      "contexts": [
+        "RivyzaCommunity.jsx"
+      ]
+    },
+    {
       "en": "Favorites",
       "es": "Favoritos",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Feather Crown",
+      "es": "Corona de plumas",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -3751,6 +3684,13 @@
       ]
     },
     {
+      "en": "Fire Phoenix",
+      "es": "Fénix de fuego",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "First set up RIVYZA_SOCIAL_V1.sql in Supabase.",
       "es": "Primero configura RIVYZA_SOCIAL_V1.sql en Supabase.",
       "contexts": [
@@ -3774,9 +3714,6 @@
     {
       "en": "Flip camera",
       "es": "Voltear cámara",
-      "alternatives": [
-        "Voltear"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "PrivateCalls.jsx"
@@ -3795,6 +3732,13 @@
       "contexts": [
         "liveDeepAREffects.js",
         "page.js"
+      ]
+    },
+    {
+      "en": "Flowers of the Universe",
+      "es": "Flores del universo",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -3822,9 +3766,6 @@
     {
       "en": "Following",
       "es": "Seguidos",
-      "alternatives": [
-        "Siguiendo"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
@@ -3972,6 +3913,34 @@
       ]
     },
     {
+      "en": "Futuristic City",
+      "es": "Ciudad futurista",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Gala Fireworks",
+      "es": "Fuegos de gala",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Gala Piano",
+      "es": "Piano de gala",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Galactic Manta Ray",
+      "es": "Mantarraya galáctica",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Galaxy Background",
       "es": "Fondo de galaxia",
       "contexts": [
@@ -3992,6 +3961,13 @@
       "contexts": [
         "LivePreviewPlayer.jsx",
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Gate of Freedom",
+      "es": "Puerta de la Libertad",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -4070,9 +4046,6 @@
     {
       "en": "Go LIVE",
       "es": "Crear LIVE",
-      "alternatives": [
-        "Iniciar LIVE"
-      ],
       "contexts": [
         "page.js"
       ]
@@ -4082,6 +4055,27 @@
       "es": "Consulta Configuración > Estado de cuenta para ver las infracciones registradas, sus motivos y enviar una apelación. El reporte de otro usuario no asigna X automáticamente.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Golden Eagle",
+      "es": "Águila real",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Golden Griffin",
+      "es": "Grifo de oro",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Grand Astral Clock",
+      "es": "Gran reloj astral",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -4102,6 +4096,21 @@
       "en": "Help center and guidelines",
       "es": "Centro de Ayuda y normas",
       "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "Hidden post",
+      "es": "Publicación oculta",
+      "contexts": [
+        "PostMore.jsx"
+      ]
+    },
+    {
+      "en": "Hidden posts",
+      "es": "Publicaciones ocultas",
+      "contexts": [
+        "PostMore.jsx",
         "page.js"
       ]
     },
@@ -4179,11 +4188,32 @@
       ]
     },
     {
+      "en": "Hourglass of Time",
+      "es": "Reloj del tiempo",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Humanoid",
       "es": "Humanoide",
       "contexts": [
         "liveDeepAREffects.js",
         "page.js"
+      ]
+    },
+    {
+      "en": "Ice Fortress",
+      "es": "Fortaleza de hielo",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Ice Wolf",
+      "es": "Lobo de hielo",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -4198,6 +4228,62 @@
       "es": "Si el correo está registrado, recibirás un enlace de recuperación.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Imperial Eclipse",
+      "es": "Eclipse imperial",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Imperial Garden of Fire Roses",
+      "es": "Jardín Imperial de Rosas de Fuego",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Imperial Gold Train",
+      "es": "Tren Imperial de Oro",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Imperial Harrier",
+      "es": "Harrier Imperial",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Imperial Peacock",
+      "es": "Pavo real imperial",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Imperial Ruby Heart",
+      "es": "Corazón Imperial de Rubí",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Imperial Treasure",
+      "es": "Tesoro imperial",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Imperial Tree of Life",
+      "es": "Árbol de la Vida Imperial",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -4233,6 +4319,13 @@
       "es": "Los ajustes faciales independientes requieren efectos compatibles con esos parámetros.",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Infinite Portal",
+      "es": "Portal infinito",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -4313,6 +4406,13 @@
       ]
     },
     {
+      "en": "Is live now · Tap to join",
+      "es": "Está en vivo · Toca para entrar",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
       "en": "Issue an X strike and officially notify the user?",
       "es": "¿Asignar una X y notificar oficialmente al usuario?",
       "contexts": [
@@ -4338,6 +4438,20 @@
       "es": "Todavía no es tu turno.",
       "contexts": [
         "LiveChess.jsx"
+      ]
+    },
+    {
+      "en": "Jellyfish of Light",
+      "es": "Medusa de luz",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Jewel Volcano",
+      "es": "Volcán de gemas",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -4434,6 +4548,13 @@
       ]
     },
     {
+      "en": "Jungle Animal Party",
+      "es": "Fiesta Animal en la Selva",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Keep capturing with the same piece",
       "es": "Sigue comiendo con la misma ficha",
       "contexts": [
@@ -4506,9 +4627,6 @@
     {
       "en": "Leave camera",
       "es": "Bajar a escuchar",
-      "alternatives": [
-        "Bajar"
-      ],
       "contexts": [
         "LiveRoom.jsx"
       ]
@@ -4646,9 +4764,6 @@
     {
       "en": "Liked posts",
       "es": "Publicaciones que me gustan",
-      "alternatives": [
-        "Me gusta"
-      ],
       "contexts": [
         "page.js"
       ]
@@ -4905,9 +5020,6 @@
     {
       "en": "Loading likes…",
       "es": "Cargando likes…",
-      "alternatives": [
-        "Cargando Me gusta…"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
@@ -4969,9 +5081,10 @@
         "LiveChatSafetyPanel.jsx",
         "LiveRoom.jsx",
         "ObsPilot.jsx",
+        "PostMore.jsx",
         "RivyzaCreatorStudio.jsx",
-        "page.js",
-        "control/page.js"
+        "control/page.js",
+        "page.js"
       ]
     },
     {
@@ -4982,10 +5095,31 @@
       ]
     },
     {
+      "en": "Love & Friendship Mode",
+      "es": "Modo Amor y Amistad",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "Luxury Watch",
+      "es": "Reloj de lujo",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Lv.",
       "es": "Nv.",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Majestic Elephant",
+      "es": "Gran elefante",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -5136,6 +5270,13 @@
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
+      ]
+    },
+    {
+      "en": "Military Helicopter",
+      "es": "Helicóptero Militar",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -5302,6 +5443,13 @@
       "contexts": [
         "DiscoverySearch.jsx",
         "page.js"
+      ]
+    },
+    {
+      "en": "Neon Panther",
+      "es": "Pantera de neón",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -5472,9 +5620,6 @@
     {
       "en": "No effect",
       "es": "Sin efecto",
-      "alternatives": [
-        "Sin Efecto"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
@@ -5738,6 +5883,7 @@
       "en": "Not interested",
       "es": "No me interesa",
       "contexts": [
+        "PostMore.jsx",
         "page.js"
       ]
     },
@@ -5773,9 +5919,6 @@
     {
       "en": "Notifications",
       "es": "Notificaciones",
-      "alternatives": [
-        "Alertas"
-      ],
       "contexts": [
         "page.js"
       ]
@@ -5816,10 +5959,25 @@
       ]
     },
     {
+      "en": "Obsidian Portal",
+      "es": "Portal de obsidiana",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Obsidian Scorpion",
+      "es": "Escorpión de obsidiana",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Off",
       "es": "Desactivado",
       "contexts": [
-        "LiveChatSafetyPanel.jsx"
+        "LiveChatSafetyPanel.jsx",
+        "RivyzaCommunity.jsx"
       ]
     },
     {
@@ -5848,6 +6006,13 @@
       "es": "Aviso oficial para ",
       "contexts": [
         "control/page.js"
+      ]
+    },
+    {
+      "en": "On",
+      "es": "Activados",
+      "contexts": [
+        "RivyzaCommunity.jsx"
       ]
     },
     {
@@ -5949,6 +6114,13 @@
       ]
     },
     {
+      "en": "Only you can see this list. Restoring a post allows it to appear again. This does not change who you follow.",
+      "es": "Solo tú puedes ver esta lista. Al restaurar una publicación, podrá volver a aparecer. No se modifica a quién sigues.",
+      "contexts": [
+        "PostMore.jsx"
+      ]
+    },
+    {
       "en": "Open",
       "es": "Libre",
       "contexts": [
@@ -6025,6 +6197,13 @@
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
+      ]
+    },
+    {
+      "en": "Optional. Uses only your explicit likes and favorites, on this browser. If disabled, posts are sorted by date.",
+      "es": "Opcional. Usa solo los Me gusta y favoritos que eliges aquí, en este navegador. Si lo desactivas, vuelves al orden por fecha.",
+      "contexts": [
+        "DiscoverySearch.jsx"
       ]
     },
     {
@@ -6378,8 +6557,22 @@
       ]
     },
     {
+      "en": "Polar Bear",
+      "es": "Oso polar",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Poll",
       "es": "Encuesta",
+      "contexts": [
+        "LiveParticipation.jsx"
+      ]
+    },
+    {
+      "en": "Polls and Q&A are for this session only and are not saved when you leave.",
+      "es": "Encuestas y preguntas de esta sesión; no se guardan al salir.",
       "contexts": [
         "LiveParticipation.jsx"
       ]
@@ -6390,13 +6583,6 @@
       "contexts": [
         "LiveParticipation.jsx",
         "LiveRoom.jsx"
-      ]
-    },
-    {
-      "en": "Polls and Q&A are for this session only and are not saved when you leave.",
-      "es": "Encuestas y preguntas de esta sesión; no se guardan al salir.",
-      "contexts": [
-        "LiveParticipation.jsx"
       ]
     },
     {
@@ -6416,11 +6602,15 @@
     {
       "en": "Post",
       "es": "Publicación",
-      "alternatives": [
-        "Publicar"
-      ],
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Post hidden",
+      "es": "Publicación ocultada",
+      "contexts": [
+        "PostMore.jsx"
       ]
     },
     {
@@ -6428,6 +6618,13 @@
       "es": "Likes de esta publicación",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Post options",
+      "es": "Opciones de publicación",
+      "contexts": [
+        "PostMore.jsx"
       ]
     },
     {
@@ -6558,13 +6755,6 @@
       ]
     },
     {
-      "en": "Private 🔒",
-      "es": "Privado 🔒",
-      "contexts": [
-        "page.js"
-      ]
-    },
-    {
       "en": "Private access. Sign in to RIVYZA.",
       "es": "Acceso privado. Inicia sesión en RIVYZA.",
       "contexts": [
@@ -6618,6 +6808,13 @@
       "es": "Mensaje de bienvenida privado",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Private 🔒",
+      "es": "Privado 🔒",
+      "contexts": [
+        "page.js"
       ]
     },
     {
@@ -6755,6 +6952,13 @@
       ]
     },
     {
+      "en": "Rain of Impacts",
+      "es": "Lluvia de Impactos",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "React",
       "es": "Reaccionar",
       "contexts": [
@@ -6836,6 +7040,13 @@
       "es": "Motivo obligatorio para poner una X (mínimo 10 caracteres)",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Receive LIVE alerts inside RIVYZA.",
+      "es": "Recibe avisos de LIVE dentro de RIVYZA.",
+      "contexts": [
+        "RivyzaCommunity.jsx"
       ]
     },
     {
@@ -7009,6 +7220,13 @@
       ]
     },
     {
+      "en": "Release Certificate",
+      "es": "Carta de Liberación",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Release to delete",
       "es": "Suelta para eliminar",
       "contexts": [
@@ -7151,9 +7369,6 @@
     {
       "en": "Report",
       "es": "Reporte",
-      "alternatives": [
-        "Reportar"
-      ],
       "contexts": [
         "page.js"
       ]
@@ -7169,6 +7384,7 @@
       "en": "Report post",
       "es": "Reportar publicación",
       "contexts": [
+        "PostMore.jsx",
         "page.js"
       ]
     },
@@ -7204,8 +7420,8 @@
       "en": "Reports and appeals",
       "es": "Reportes y apelaciones",
       "contexts": [
-        "page.js",
-        "control/page.js"
+        "control/page.js",
+        "page.js"
       ]
     },
     {
@@ -7295,6 +7511,13 @@
       ]
     },
     {
+      "en": "Reset preferences",
+      "es": "Restablecer preferencias",
+      "contexts": [
+        "DiscoverySearch.jsx"
+      ]
+    },
+    {
       "en": "Reset preferences and hidden posts",
       "es": "Restablecer preferencias y publicaciones ocultas",
       "contexts": [
@@ -7330,11 +7553,18 @@
       ]
     },
     {
+      "en": "Restore",
+      "es": "Restaurar",
+      "contexts": [
+        "PostMore.jsx"
+      ]
+    },
+    {
       "en": "Restore LIVE",
       "es": "Restaurar LIVE",
       "contexts": [
-        "page.js",
-        "control/page.js"
+        "control/page.js",
+        "page.js"
       ]
     },
     {
@@ -7342,6 +7572,13 @@
       "es": "¿Restaurar permiso manual de LIVE? Las 3 X activas siguen aplicando.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Retry",
+      "es": "Reintentar",
+      "contexts": [
+        "PostMore.jsx"
       ]
     },
     {
@@ -7366,10 +7603,10 @@
       ]
     },
     {
-      "en": "RIVYZA · Official notice",
-      "es": "RIVYZA · Aviso oficial",
+      "en": "RIVYZA Celestial Kingdom",
+      "es": "Reino Celestial RIVYZA",
       "contexts": [
-        "page.js"
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -7391,6 +7628,20 @@
       "es": "Regalos RIVYZA",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "RIVYZA Imperial Cruise",
+      "es": "Crucero Imperial RIVYZA",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "RIVYZA Imperial Ship",
+      "es": "Barco Imperial RIVYZA",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -7422,6 +7673,13 @@
       ]
     },
     {
+      "en": "RIVYZA Supernova",
+      "es": "Supernova RIVYZA",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "RIVYZA user",
       "es": "Usuario RIVYZA",
       "contexts": [
@@ -7432,6 +7690,13 @@
     {
       "en": "RIVYZA video limit: 60 seconds. Select your clip.",
       "es": "El límite de RIVYZA es de 60 segundos. Selecciona tu fragmento.",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "RIVYZA · Official notice",
+      "es": "RIVYZA · Aviso oficial",
       "contexts": [
         "page.js"
       ]
@@ -7481,10 +7746,24 @@
       ]
     },
     {
+      "en": "Royal Orbit",
+      "es": "Órbita real",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "RTMP server",
       "es": "Servidor RTMP",
       "contexts": [
         "ObsPilot.jsx"
+      ]
+    },
+    {
+      "en": "Ruby Waterfall",
+      "es": "Catarata de rubíes",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -7585,6 +7864,13 @@
       "es": "Programado",
       "contexts": [
         "LiveEvents.jsx"
+      ]
+    },
+    {
+      "en": "Sea of Auroras",
+      "es": "Mar de auroras",
+      "contexts": [
+        "extendedLiveGifts.mjs"
       ]
     },
     {
@@ -8412,9 +8698,6 @@
     {
       "en": "Sign in",
       "es": "Inicia sesión",
-      "alternatives": [
-        "Iniciar sesión"
-      ],
       "contexts": [
         "PrivateCalls.jsx",
         "page.js"
@@ -8540,9 +8823,6 @@
     {
       "en": "Start",
       "es": "Iniciar",
-      "alternatives": [
-        "Inicio"
-      ],
       "contexts": [
         "LiveParticipation.jsx",
         "RivyzaStories.jsx",
@@ -8564,6 +8844,13 @@
       ]
     },
     {
+      "en": "Start DJ LIVE",
+      "es": "Iniciar DJ LIVE",
+      "contexts": [
+        "LiveDiscoveryRanking.jsx"
+      ]
+    },
+    {
       "en": "Start game",
       "es": "Iniciar partida",
       "contexts": [
@@ -8575,6 +8862,13 @@
       "es": "Iniciar partida",
       "contexts": [
         "LiveCheckers.jsx"
+      ]
+    },
+    {
+      "en": "Started a LIVE. Tap to join.",
+      "es": "Inició un LIVE. Toca para entrar.",
+      "contexts": [
+        "page.js"
       ]
     },
     {
@@ -8761,11 +9055,25 @@
       ]
     },
     {
+      "en": "Sun Temple",
+      "es": "Templo del sol",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Supercar",
+      "es": "Súper auto",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Suspend LIVE",
       "es": "Suspender LIVE",
       "contexts": [
-        "page.js",
-        "control/page.js"
+        "control/page.js",
+        "page.js"
       ]
     },
     {
@@ -8889,13 +9197,6 @@
       ]
     },
     {
-      "en": "Test · Laser Studio · No charges",
-      "es": "Prueba · Laser Studio · Sin cargos",
-      "contexts": [
-        "LiveRoom.jsx"
-      ]
-    },
-    {
       "en": "Test gift records",
       "es": "Registros de regalos de prueba",
       "contexts": [
@@ -8914,6 +9215,13 @@
       "es": "puntos de prueba",
       "contexts": [
         "RivyzaCreatorStudio.jsx"
+      ]
+    },
+    {
+      "en": "Test · Laser Studio · No charges",
+      "es": "Prueba · Laser Studio · Sin cargos",
+      "contexts": [
+        "LiveRoom.jsx"
       ]
     },
     {
@@ -9131,6 +9439,13 @@
       ]
     },
     {
+      "en": "This LIVE has ended or is no longer available.",
+      "es": "Este LIVE terminó o ya no está disponible.",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
       "en": "This LIVE has ended or is unavailable.",
       "es": "Este LIVE terminó o no está disponible.",
       "contexts": [
@@ -9192,6 +9507,13 @@
       "es": "El contenido de esta transmisión no cumple con las normas de la comunidad de RIVYZA. Por favor, modifica tu contenido para evitar restricciones o la suspensión del LIVE.",
       "contexts": [
         "control/page.js"
+      ]
+    },
+    {
+      "en": "This stream will appear in DJ LIVE.",
+      "es": "Esta transmisión aparecerá en DJ LIVE.",
+      "contexts": [
+        "LiveRoom.jsx"
       ]
     },
     {
@@ -9392,9 +9714,6 @@
     {
       "en": "Turn on camera",
       "es": "Activar cámara",
-      "alternatives": [
-        "Encender cámara"
-      ],
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
@@ -9476,6 +9795,7 @@
       "en": "Undo",
       "es": "Deshacer",
       "contexts": [
+        "PostMore.jsx",
         "RivyzaStories.jsx"
       ]
     },
@@ -9680,6 +10000,13 @@
       ]
     },
     {
+      "en": "Venetian Mask",
+      "es": "Máscara veneciana",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Verification code",
       "es": "Código de verificación",
       "contexts": [
@@ -9791,6 +10118,7 @@
       "es": "Ver perfil",
       "contexts": [
         "LiveRoom.jsx",
+        "PostMore.jsx",
         "page.js"
       ]
     },
@@ -10093,6 +10421,13 @@
       ]
     },
     {
+      "en": "White Tiger",
+      "es": "Tigre blanco",
+      "contexts": [
+        "extendedLiveGifts.mjs"
+      ]
+    },
+    {
       "en": "Who can comment",
       "es": "Quién puede comentar",
       "contexts": [
@@ -10149,21 +10484,18 @@
       ]
     },
     {
-      "en": "Winner: ",
-      "es": "Ganador: ",
-      "alternatives": [
-        "Gana "
-      ],
-      "contexts": [
-        "LiveCheckers.jsx",
-        "LiveDomino.jsx"
-      ]
-    },
-    {
       "en": "WINNER!",
       "es": "¡GANADOR!",
       "contexts": [
         "LiveCheckers.jsx"
+      ]
+    },
+    {
+      "en": "Winner: ",
+      "es": "Ganador: ",
+      "contexts": [
+        "LiveCheckers.jsx",
+        "LiveDomino.jsx"
       ]
     },
     {
@@ -10282,6 +10614,13 @@
       ]
     },
     {
+      "en": "You already have a normal LIVE. End it before starting a DJ LIVE.",
+      "es": "Ya tienes un LIVE normal. Termínalo antes de iniciar un DJ LIVE.",
+      "contexts": [
+        "LiveRoom.jsx"
+      ]
+    },
+    {
       "en": "You already have a PIN. Enter your four digits.",
       "es": "Ya tienes un PIN. Introduce tus cuatro números para entrar.",
       "contexts": [
@@ -10335,6 +10674,13 @@
       "es": "Todavía no tienes LIVE terminados.",
       "contexts": [
         "RivyzaCreatorStudio.jsx"
+      ]
+    },
+    {
+      "en": "You have no hidden posts.",
+      "es": "No tienes publicaciones ocultas.",
+      "contexts": [
+        "PostMore.jsx"
       ]
     },
     {
@@ -10572,6 +10918,207 @@
       ]
     },
     {
+      "en": "‹ Back to RIVYZA",
+      "es": "‹ Volver a RIVYZA",
+      "contexts": [
+        "control/page.js"
+      ]
+    },
+    {
+      "en": "← Back",
+      "es": "← Volver",
+      "contexts": [
+        "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "↑ New posts",
+      "es": "↑ Nuevas publicaciones",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "↑ View previous messages",
+      "es": "↑ Ver mensajes anteriores",
+      "contexts": [
+        "LiveRoom.jsx",
+        "page.js"
+      ]
+    },
+    {
+      "en": "↓ Go to latest",
+      "es": "↓ Ir al más reciente",
+      "contexts": [
+        "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "▰ RIVYZA DOMINOES",
+      "es": "▰ RIVYZA DOMINÓ",
+      "contexts": [
+        "LiveDomino.jsx"
+      ]
+    },
+    {
+      "en": "▶ Listen to clip",
+      "es": "▶ Escuchar fragmento",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "▶ Preview selection",
+      "es": "▶ Escuchar selección",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "▶ View stories",
+      "es": "▶ Ver historias",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "● LIVE",
+      "es": "● EN VIVO",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "● PRIVATE · Not broadcasting",
+      "es": "● PRIVADO · No estás transmitiendo",
+      "contexts": [
+        "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "⚠ OFFICIAL RIVYZA NOTICE",
+      "es": "⚠ AVISO OFICIAL DE RIVYZA",
+      "contexts": [
+        "LiveRoom.jsx",
+        "page.js"
+      ]
+    },
+    {
+      "en": "⚠ Send official warning",
+      "es": "⚠ Enviar aviso oficial",
+      "contexts": [
+        "control/page.js"
+      ]
+    },
+    {
+      "en": "✓ Active",
+      "es": "✓ Activa",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "✓ Cancel registration",
+      "es": "✓ Cancelar registro",
+      "contexts": [
+        "LiveEvents.jsx"
+      ]
+    },
+    {
+      "en": "✦ RIVYZA Effects",
+      "es": "✦ RIVYZA Efectos",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "❌ Active X",
+      "es": "❌ X activa",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "🎤 Voice message",
+      "es": "🎤 Mensaje de voz",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "🎨 Customize background",
+      "es": "🎨 Personalizar fondo",
+      "contexts": [
+        "LiveRoom.jsx",
+        "page.js"
+      ]
+    },
+    {
+      "en": "👥 Share on RIVYZA",
+      "es": "👥 Compartir en RIVYZA",
+      "contexts": [
+        "LiveRoom.jsx",
+        "page.js"
+      ]
+    },
+    {
+      "en": "💗 Top 8 likes",
+      "es": "💗 Top 8 de Likes",
+      "contexts": [
+        "LiveRoom.jsx",
+        "page.js"
+      ]
+    },
+    {
+      "en": "💗 Welcome",
+      "es": "💗 Bienvenida",
+      "contexts": [
+        "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "📌 Pin to position 1",
+      "es": "📌 Fijar en posición 1",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "📌 Pin to position 2",
+      "es": "📌 Fijar en posición 2",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
+      "en": "🔇 Monitor muted",
+      "es": "🔇 Monitor silenciado",
+      "contexts": [
+        "ObsPilot.jsx"
+      ]
+    },
+    {
+      "en": "🔊 Enable sound",
+      "es": "🔊 Activar sonido",
+      "contexts": [
+        "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "🔊 Mute monitor",
+      "es": "🔊 Silenciar monitor",
+      "contexts": [
+        "ObsPilot.jsx"
+      ]
+    },
+    {
+      "en": "🔴 RIVYZA · New notice",
+      "es": "🔴 RIVYZA · Nuevo aviso",
+      "contexts": [
+        "page.js"
+      ]
+    },
+    {
       "en": "🔴 Start my DJ LIVE",
       "es": "🔴 Iniciar mi DJ LIVE",
       "contexts": [
@@ -10579,24 +11126,17 @@
       ]
     },
     {
-      "en": "Start DJ LIVE",
-      "es": "Iniciar DJ LIVE",
-      "contexts": [
-        "LiveDiscoveryRanking.jsx"
-      ]
-    },
-    {
-      "en": "This stream will appear in DJ LIVE.",
-      "es": "Esta transmisión aparecerá en DJ LIVE.",
+      "en": "🔴 Start my LIVE",
+      "es": "🔴 Iniciar mi LIVE",
       "contexts": [
         "LiveRoom.jsx"
       ]
     },
     {
-      "en": "You already have a normal LIVE. End it before starting a DJ LIVE.",
-      "es": "Ya tienes un LIVE normal. Termínalo antes de iniciar un DJ LIVE.",
+      "en": "🗑️ Delete post",
+      "es": "🗑️ Eliminar publicación",
       "contexts": [
-        "LiveRoom.jsx"
+        "page.js"
       ]
     }
   ]

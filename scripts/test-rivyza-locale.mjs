@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {LANGUAGE_KEY,LANGUAGE_OPTIONS,normalizeLanguage,getLanguageDefinition,publicLanguage,readAppLanguage,saveAppLanguage,applyDocumentLanguage,localizedText} from '../app/rivyzaLocale.mjs';
+import {LANGUAGE_KEY,LANGUAGE_OPTIONS,normalizeLanguage,getLanguageDefinition,publicLanguage,readAppLanguage,saveAppLanguage,applyDocumentLanguage,localizedText,loadLocaleCatalog,uiText,uiCopy,localeFormat} from '../app/rivyzaLocale.mjs';
 function storage(initial={}){const map=new Map(Object.entries(initial));return{getItem:key=>map.get(key)??null,setItem:(key,val)=>map.set(key,val)}}
 test('canonical preference wins over old LIVE key and browser defaults',()=>{
   assert.equal(readAppLanguage(storage({[LANGUAGE_KEY]:'en',rivyza_language:'es'})),'en');
@@ -42,4 +42,22 @@ test('literal dictionary lookups preserve exact text and fallback',()=>{
   assert.equal(localizedText('he','Iniciar LIVE','Go LIVE',dict),'התחלת שידור LIVE');
   assert.equal(localizedText('he','Perfil','Profile',dict),'Profile');
   assert.equal(localizedText('he','x','__proto__',dict),'__proto__');
+});
+
+test('staged catalogs are loaded only on demand and target copy, not user data',async()=>{
+ assert.equal(await loadLocaleCatalog('es'),null);
+ assert.equal(await loadLocaleCatalog('en'),null);
+ assert.equal(uiText('es','Editar perfil','Edit profile'),'Editar perfil');
+ assert.equal(uiText('en','Editar perfil','Edit profile'),'Edit profile');
+ for(const code of ['zh-Hans','he']){
+  const first=loadLocaleCatalog(code);assert.equal(first,loadLocaleCatalog(code));
+  const loaded=await first;assert.equal(Object.keys(loaded).length,1558);
+  assert.equal(uiText(code,'Editar perfil','Edit profile'),loaded['Edit profile']);
+  assert.equal(uiCopy(code,{label:'Publicaciones ocultas'},{label:'Hidden posts'}).label,loaded['Hidden posts']);
+  assert.equal(uiText(code,'Modo Amor y Amistad','Love & Friendship Mode'),loaded['Love & Friendship Mode']);
+  assert.equal(uiText(code,'@DJ Plus','@DJ Plus'),'@DJ Plus');
+  assert.equal(publicLanguage(code),'es');
+ }
+ assert.equal(localeFormat('he'),'he-IL');
+ assert.equal(localeFormat('zh-Hans'),'zh-CN');
 });

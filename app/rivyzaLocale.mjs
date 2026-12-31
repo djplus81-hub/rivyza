@@ -61,3 +61,42 @@ export function localizedText(locale,spanish,english,catalogs={}) {
   if(table&&Object.hasOwn(table,english)&&typeof table[english]==='string')return table[english];
   return english;
 }
+
+// Keep additional locale data out of the default ES/EN JavaScript bundle. Only
+// a selected, enabled locale will load from the public preference flow.
+const loadedCatalogs=Object.create(null);
+const pendingCatalogs=new Map();
+const stagedLoaders={
+ 'zh-Hans':()=>import('./locales/zh-Hans.json',{with:{type:'json'}}),
+ he:()=>import('./locales/he.json',{with:{type:'json'}})
+};
+export function loadLocaleCatalog(value) {
+ const code=normalizeLanguage(value);
+ if(!code||!Object.hasOwn(stagedLoaders,code))return Promise.resolve(null);
+ if(Object.hasOwn(loadedCatalogs,code))return Promise.resolve(loadedCatalogs[code]);
+ if(pendingCatalogs.has(code))return pendingCatalogs.get(code);
+ const task=stagedLoaders[code]().then(mod=>{
+   const catalog=mod.default;
+   if(!catalog||typeof catalog!=='object')throw Error('Invalid locale catalog');
+   loadedCatalogs[code]=Object.freeze(catalog);
+   return loadedCatalogs[code];
+ }).finally(()=>pendingCatalogs.delete(code));
+ pendingCatalogs.set(code,task);
+ return task;
+}
+export function uiText(locale,spanish,english) {
+ return localizedText(locale,spanish,english,loadedCatalogs);
+}
+// Explicit copy objects only. Never pass user input, database rows, or
+// protocol identifiers to this function.
+export function uiCopy(locale,spanish,english) {
+ const code=normalizeLanguage(locale)||DEFAULT_LANGUAGE;
+ if(code==='es') return spanish;
+ if(code==='en') return english;
+ if(typeof spanish==='string'&&typeof english==='string')return uiText(code,spanish,english);
+ if(spanish&&english&&typeof spanish==='object'&&typeof english==='object'&&!Array.isArray(spanish)&&!Array.isArray(english)){
+   return Object.fromEntries(Object.keys(english).map(key=>[key,Object.hasOwn(spanish,key)?uiCopy(code,spanish[key],english[key]):english[key]]));
+ }
+ return english;
+}
+export function localeFormat(value){return getLanguageDefinition(value).format;}

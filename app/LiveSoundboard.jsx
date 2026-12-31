@@ -1,4 +1,5 @@
 "use client";
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 import {useEffect,useRef,useState} from 'react';
 import {RoomEvent} from 'livekit-client';
 import {LIVE_SOUND_EFFECTS,SOUNDBOARD_TOPIC,soundEffect,readSoundboardPacket} from './liveSoundboard.mjs';
@@ -6,7 +7,7 @@ import {LIVE_SOUND_EFFECTS,SOUNDBOARD_TOPIC,soundEffect,readSoundboardPacket} fr
 export default function LiveSoundboard({room,isHost,hostId,liveRoomId,lang,opened,onClose,geometry,audioEngineRef}) {
  const [active,setActive]=useState(null),[error,setError]=useState(false);
  const triggerTime=useRef(0),remoteTime=useRef(0),clearRef=useRef(null);
- const tx=(es,en)=>lang==='en'?en:es;
+ const tx=(es,en)=>uiText(lang,es,en);
  useEffect(()=>{
   triggerTime.current=0;remoteTime.current=0;setActive(null);setError(false);
   const receive=(bytes,sender,_kind,topic)=>{

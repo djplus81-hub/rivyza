@@ -1,4 +1,5 @@
 "use client";
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {RoomEvent} from 'livekit-client';
@@ -17,7 +18,7 @@ const newId=()=>crypto.randomUUID();
 const connected=room=>room?.state==='connected';
 
 export default function LiveParticipation({room,isHost,hostId,userId,liveRoomId,lang,open,onOpen,onClose,hideChip=false}){
-  const t=labels[lang==='en'?'en':'es'];
+  const t=uiCopy(lang,labels.es,labels.en);
   // UI host flag is not trusted alone. Only the token's authenticated room identity may publish host snapshots.
   const localId=room?.localParticipant?.identity;
   const member=validIdentity(localId)&&localId===userId&&validIdentity(hostId);

@@ -1,7 +1,8 @@
 'use client';
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 import {createContext,useContext,useEffect,useState,useRef} from 'react';
 import {localizedText,getLanguageDefinition} from './rivyzaLocale.mjs';
-const callText=(lang,es,en)=>localizedText(lang,es,en);
+const callText=uiText;
 const callError=(lang,message)=>{const errors={
   'Inicia sesión':callText(lang,'Inicia sesión','Sign in'),
   'Acción inválida':callText(lang,'Acción inválida','Invalid action'),

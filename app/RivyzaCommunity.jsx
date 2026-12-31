@@ -1,11 +1,12 @@
 "use client";
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 import React, {useCallback,useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {Heart,Users,Video,Link2} from "lucide-react";
 
 const buttonStyle={display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6,background:"linear-gradient(120deg,#34204e,#261a39)",border:"1px solid #a285ef",borderRadius:10,padding:"8px 12px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"};
 const panelStyle={display:"flex",flexWrap:"wrap",alignItems:"center",gap:8,margin:"10px 0",padding:"8px 10px",border:"1px solid #795acb66",borderRadius:12,background:"#161221",color:"#fff"};
-const label=(lang,es,en)=>lang==="en"?en:es;
+const label=uiText;
 
 /** Free memberships, never charges or recurring payments. Owner creation is explicit. */
 export function FanClub({supabase,userId,creatorId,lang="es",blocked=false,privateAccount=false}) {
@@ -58,7 +59,7 @@ export function FanClub({supabase,userId,creatorId,lang="es",blocked=false,priva
   return <section style={panelStyle} aria-label={label(lang,"Club de fans","Fan club")}>
     <Heart size={17} color="#ff82c5" fill={member?"#ff82c5":"none"}/>
     <strong>{label(lang,"Club de fans","Fan club")}</strong>
-    {own&&club&&<span style={{fontSize:12,color:"#d9cbff"}}><Users size={14} style={{verticalAlign:"middle"}}/> {count.toLocaleString(lang==="en"?"en-US":"es")} {label(lang,"miembros","members")}</span>}
+    {own&&club&&<span style={{fontSize:12,color:"#d9cbff"}}><Users size={14} style={{verticalAlign:"middle"}}/> {count.toLocaleString(localeFormat(lang))} {label(lang,"miembros","members")}</span>}
     {!own&&member&&<span style={{fontSize:12,color:"#d9cbff"}}>{label(lang,"Miembro","Member")}</span>}
     <button type="button" style={buttonStyle} disabled={busy||(own&&!club&&privateAccount)||(!own&&!club&&!member)} aria-pressed={own?club:member} onClick={toggle}>
       {busy?"…":own?(club?label(lang,"Cerrar club","Close club"):label(lang,"Crear club gratis","Create free club")):(member?label(lang,"Salir del club","Leave club"):label(lang,"Unirme gratis","Join for free"))}

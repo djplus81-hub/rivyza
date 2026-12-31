@@ -29,7 +29,7 @@ function walk(n,file){
  if(n.type==='VariableDeclarator'&&['RIVYZA_EN','OBS_EN'].includes(n.id?.name)){const p=props(n.init);if(p) for(const [s,v] of p)add(s,literal(v),file,v,'RIVYZA_EN')}
  if(n.type==='ConditionalExpression'){const dir=localeDirection(n.test),a=literal(n.consequent),b=literal(n.alternate);if(dir&&a!==null&&b!==null)add(dir==='es'?a:b,dir==='en'?a:b,file,n,'conditional');else if(dir)pairObj(dir==='es'?n.consequent:n.alternate,dir==='en'?n.consequent:n.alternate,file,n,'conditional object')}
  if(n.type==='CallExpression'&&['tr','tx','t'].includes(n.callee?.name)&&n.arguments.length===2)add(literal(n.arguments[0]),literal(n.arguments[1]),file,n,'tr')
- if(n.type==='CallExpression'&&['label','callText','localizedText'].includes(n.callee?.name)&&n.arguments.length===3)add(literal(n.arguments[1]),literal(n.arguments[2]),file,n,'label(lang,es,en)');
+ if(n.type==='CallExpression'&&['label','callText','localizedText','uiText'].includes(n.callee?.name)&&n.arguments.length===3)add(literal(n.arguments[1]),literal(n.arguments[2]),file,n,'label(lang,es,en)');
  if(n.type==='ObjectExpression'){
   const p=props(n);
   if(file==='control/page.js'&&p.size>=20&&[...p.values()].every(x=>literal(x)!==null))for(const [s,v] of p)add(s,literal(v),file,v,'control dictionary');

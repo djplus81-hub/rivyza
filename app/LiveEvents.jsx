@@ -1,4 +1,5 @@
 'use client';
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -22,7 +23,7 @@ const pushEnabled = process.env.NEXT_PUBLIC_RIVYZA_EVENTS_PUSH_ENABLED === '1';
 
 export default function LiveEvents({db,userId,lang='es'}){
   const en=lang==='en';
-  const tr=(es,eng)=>en?eng:es;
+  const tr=(es,eng)=>uiText(lang,es,eng);
   const [open,setOpen]=useState(false),[createOpen,setCreateOpen]=useState(false);
   const [events,setEvents]=useState([]),[registered,setRegistered]=useState(new Set()),[hosts,setHosts]=useState({});
   const [loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');

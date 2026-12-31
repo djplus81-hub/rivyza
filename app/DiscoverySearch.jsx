@@ -1,4 +1,5 @@
 "use client";
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 import {useEffect,useRef,useState} from "react";
 import {
   readDiscovery,choosePersonalization,clearDiscovery,
@@ -35,7 +36,7 @@ function avatarLetter(row){return (row.display_name?.[0]||row.username?.[0]||"R"
 function postLabel(post,T){return post.media_type==="video"?T.video:T.photo;}
 
 export default function DiscoverySearch({db,owner,language,blocked=[],onClose,onPerson,onPost,onPreferences,onPeopleSearch}){
-  const T=copy[language==="en"?"en":"es"];
+  const T=uiCopy(language,copy.es,copy.en);
   const [mode,setMode]=useState("people"),[term,setTerm]=useState(""),[rows,setRows]=useState([]);
   const [status,setStatus]=useState(""),[problem,setProblem]=useState(""),[busy,setBusy]=useState(false),[opening,setOpening]=useState(false);
   const [trends,setTrends]=useState([]),[trendStatus,setTrendStatus]=useState(""),[preference,setPreference]=useState(()=>readDiscovery(owner));

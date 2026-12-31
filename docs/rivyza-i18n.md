@@ -29,3 +29,11 @@ node scripts/test-live-domino.mjs
 node --test scripts/test-live-chess.mjs
 npm run build
 ```
+
+## Stage 2 checkpoint (2026-12-31)
+
+- Updated both staged catalogs to 1,558 canonical strings, including the new fan-club notifications, hidden posts, direct DJ LIVE, gift display names, and Amor y Amistad seasonal control.
+- Connected shared `uiText`/`uiCopy` helpers to the main UI dictionary, LIVE, participation, discovery, fan club, Studio, private calls, and other modules; converted 590 paired literal expressions through a catalog-aware AST pass. Date/number formatting now uses the locale definition in several components. The language chooser is driven by the existing enabled flags.
+- Browser bundles split Simplified Chinese (~83 KB uncompressed) and Hebrew (~104 KB uncompressed) into separate lazy chunks. Neither is in the initial ES/EN page manifest. Only the selected, enabled locale loads; both new locales remain disabled publicly.
+- 30 regression tests passed and Next.js production build completed with placeholder Supabase settings. No authenticated real-device verification has been performed. This checkpoint is not a claim that new locales are ready.
+- Next: propagate actual locale into gaming boards currently using a boolean, localize nested/dynamic templates, country/date/plural strings, all remaining hardcoded strings and branded display labels where appropriate. Verify Hebrew RTL with fixed spatial controls, test all authenticated workflows in both languages, then enable each language individually. Rebase onto current main before any production release. Never change gift identifiers, prices or payments.

@@ -1,4 +1,5 @@
 "use client";
+import {uiText,uiCopy,localeFormat,loadLocaleCatalog} from "./rivyzaLocale.mjs";
 import {useState,useEffect,useRef} from "react";
 import {User,ShieldCheck,EyeOff,RotateCcw} from "lucide-react";
 import {readDiscovery,writeDiscovery} from "./discovery.mjs";
@@ -7,7 +8,7 @@ const copy={
  es:{profile:"Ver perfil",report:"Reportar publicación",hide:"No me interesa",cancel:"Cancelar",hidden:"Publicación ocultada",undo:"Deshacer",title:"Publicaciones ocultas",desc:"Solo tú puedes ver esta lista. Al restaurar una publicación, podrá volver a aparecer. No se modifica a quién sigues.",restore:"Restaurar",empty:"No tienes publicaciones ocultas.",generic:"Publicación oculta",loading:"Cargando…",error:"No se pudo guardar el cambio. Intenta de nuevo.",retry:"Reintentar"},
  en:{profile:"View profile",report:"Report post",hide:"Not interested",cancel:"Cancel",hidden:"Post hidden",undo:"Undo",title:"Hidden posts",desc:"Only you can see this list. Restoring a post allows it to appear again. This does not change who you follow.",restore:"Restore",empty:"You have no hidden posts.",generic:"Hidden post",loading:"Loading…",error:"Could not save the change. Try again.",retry:"Retry"}
 };
-export function copyPostMore(lang){return copy[lang==="en"?"en":"es"];}
+export function copyPostMore(lang){return uiCopy(lang,copy.es,copy.en);}
 export async function listHidden(db,owner){
  const rows=[];
  for(let from=0;;from+=500){
@@ -65,7 +66,7 @@ export function usePostHides(db,owner){
 export function PostMoreSheet({post,lang,onClose,onProfile,onReport,onHide,onHiddenList,busy}){
  if(!post)return null;
  const T=copyPostMore(lang);
- return <div className="post-menu-backdrop" style={{zIndex:9999}} onClick={onClose}><div className="post-menu-sheet" role="dialog" aria-modal="true" aria-label={lang==="en"?"Post options":"Opciones de publicación"} onClick={e=>e.stopPropagation()}>
+ return <div className="post-menu-backdrop" style={{zIndex:9999}} onClick={onClose}><div className="post-menu-sheet" role="dialog" aria-modal="true" aria-label={uiText(lang,"Opciones de publicación","Post options")} onClick={e=>e.stopPropagation()}>
   <button type="button" onClick={onProfile}><User size={20}/>{T.profile}</button>
   <button type="button" onClick={onReport}><ShieldCheck size={20}/>{T.report}</button>
   <button type="button" disabled={busy} onClick={onHide}><EyeOff size={20}/>{T.hide}</button>
