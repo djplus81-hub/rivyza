@@ -9,7 +9,7 @@ const centered=new Set(['guitar','motorcycle','dolphin','dragon']);
 
 // This component stays mounted for the entire confirmed event. The visual is
 // never mounted before loop normalization, and positioning changes do not reload it.
-export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunning,onDone}) {
+export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunning,onDone,readyToPlay=true}) {
   const key=gift.animationKey||gift.id;
   const [asset,setAsset]=useState(null);
   const started=useRef(false),finished=useRef(false),timer=useRef(null),watchdog=useRef(null),doneRef=useRef(onDone);
@@ -35,11 +35,11 @@ export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunn
     return()=>{alive=false;ctrl.abort();clearTimeout(timer.current);clearTimeout(watchdog.current);if(objectUrl)URL.revokeObjectURL(objectUrl);};
   },[key]);
   function start(){
-    if(!asset||started.current||finished.current)return;
+    if(!readyToPlay||!asset||started.current||finished.current)return;
     started.current=true;clearTimeout(watchdog.current);
     timer.current=setTimeout(finish,asset.duration);
   }
-  if(!asset)return null;
+  if(!readyToPlay||!asset)return null;
   let show=visible,style;
   if(gift.type==='earthquake'){
     style={position:'fixed',inset:0,width:'100%',height:'100%',objectFit:'fill'};
