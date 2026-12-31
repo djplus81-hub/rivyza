@@ -241,6 +241,7 @@ export function ChessBoard({controller,identity,host,es,readonly=false}){
       {seated&&<button type="button" style={btn({color:"#ffcad9",borderColor:"#a75c7d"})} onClick={()=>{if(window.confirm(T.resignConfirm))controller.resign();}}>{T.resign}</button>}
       {host&&(g.result||(g.started&&!g.online.every(Boolean)))&&<button type="button" style={btn({borderColor:"#e7c17e",color:"#ffe1a1"})} onClick={()=>{if(g.result||window.confirm(T.restartConfirm))controller.restart();}}>{T.restart}</button>}
     </div>}
+    {!readonly&&<a href="/licenses/chess.js.txt" target="_blank" rel="noopener noreferrer" style={{display:"block",textAlign:"center",fontSize:9,color:"#bdb0d6",padding:"2px 0"}}>{es?"Licencia del motor de ajedrez":"Chess engine license"}</a>}
     {!readonly&&(controller.pending||controller.errorCode)&&<small role="status" style={{display:"block",padding:3,textAlign:"center",color:"#f4c6da"}}>{controller.pending?T.sending:(T[controller.errorCode]||controller.error)}</small>}
   </section>;
 }
