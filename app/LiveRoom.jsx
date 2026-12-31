@@ -16,7 +16,6 @@ import {extendedGift,extendedGiftAt,LIVE_GIFT_GRID} from './extendedLiveGifts.mj
 import ExtendedGiftPlayback from './ExtendedGiftPlayback';
 import LegacyGiftPlayback from './LegacyGiftPlayback';
 import {createLiveGiftAudio} from './liveGiftAudio.mjs';
-import useLiveGiftStart from './useLiveGiftStart';
 
 const CENTER_GIFT_FILES=Object.freeze({
  guitar:'Guitarra_Neon.webp', motorcycle:'Motocicleta.webp',
@@ -1775,18 +1774,17 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
   const [giftNoticeDoneKey,setGiftNoticeDoneKey]=useState(null);
   const giftPlaying=!!activeGiftKey&&giftPlaybackKey===activeGiftKey;
   const giftPrepared=!!activeGiftKey&&giftAssetReadyKey===activeGiftKey;
-  const giftSynchronized=useLiveGiftStart({room,hostId,gift:activeGift,prepared:giftPrepared});
-  const testGift=activeGift&&giftSynchronized&&giftNoticeDoneKey!==activeGiftKey?activeGift:null;
+  const testGift=activeGift&&giftPrepared&&giftNoticeDoneKey!==activeGiftKey?activeGift:null;
   const [pendingGiftCount,setPendingGiftCount]=useState(0);
   const giftSendingRef=useRef(false);
   // Only announce after the queue head's media is available locally.
   // The notice then has exactly two seconds before visual playback is enabled.
   useEffect(()=>{
-    if(!activeGiftKey||!giftSynchronized)return;
+    if(!activeGiftKey||!giftPrepared)return;
     const playTimer=setTimeout(()=>setGiftPlaybackKey(activeGiftKey),giftPreludeMs);
     const noticeTimer=setTimeout(()=>setGiftNoticeDoneKey(activeGiftKey),giftNoticeFadeAt+300);
     return()=>{clearTimeout(playTimer);clearTimeout(noticeTimer);};
-  },[activeGiftKey,giftSynchronized,giftPreludeMs,giftNoticeFadeAt]);
+  },[activeGiftKey,giftPrepared,giftPreludeMs,giftNoticeFadeAt]);
   const acceptTestGift=useCallback(event=>{
     if(!event?.id)return;
     if(['running','done'].includes(warxRef.current?.phase)){
