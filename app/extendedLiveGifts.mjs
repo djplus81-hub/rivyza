@@ -58,10 +58,19 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:54,type:'imperialtree',coins:2000,es:'Árbol de la Vida Imperial',en:'Imperial Tree of Life',articleEs:'un',articleEn:'an',icon:'Arbol_Vida_Imperial_Icono.png',file:'Arbol_Vida_Imperial_v2.webp',duration:12000,fullscreen:true,sound:'Arbol_Vida_Imperial_SFX.m4a',soundGain:0.55}
 ].map(Object.freeze));
 
+// Premium ceiling and planned tiers. Only fully implemented catalog entries are visible.
+export const MAX_LIVE_GIFT_COINS=10000;
+export const PREMIUM_PRICE_TIERS=Object.freeze([5500,6000,6500,7000,7500,8000,8500,9000,9500,10000]);
+const LEGACY_GIFT_COINS=Object.freeze([1,3,5,7,10,15,18,20,25,30,100,150,200,250,300,350,400]);
+export const LIVE_GIFT_GRID=Object.freeze([
+  ...LEGACY_GIFT_COINS.map((price,j)=>({price,j})),
+  ...EXTENDED_LIVE_GIFTS.filter(g=>g.coins<=MAX_LIVE_GIFT_COINS).map(g=>({price:g.coins,j:g.slot}))
+].sort((a,b)=>a.price-b.price||a.j-b.j).map(Object.freeze));
+
 const byType = new Map(EXTENDED_LIVE_GIFTS.map(g=>[g.type,g]));
 const bySlot = new Map(EXTENDED_LIVE_GIFTS.map(g=>[g.slot,g]));
 export const extendedGift = type=>byType.get(type);
 export const extendedGiftAt = slot=>bySlot.get(slot);
-export const extendedGiftAction = action=>typeof action==='string'&&action.startsWith('test_')?byType.get(action.slice(5)):undefined;
+export const extendedGiftAction = action=>{const gift=typeof action==='string'&&action.startsWith('test_')?byType.get(action.slice(5)):undefined;return gift&&gift.coins<=MAX_LIVE_GIFT_COINS?gift:undefined;};
 export const giftSound = gift=>gift?.coins>=1000&&typeof gift.sound==='string'&&/^[a-zA-Z0-9_-]+\.m4a$/.test(gift.sound)?{src:'/gifts/'+gift.sound,gain:Math.min(1,Math.max(0,Number.isFinite(gift.soundGain)?gift.soundGain:0.55))}:null;
 
