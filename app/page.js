@@ -186,7 +186,7 @@ function RivyzaChristmas({supabase,userId,own=false,lang}){
 .public-profile-shell:has(.rv-xmas-decor) .profile-hero:has(.rv-xmas-decor){padding-top:calc(82px + env(safe-area-inset-top,0px))!important;}
 .public-profile-shell:has(.rv-xmas-decor) .profile-content-tabs{top:calc(46px + env(safe-area-inset-top,0px))!important;}
 .rv-xmas-decor{position:absolute;top:0;left:0;width:100%;height:var(--rv-xmas-height,100%);pointer-events:none;overflow:hidden;z-index:1;border-radius:inherit;}
-.profile-hero:has(.rv-xmas-decor[data-season="love"])::before{background:#22050b;border-width:calc(var(--rv-xmas-unit,.32px)*270) calc(var(--rv-xmas-unit,.32px)*150) calc(var(--rv-xmas-unit,.32px)*335);border-image:url("/seasonal/love-friendship.webp") 270 150 335 150 fill stretch round;}
+.profile-hero:has(.rv-xmas-decor[data-season="love"])::before{background:#0c0949;border-width:calc(var(--rv-xmas-unit,.32px)*270) calc(var(--rv-xmas-unit,.32px)*150) calc(var(--rv-xmas-unit,.32px)*335);border-image:url("/seasonal/love-friendship.webp?v=2") 270 150 335 150 fill stretch round;}
 .rv-love-heart{position:absolute;bottom:-25px;opacity:.65;text-shadow:0 0 7px #ff448e,0 0 14px #ff6fa9;animation:rv-love-rise ease-in-out infinite;}
 @keyframes rv-love-rise{0%{bottom:-25px;opacity:0;transform:translateX(0) rotate(-12deg) scale(.65)}15%{opacity:.65}60%{transform:translateX(13px) rotate(12deg) scale(1)}85%{opacity:.65}100%{bottom:105%;opacity:0;transform:translateX(-10px) rotate(-8deg) scale(.7)}}
 @media(prefers-reduced-motion:reduce){.rv-love-heart{animation:none;bottom:25%;}}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import test from 'node:test';import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('owner club appears below Edit Profile and above RIVYZA Studio',()=>{
- const s=read('app/page.js'),edit=s.indexOf('className="edit-profile-main-btn" onClick={()=>setView("profile")}'),club=s.indexOf('creatorId={user?.id} lang={appLanguage} privateAccount={privateAccount}'),studio=s.indexOf('>RIVYZA Studio</button>');
+ const s=read('app/page.js'),edit=s.search(/className="edit-profile-main-btn"(?: data-rv-christmas-end)? onClick=\{\(\)=>setView\("profile"\)\}/),club=s.indexOf('creatorId={user?.id} lang={appLanguage} privateAccount={privateAccount}'),studio=s.indexOf('>RIVYZA Studio</button>');
  assert.ok(edit>=0&&edit<club&&club<studio);
 });
 test('host connection triggers verified announcement and retries, server restricts host and target notice recipient',()=>{
