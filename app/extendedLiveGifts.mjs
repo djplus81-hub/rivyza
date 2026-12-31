@@ -58,6 +58,7 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:71,type:'imperialrubyheart',coins:5500,es:'Corazón Imperial de Rubí',en:'Imperial Ruby Heart',articleEs:'un',articleEn:'an',icon:'Corazon_Imperial_Rubi_icon.png',file:'Corazon_Imperial_Rubi.webp',duration:10000,fullscreen:true,sound:'Corazon_Imperial_Rubi_SFX.m4a',soundGain:0.65},
   {slot:72,type:'imperialharrier',coins:6000,es:'Harrier Imperial',en:'Imperial Harrier',articleEs:'un',articleEn:'an',icon:'Harrier_Imperial_icon.png',file:'Harrier_Imperial_v2.webp',duration:10000,fullscreen:true,sound:'Harrier_Imperial_SFX.m4a',soundGain:0.65},
   {slot:73,type:'imperialfireroses',coins:6500,es:'Jardín Imperial de Rosas de Fuego',en:'Imperial Garden of Fire Roses',articleEs:'un',articleEn:'an',icon:'Jardin_Imperial_Rosas_Fuego_icon.png',file:'Jardin_Imperial_Rosas_Fuego.webp',duration:10000,fullscreen:true,sound:'Jardin_Imperial_Rosas_Fuego_SFX.m4a',soundGain:0.65},
+  {slot:74,type:'libertygate',coins:2001,es:'Puerta de la Libertad',en:'Gate of Freedom',articleEs:'una',articleEn:'a',icon:'Puerta_Libertad_icon.png',file:'Puerta_Libertad.webp',duration:10000,fullscreen:true,sound:'Puerta_Libertad_SFX.m4a',soundGain:0.65},
   {slot:54,type:'imperialtree',coins:2000,es:'Árbol de la Vida Imperial',en:'Imperial Tree of Life',articleEs:'un',articleEn:'an',icon:'Arbol_Vida_Imperial_Icono.png',file:'Arbol_Vida_Imperial_v2.webp',duration:12000,fullscreen:true,sound:'Arbol_Vida_Imperial_SFX.m4a',soundGain:0.55}
 ].map(Object.freeze));
 
