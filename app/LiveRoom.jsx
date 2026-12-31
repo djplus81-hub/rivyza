@@ -2673,6 +2673,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
   const [requestStatus, setRequestStatus] = useState(null);
   const [connectionKey, setConnectionKey] = useState(0);
   const [roomId, setRoomId] = useState(initialRoomId);
+  const [liveCategory,setLiveCategory]=useState('normal');
   const welcomeVisit = useRef(false);
   const privateVisitId = useRef(null);
   if (!privateVisitId.current) privateVisitId.current = crypto.randomUUID();
@@ -2787,7 +2788,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
     if (busy) return;
     setBusy(true); setError('');
     try {
-      const result = await api('start', { title: 'LIVE' });
+      const result = await api('start', { title: liveCategory==='dj'?'DJ LIVE':'LIVE',category:liveCategory });
       setRoomId(result.roomId);
 
     } catch (e) { setError(e.message); }
@@ -3110,7 +3111,12 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
         <label style={{display:'flex',alignItems:'center',gap:8,marginTop:9,fontSize:13}}><input type="checkbox" checked={welcomeEnabled} onChange={e=>saveWelcome(welcomeMessage,e.target.checked)}/> {lang==="en"?"Enable private welcome for each viewer":"Activar bienvenida privada para cada espectador"}</label>
         <small style={{display:'block',opacity:.75,marginTop:6}}>{lang==="en"?"The viewer's name will be added automatically at the end. Only that viewer will see the message in chat.":"Se agregará automáticamente el nombre del espectador al final. Solo él verá el mensaje en su chat."}</small>
       </div>
-      <button type="button" className="rivyza-live-start" disabled={busy} onClick={start}>{busy ? 'Conectando…' : '🔴 Iniciar mi LIVE'}</button>
+      <fieldset style={{border:'1px solid #5b4274',borderRadius:14,padding:12,margin:'12px 0',color:'#fff',minWidth:0}}><legend style={{fontWeight:800,padding:'0 8px'}}>{lang==='en'?'LIVE category':'Categoría del LIVE'}</legend>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+          {[['normal','🎥',lang==='en'?'Normal LIVE':'LIVE normal'],['dj','🎧',lang==='en'?'Stream as DJ':'Transmitir como DJ']].map(([value,icon,label])=><button key={value} type="button" aria-pressed={liveCategory===value} disabled={busy} onClick={()=>setLiveCategory(value)} style={{display:'grid',gap:7,justifyItems:'center',padding:'12px 6px',borderRadius:12,fontWeight:700,fontSize:13,color:'#fff',border:liveCategory===value?'2px solid #80e9f8':'1px solid #644f83',background:liveCategory===value?'linear-gradient(130deg,#3d2f81,#8d2459)':'#241a34'}}><span style={{fontSize:24}}>{icon}</span>{label}</button>)}
+        </div><small style={{display:'block',marginTop:8,color:'#d2c3e7'}}>{lang==='en'?'Choose DJ to appear in DJ LIVE. All active streams may be featured by Tap Tap.':'Elige DJ para aparecer en DJ LIVE. Los LIVE activos se destacan según su Tap Tap.'}</small>
+      </fieldset>
+      <button type="button" className="rivyza-live-start" disabled={busy} onClick={start}>{busy ? (lang==='en'?'Connecting…':'Conectando…') : (lang==='en'?'🔴 Start my LIVE':'🔴 Iniciar mi LIVE')}</button>
     </section> : <section className="rivyza-live-stage">
       {session ? <LiveKitRoom key={`${roomId}-${session.joinEpoch||0}-${connectionKey}`} token={session.token} serverUrl={session.serverUrl}
         onDisconnected={async reason => {

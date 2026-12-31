@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { AccessToken, RoomServiceClient, IngressClient } from 'livekit-server-sdk';
 import { cleanupAbsentHosts } from './cleanup-hosts';
 import { extendedGiftAction } from '../../extendedLiveGifts.mjs';
+import {validLiveCategory,rankActiveLives,visibleLiveHosts} from '../../liveDiscoveryRanking.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -219,10 +220,10 @@ export async function GET(req) {
       return json({ requests: data || [] });
     }
     await cleanupAbsentHosts(db);
-    const { data, error } = await db.from('rivyza_live_rooms')
-      .select('id,host_id,title,created_at').eq('status', 'live')
-      .order('created_at', { ascending: false }).limit(50);
-    if (error) throw error;
+    // Rank by the authoritative current-session Tap Tap aggregate, not gifts,
+    // cached client values, historical totals, or fabricated viewer counts.
+    const {data,error}=await db.rpc('rivyza_ranked_active_rooms',{p_viewer:auth.user.id,p_limit:200});
+    if(error)throw error;
     const {data:obs,error:oe}=await db.from('rivyza_obs_test_sessions').select('host_id,room_name,orientation').eq('enabled',true);
     if(oe)console.warn('OBS discovery unavailable',oe.code);
     const activeObs=(await Promise.all((obs||[]).map(async s=>{
@@ -230,8 +231,24 @@ export async function GET(req) {
       return members.some(p=>p.identity===`obs-${s.host_id}`&&p.tracks?.length)?{id:`obs-${s.host_id}`,host_id:s.host_id,title:'RIVYZA Studio OBS',obs:true,orientation:s.orientation}:null;
     }))).filter(Boolean);
     const combined=[...(data||[]),...activeObs.filter(s=>!(data||[]).some(r=>r.host_id===s.host_id))];
-    const {data:blocked,error:be}=await db.from('rivyza_live_blocks').select('host_id').eq('user_id',auth.user.id);if(be)throw be;
-    const visible=combined.filter(r=>!(blocked||[]).some(b=>b.host_id===r.host_id));
+    const candidateIds=[...new Set(combined.map(r=>r.host_id))];
+    // Normal rooms are already server-filtered by the RPC. Apply the same
+    // privacy policy to OBS sessions before they enter the discovery list.
+    let allowed=new Set(candidateIds);
+    if(candidateIds.length){
+      const uid=auth.user.id;
+      const [lb,bo,bi,pp,fo,fi]=await Promise.all([
+        db.from('rivyza_live_blocks').select('host_id').eq('user_id',uid).in('host_id',candidateIds),
+        db.from('rivyza_user_blocks').select('blocked_id').eq('blocker_id',uid).in('blocked_id',candidateIds),
+        db.from('rivyza_user_blocks').select('blocker_id').eq('blocked_id',uid).in('blocker_id',candidateIds),
+        db.from('rivyza_account_preferences').select('user_id,is_private').in('user_id',candidateIds),
+        db.from('follows').select('following_id').eq('follower_id',uid).in('following_id',candidateIds),
+        db.from('follows').select('follower_id').eq('following_id',uid).in('follower_id',candidateIds)
+      ]);
+      const failed=[lb,bo,bi,pp,fo,fi].find(x=>x.error);if(failed)throw failed.error;
+      allowed=visibleLiveHosts(candidateIds,uid,{liveBlocked:lb.data||[],blockedOut:bo.data||[],blockedIn:bi.data||[],privatePrefs:pp.data||[],following:fo.data||[],followers:fi.data||[]});
+    }
+    const visible=rankActiveLives(combined.filter(r=>allowed.has(r.host_id)));
     const ids = [...new Set(visible.map(r => r.host_id))];
     let profiles = [];
     if (ids.length) {
@@ -339,6 +356,8 @@ export async function POST(req) {
       return json({state:state.phase==='cancelled'?null:state});
     }
     if (input.action === 'start') {
+      const category=validLiveCategory(input.category);
+      if(!category)return json({error:'Categoría LIVE inválida'},400);
       await cleanupAbsentHosts(db);
       // OBS enabled is a reservation, not proof of an active RTMP signal.
       const {data:obs,error:obsError}=await db.from('rivyza_obs_test_sessions')
@@ -380,7 +399,7 @@ export async function POST(req) {
       if (existingError) throw existingError;
       if (existing) return json({ roomId: existing.id, resumed: true });
       const { data, error } = await db.from('rivyza_live_rooms')
-        .insert({ host_id: uid, title: String(input.title || 'RIVYZA LIVE').slice(0, 80) })
+        .insert({ host_id: uid, title: String(input.title || 'RIVYZA LIVE').slice(0, 80), category })
         .select('id').single();
       if (error) throw error;
       return json({ roomId: data.id });

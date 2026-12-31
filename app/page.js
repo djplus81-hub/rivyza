@@ -7,6 +7,7 @@ import {useEffect,useMemo,useState,useCallback,useRef,useId} from "react";
 import {createClient} from "@supabase/supabase-js";
 import Cropper from "react-easy-crop";
 import LiveRoom from "./LiveRoom";
+import {LiveRankingStrip,DjLiveDirectory} from "./LiveDiscoveryRanking";
 import DiscoverySearch from "./DiscoverySearch";
 import {readDiscovery,rememberDiscovery,rankDiscovery,discoveryEligible,hasPersonalSignals} from "./discovery.mjs";
 import RivyzaCreatorStudio from "./RivyzaCreatorStudio";
@@ -621,6 +622,8 @@ function HomePageContent(){
   const unreadSocial=socialNotices.filter(n=>!n.read_at).length;
   // Moderación: las acciones reales se autorizan en funciones SQL, nunca por este botón.
   const [adminOwner,setAdminOwner]=useState(false);
+  const [directoryOwnerId,setDirectoryOwnerId]=useState(null);
+  const canCommunity=adminOwner&&directoryOwnerId===user?.id;
   const [adminPanel,setAdminPanel]=useState(false);
   const [adminTarget,setAdminTarget]=useState(null);
   const [adminStrikes,setAdminStrikes]=useState([]);
@@ -672,8 +675,8 @@ function HomePageContent(){
   async function adminOpen(target){setAdminError("");setAdminTarget(target);setAdminPanel(true);setAdminInbox(false);try{await adminRefresh(target);}catch(e){setAdminError(e.message||"Error cargando moderación");}}
   async function adminDo(fn,args){setAdminBusy(true);setAdminError("");try{await adminRpc(fn,args);if(adminInbox){const cases=await adminRpc("rivyza_admin_cases",{});setAdminCases(cases||[]);}else await adminRefresh();setAdminReason("");setAdminReply("");}catch(e){setAdminError(e.message||"No se pudo completar");}finally{setAdminBusy(false);}}
   async function adminOpenInbox(){setAdminError("");setAdminTarget(null);setAdminPanel(true);setAdminInbox(true);try{const rows=await adminRpc("rivyza_admin_cases",{});setAdminCases(rows||[]);try{setAdminSuspended(await adminRpc("rivyza_admin_suspended_live"));}catch(e){setAdminSuspended([]);}}catch(e){setAdminError(e.message||"No se pudo cargar la bandeja");}}
-  useEffect(()=>{if(!supabase||!user?.id){setAdminOwner(false);return;}let live=true;
-    supabase.rpc("rivyza_is_owner").then(({data,error})=>{if(live)setAdminOwner(!error&&data===true);});
+  useEffect(()=>{setAdminOwner(false);setDirectoryOwnerId(null);if(!supabase||!user?.id)return;let live=true;
+    supabase.rpc("rivyza_is_owner").then(({data,error})=>{if(live){const allowed=!error&&data===true;setAdminOwner(allowed);setDirectoryOwnerId(allowed?user.id:null);}});
     return()=>{live=false;};
   },[supabase,user?.id]);
   useEffect(()=>{if(!supabase||!user?.id)return;let live=true;
@@ -861,6 +864,9 @@ function HomePageContent(){
   const [connectionsTab,setConnectionsTab]=useState("mine");
   const [communityRows,setCommunityRows]=useState([]);
   const [communityLoading,setCommunityLoading]=useState(false);
+  const communityOwnerRef=useRef(null);
+  communityOwnerRef.current=canCommunity?user?.id:null;
+  useEffect(()=>{if(!canCommunity){setCommunityRows([]);setCommunityLoading(false);setConnectionsTab(v=>v==="all"?"mine":v);}},[canCommunity,user?.id]);
   const [socialListRows,setSocialListRows]=useState([]);
   const [socialListLoading,setSocialListLoading]=useState(false);
   const [feedTab,setFeedTab]=useState("forYou");
@@ -1774,33 +1780,34 @@ async function applyPostCrop(){
     loadFollowCounts(user.id,{own:true});
   }
   async function loadCommunity(){
-    if(!supabase||!user?.id)return;
+    if(!supabase||!user?.id||!canCommunity)return;
+    const owner=user.id;
     setCommunityLoading(true);
     try{
-      // Cargar todas las cuentas por páginas, sin límite fijo de 500 usuarios.
-      const people=[];
-      const pageSize=500;
-      for(let from=0;;from+=pageSize){
-        const {data,error}=await supabase.from("profiles")
-          .select("id,username,display_name,avatar_url,bio")
-          .order("created_at",{ascending:false})
-          .range(from,from+pageSize-1);
-        if(error)throw error;
-        people.push(...(data||[]));
-        if(!data||data.length<pageSize)break;
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!session||session.user.id!==owner||communityOwnerRef.current!==owner)return;
+      const people=[];let offset=0;
+      // The full directory is now checked by a server endpoint against the
+      // existing single owner role on every page. It is not loaded for viewers.
+      while(offset!==null){
+        const res=await fetch("/api/community-directory?offset="+offset,{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
+        if(!res.ok)throw Error("No autorizado");
+        const page=await res.json();
+        if(communityOwnerRef.current!==owner)return;
+        people.push(...(page.people||[]));offset=page.nextOffset;
       }
       const [{data:out,error:oe},{data:incoming,error:ie}]=await Promise.all([
-        supabase.from("follows").select("following_id").eq("follower_id",user.id),
-        supabase.from("follows").select("follower_id").eq("following_id",user.id)
+        supabase.from("follows").select("following_id").eq("follower_id",owner),
+        supabase.from("follows").select("follower_id").eq("following_id",owner)
       ]);
       if(oe||ie)throw oe||ie;
-      const outIds=new Set((out||[]).map(x=>x.following_id));
-      const inIds=new Set((incoming||[]).map(x=>x.follower_id));
-      setCommunityRows(people.filter(p=>p.id!==user.id).map(p=>({...p,i_follow:outIds.has(p.id),follows_me:inIds.has(p.id)})));
-    }catch(e){console.error("Community directory error:",e);setCommunityRows([]);}
-    finally{setCommunityLoading(false);}
+      if(communityOwnerRef.current!==owner)return;
+      const outIds=new Set((out||[]).map(x=>x.following_id)),inIds=new Set((incoming||[]).map(x=>x.follower_id));
+      setCommunityRows(people.filter(p=>p.id!==owner).map(p=>({...p,i_follow:outIds.has(p.id),follows_me:inIds.has(p.id)})));
+    }catch(e){if(communityOwnerRef.current===owner)setCommunityRows([]);}
+    finally{if(communityOwnerRef.current===owner)setCommunityLoading(false);}
   }
-  function openConnections(){setConnectionsSearch("");setConnectionsTab("mine");setView("connections");loadConnections();loadCommunity();}
+  function openConnections(){setConnectionsSearch("");setConnectionsTab("mine");setView("connections");loadConnections();}
 
   useEffect(()=>{
     if(!supabase||!user?.id)return;
@@ -5486,15 +5493,16 @@ async function applyPostCrop(){
   }
 
   if(view==="connections"){
-    const matches=(connectionsTab==="mine"?connectionsRows:communityRows).filter(p=>(`${p.display_name||""} ${p.username||""}`).toLowerCase().includes(connectionsSearch.toLowerCase()));
+    const activeConnectionsTab=connectionsTab==="all"&&!canCommunity?"mine":connectionsTab;
+    const matches=(activeConnectionsTab==="mine"?connectionsRows:activeConnectionsTab==="all"&&canCommunity?communityRows:[]).filter(p=>(`${p.display_name||""} ${p.username||""}`).toLowerCase().includes(connectionsSearch.toLowerCase()));
     return <main className="feed-shell connections-screen" style={{display:"flex",flexDirection:"column",height:"100dvh",minHeight:"100dvh",overflow:"hidden",paddingBottom:0}}>
       <header className="connections-header"><button type="button" onClick={()=>{setView("home");changeFeedTab("forYou");}} aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button><h1>{t("Comunidad")}</h1><span></span></header>
-      <div className="rivyza-community-tabs"><button type="button" className={connectionsTab==="mine"?"active":""} onClick={()=>setConnectionsTab("mine")}>{t("Conexiones")}</button><button type="button" className={connectionsTab==="all"?"active":""} onClick={()=>{setConnectionsTab("all");loadCommunity();}}>{t("Todos los usuarios")}</button></div>
-      <div className="connections-search"><Search size={18}/><input value={connectionsSearch} onChange={e=>setConnectionsSearch(e.target.value)} placeholder={connectionsTab==="mine"?"Buscar conexiones":"Buscar usuarios registrados"} aria-label={t("Buscar usuarios")}/></div>
-      <p className="connections-hint">{connectionsTab==="mine"?"Amigos, personas que sigues y personas que te siguen.":"Cuentas registradas en RIVYZA · el punto verde indica quién está en línea."}</p>
-      <section className="connections-list" style={{flex:"1 1 auto",minHeight:0,overflowY:"auto",overscrollBehavior:"contain",WebkitOverflowScrolling:"touch",paddingBottom:"110px"}}>
-        {(connectionsTab==="mine"?connectionsLoading:communityLoading)&&<p className="connections-empty">Cargando usuarios…</p>}
-        {!(connectionsTab==="mine"?connectionsLoading:communityLoading)&&!matches.length&&<p className="connections-empty">No hay usuarios para mostrar.</p>}
+      <div className="rivyza-community-tabs"><button type="button" className={activeConnectionsTab==="mine"?"active":""} onClick={()=>{setConnectionsTab("mine");setConnectionsSearch("");}}>{t("Conexiones")}</button><button type="button" className={activeConnectionsTab==="dj"?"active":""} onClick={()=>{setConnectionsTab("dj");setConnectionsSearch("");}}>🎧 DJ LIVE</button>{canCommunity&&<button type="button" className={activeConnectionsTab==="all"?"active":""} onClick={()=>{setConnectionsTab("all");setConnectionsSearch("");loadCommunity();}}>{t("Comunidad")} 🔒</button>}</div>
+      <div className="connections-search"><Search size={18}/><input value={connectionsSearch} onChange={e=>setConnectionsSearch(e.target.value)} placeholder={activeConnectionsTab==="dj"?(appLanguage==="en"?"Search DJs":"Buscar DJs"):activeConnectionsTab==="mine"?(appLanguage==="en"?"Search connections":"Buscar conexiones"):(appLanguage==="en"?"Search registered users":"Buscar usuarios registrados")} aria-label={t("Buscar usuarios")}/></div>
+      {activeConnectionsTab!=="dj"&&<p className="connections-hint">{activeConnectionsTab==="mine"?(appLanguage==="en"?"Friends, accounts you follow and followers.":"Amigos, personas que sigues y personas que te siguen."):(appLanguage==="en"?"Private administrator directory.":"Directorio privado del administrador.")}</p>}
+      {activeConnectionsTab==="dj"?<DjLiveDirectory rooms={discoverLiveRooms} query={connectionsSearch} lang={appLanguage} viewer={user?.id} onEnter={enterLiveById}/>:<section className="connections-list" style={{flex:"1 1 auto",minHeight:0,overflowY:"auto",overscrollBehavior:"contain",WebkitOverflowScrolling:"touch",paddingBottom:"110px"}}>
+        {(activeConnectionsTab==="mine"?connectionsLoading:communityLoading)&&<p className="connections-empty">{appLanguage==="en"?"Loading users…":"Cargando usuarios…"}</p>}
+        {!(activeConnectionsTab==="mine"?connectionsLoading:communityLoading)&&!matches.length&&<p className="connections-empty">{appLanguage==="en"?"No users to show.":"No hay usuarios para mostrar."}</p>}
         {matches.map(person=><div className="connections-person" key={person.id}>
           <button type="button" className="connections-identity" onClick={()=>openUserProfile(person)}>
             <span className="rivyza-presence-avatar">{person.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:<span className="connections-fallback">{(person.display_name||person.username||"R").slice(0,1).toUpperCase()}</span>}{onlineDot(person.id)}</span>
@@ -5502,7 +5510,7 @@ async function applyPostCrop(){
           </button>
           {person.i_follow&&person.follows_me?<span className="connections-friends">{t("Amigos")}</span>:person.i_follow?<span className="connections-following">{t("Siguiendo")}</span>:<div className="connections-follow-back">{person.follows_me&&<small>{t("Te sigue")}</small>}<button type="button" onClick={()=>followFromConnections(person)}>{t("Seguir")}</button></div>}
         </div>)}
-      </section>
+      </section>}
       <nav className="bottom-nav"><button onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button><button onClick={()=>{setView("friends");changeFeedTab("friends");}}><AmigosIcon/><span>{t("Amigos")}</span></button><button className="plus-btn" onClick={()=>{setView("home");setUploadOpen(true);setUploadType("photo");setCameraMode("photo");resetUpload();}}><Plus/></button><button onClick={openSocialAlerts}><Bell/><span>{t("Alertas")}</span>{totalAlertUnread>0&&<b className="social-badge">{totalAlertUnread>99?"99+":totalAlertUnread}</b>}</button><button onClick={()=>{setViewedProfile(null);setView("publicProfile");}}><User/><span>{t("Perfil")}</span></button></nav>
     </main>;
   }
@@ -5793,6 +5801,7 @@ async function applyPostCrop(){
       <button className="icon-btn" onClick={()=>setPeopleSearchOpen(true)} aria-label={appLanguage==="en"?"Discover people, videos and hashtags":"Descubrir personas, videos y hashtags"}><Search size={23}/></button>
     </header>
 
+    {feedTab==="forYou"&&<LiveRankingStrip rooms={discoverLiveRooms} viewer={user?.id} lang={appLanguage} onEnter={enterLiveById}/>}
     <section className="video-feed home-real-feed" onScroll={async e=>{const el=e.currentTarget;if(feedTab!=="forYou"||!feedHasMore||feedLoading||feedMoreBusy.current||el.scrollHeight-el.scrollTop-el.clientHeight>el.clientHeight*2)return;feedMoreBusy.current=true;try{await loadHomeFeed("forYou",true);}finally{feedMoreBusy.current=false;}}}>
       {newFeedPostsAvailable && <button type="button" className="feed-new-posts-banner" onClick={()=>{loadHomeFeed(feedTab);document.querySelector(".feed-shell > .home-real-feed")?.scrollTo({top:0,behavior:"smooth"});}}>↑ Nuevas publicaciones</button>}
       {feedLoading && !feedPosts.length && (
