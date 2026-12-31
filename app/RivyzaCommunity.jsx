@@ -9,7 +9,7 @@ const label=(lang,es,en)=>lang==="en"?en:es;
 
 /** Free memberships, never charges or recurring payments. Owner creation is explicit. */
 export function FanClub({supabase,userId,creatorId,lang="es",blocked=false,privateAccount=false}) {
-  const [club,setClub]=useState(false),[member,setMember]=useState(false),[count,setCount]=useState(0);
+  const [club,setClub]=useState(false),[member,setMember]=useState(false),[count,setCount]=useState(0),[notifyLive,setNotifyLive]=useState(true);
   const [busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState("");
   const own=!!userId && userId===creatorId;
   const refresh=useCallback(async()=>{
@@ -18,15 +18,15 @@ export function FanClub({supabase,userId,creatorId,lang="es",blocked=false,priva
     if(q.error)throw q.error;
     const membership=own
       ? await supabase.from("rivyza_fan_memberships").select("creator_id",{head:true,count:"exact"}).eq("creator_id",creatorId)
-      : await supabase.from("rivyza_fan_memberships").select("creator_id").eq("creator_id",creatorId).eq("member_id",userId).maybeSingle();
+      : await supabase.from("rivyza_fan_memberships").select("creator_id,notify_live").eq("creator_id",creatorId).eq("member_id",userId).maybeSingle();
     if(membership.error)throw membership.error;
-    return {club:!!q.data,member:!own&&!!membership.data,count:own?membership.count||0:0};
+    return {club:!!q.data,member:!own&&!!membership.data,count:own?membership.count||0:0,notifyLive:membership.data?.notify_live!==false};
   },[supabase,userId,creatorId,own,blocked]);
   useEffect(()=>{
     let active=true;
-    setLoaded(false);setClub(false);setMember(false);setError("");setCount(0);
+    setLoaded(false);setClub(false);setMember(false);setError("");setCount(0);setNotifyLive(true);
     if(!supabase||!userId||!creatorId||blocked)return;
-    refresh().then(r=>{if(active&&r){setClub(r.club);setMember(r.member);setCount(r.count);setLoaded(true);}}).catch(()=>{if(active)setLoaded(false);});
+    refresh().then(r=>{if(active&&r){setClub(r.club);setMember(r.member);setCount(r.count);setNotifyLive(r.notifyLive);setLoaded(true);}}).catch(()=>{if(active)setLoaded(false);});
     return ()=>{active=false;};
   },[refresh,supabase,userId,creatorId,blocked]);
   async function toggle(){
@@ -42,9 +42,17 @@ export function FanClub({supabase,userId,creatorId,lang="es",blocked=false,priva
         ? await supabase.from("rivyza_fan_memberships").delete().eq("creator_id",creatorId).eq("member_id",userId)
         : await supabase.from("rivyza_fan_memberships").insert({creator_id:creatorId,member_id:userId});
       if(result.error)throw result.error;
-      const r=await refresh();if(r){setClub(r.club);setMember(r.member);setCount(r.count);}
+      const r=await refresh();if(r){setClub(r.club);setMember(r.member);setCount(r.count);setNotifyLive(r.notifyLive);}
     } catch(e) {setError(label(lang,"No se pudo actualizar el club. Revisa tu conexión o los permisos.","Couldn't update the club. Check your connection or permissions."));}
     finally {setBusy(false);}
+  }
+  async function toggleNotice(){
+    if(busy||!loaded||!member||own||blocked)return;
+    setBusy(true);setError("");
+    try{const next=!notifyLive;
+      const {data,error:e}=await supabase.from("rivyza_fan_memberships").update({notify_live:next}).eq("creator_id",creatorId).eq("member_id",userId).select("notify_live").single();
+      if(e)throw e;setNotifyLive(data.notify_live===true);
+    }catch{setError(label(lang,"No se pudieron cambiar los avisos.","Could not change notifications."));}finally{setBusy(false);}
   }
   if(!loaded||blocked||(!own&&!club&&!member))return null;
   return <section style={panelStyle} aria-label={label(lang,"Club de fans","Fan club")}>
@@ -56,7 +64,8 @@ export function FanClub({supabase,userId,creatorId,lang="es",blocked=false,priva
       {busy?"…":own?(club?label(lang,"Cerrar club","Close club"):label(lang,"Crear club gratis","Create free club")):(member?label(lang,"Salir del club","Leave club"):label(lang,"Unirme gratis","Join for free"))}
     </button>
     {own&&!club&&privateAccount&&<small>{label(lang,"El club requiere una cuenta pública.","A public account is required.")}</small>}
-    <small style={{display:"block",width:"100%",color:"#bfb4d1"}}>{label(lang,"Membresía gratuita, sin cobros.","Free membership, no charges.")}</small>
+    {!own&&member&&<button type="button" role="switch" aria-checked={notifyLive} onClick={toggleNotice} disabled={busy} style={{...buttonStyle,width:"100%",justifyContent:"space-between",fontSize:12,background:"#251b38"}}><span>🔔 {label(lang,"Avisos de LIVE del club","Club LIVE notifications")}</span><strong style={{color:notifyLive?"#6ce5a6":"#bfb4d1"}}>{notifyLive?label(lang,"Activados","On"):label(lang,"Desactivados","Off")}</strong></button>}
+    <small style={{display:"block",width:"100%",color:"#bfb4d1"}}>{label(lang,"Membresía gratuita, sin cobros.","Free membership, no charges.")} {own?label(lang,"Tus fans reciben avisos al iniciar LIVE.","Fans receive a notification when your LIVE starts."):label(lang,"Recibe avisos de LIVE dentro de RIVYZA.","Receive LIVE alerts inside RIVYZA.")}</small>
     {error&&<small role="alert" style={{color:"#ff9eb4"}}>{error}</small>}
   </section>;
 }

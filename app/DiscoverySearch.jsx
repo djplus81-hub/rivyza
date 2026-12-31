@@ -14,8 +14,8 @@ const copy={
     invalidTag:"Escribe un hashtag válido: letras, números y guiones bajos.",failed:"No se pudo completar la búsqueda. Intenta de nuevo.",
     unavailable:"Esta publicación ya no está disponible.",trend:"Hashtags recientes",trendNote:"Frecuencia en una muestra de hasta 200 publicaciones públicas de los últimos 7 días.",
     noTrend:"Todavía no hay hashtags recientes.",personalize:"Personalizar Para ti",
-    privacy:"Opcional. Usa solo los Me gusta, favoritos y «No me interesa» que eliges aquí, en este navegador. Si lo desactivas, vuelves al orden por fecha.",
-    byDate:"Orden por fecha",personalized:"Personalizado",reset:"Restablecer preferencias y publicaciones ocultas",saveFailed:"No se pudo guardar la preferencia en este navegador.",resetDone:"Preferencias restablecidas.",
+    privacy:"Opcional. Usa solo los Me gusta y favoritos que eliges aquí, en este navegador. Si lo desactivas, vuelves al orden por fecha.",
+    byDate:"Orden por fecha",personalized:"Personalizado",reset:"Restablecer preferencias",saveFailed:"No se pudo guardar la preferencia en este navegador.",resetDone:"Preferencias restablecidas.",
     volume:"publicaciones",one:"publicación",photo:"Foto",video:"Video",from:"de",hint:"Busca contenido por tema o explora hashtags.",
   },
   en:{
@@ -25,8 +25,8 @@ const copy={
     invalidTag:"Enter a valid hashtag: letters, numbers and underscores.",failed:"Search could not be completed. Try again.",
     unavailable:"This post is no longer available.",trend:"Recent hashtags",trendNote:"Frequency in a sample of up to 200 public posts from the last 7 days.",
     noTrend:"No recent hashtags yet.",personalize:"Personalize For You",
-    privacy:"Optional. Uses only your explicit likes, favorites and Not interested choices, on this browser. If disabled, posts are sorted by date.",
-    byDate:"By date",personalized:"Personalized",reset:"Reset preferences and hidden posts",saveFailed:"This browser could not save your preference.",resetDone:"Preferences reset.",
+    privacy:"Optional. Uses only your explicit likes and favorites, on this browser. If disabled, posts are sorted by date.",
+    byDate:"By date",personalized:"Personalized",reset:"Reset preferences",saveFailed:"This browser could not save your preference.",resetDone:"Preferences reset.",
     volume:"posts",one:"post",photo:"Photo",video:"Video",from:"by",hint:"Search by topic or explore hashtags.",
   },
 };

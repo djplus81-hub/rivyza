@@ -31,7 +31,7 @@ export function choosePersonalization(owner,enabled,storage=browserStorage()){
   return writeDiscovery(owner,next,storage)?next:null;
 }
 export function clearDiscovery(owner,storage=browserStorage()){
-  const next=defaultDiscovery();
+  const next={...defaultDiscovery(),signals:readDiscovery(owner,storage).signals.filter(s=>s.hidden).map(s=>({...s,liked:false,saved:false,tags:[]}))};
   return writeDiscovery(owner,next,storage)?next:null;
 }
 export function rememberDiscovery(owner,post,kind,active=true,storage=browserStorage()){
@@ -47,7 +47,7 @@ export function rememberDiscovery(owner,post,kind,active=true,storage=browserSto
   return writeDiscovery(owner,{...state,signals:next},storage);
 }
 export function hiddenPosts(state){return new Set((state?.signals||[]).filter(s=>s.hidden).map(s=>s.id));}
-export function hasPersonalSignals(state){return !!state?.personalized&&(state.signals||[]).some(s=>s.liked||s.saved||s.hidden);}
+export function hasPersonalSignals(state){return !!state?.personalized&&(state.signals||[]).some(s=>s.liked||s.saved);}
 export function discoveryEligible(rows,state,blocked=[]){
   const hidden=hiddenPosts(state),blockedSet=new Set(blocked);
   return (rows||[]).filter(p=>p?.id&&p?.visibility==="public"&&!blockedSet.has(p.user_id)&&!hidden.has(p.id));
@@ -58,7 +58,7 @@ export function rankDiscovery(rows,state,blocked=[],now=Date.now()){
   const authors=new Map(),tags=new Map();
   for(const s of state.signals){
     const age=Math.max(0,(now-s.updated)/86400000),decay=1/(1+age/30);
-    const weight=(s.liked?2:0)+(s.saved?3:0)-(s.hidden?3:0);
+    const weight=(s.liked?2:0)+(s.saved?3:0);
     authors.set(s.author,(authors.get(s.author)||0)+weight*decay);
     for(const tag of s.tags||[])tags.set(tag,(tags.get(tag)||0)+weight*decay);
   }

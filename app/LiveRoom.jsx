@@ -2677,6 +2677,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
 export default function LiveRoom({ supabase, user, onExit, onViewProfile, initialRoomId = null, language = null, launchCategory = null }) {
   useScreenWakeLock(true);
   const enteredRoom = useRef(null);
+  const announcedLiveStarts=useRef(new Set()),announcingLiveStarts=useRef(new Set());
   const [requestStatus, setRequestStatus] = useState(null);
   const [connectionKey, setConnectionKey] = useState(0);
   const [roomId, setRoomId] = useState(initialRoomId);
@@ -2802,6 +2803,23 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
     } catch (e) { setError(e.message==='DJ_LIVE_ALREADY_NORMAL'?(lang==='en'?'You already have a normal LIVE. End it before starting a DJ LIVE.':'Ya tienes un LIVE normal. Termínalo antes de iniciar un DJ LIVE.'):e.message); }
     finally { setBusy(false); }
   }
+
+  async function announceLiveStart(id) {
+    if(!id||announcedLiveStarts.current.has(id)||announcingLiveStarts.current.has(id))return;
+    announcingLiveStarts.current.add(id);
+    try{
+      for(let attempt=0;attempt<4;attempt++){
+        try{await api('announce_start',{roomId:id});announcedLiveStarts.current.add(id);return;}
+        catch(e){if(attempt===3){console.warn('LIVE start announcement deferred');return;}await new Promise(resolve=>setTimeout(resolve,600*(attempt+1)));}
+      }
+    }finally{announcingLiveStarts.current.delete(id);}
+  }
+
+  useEffect(()=>{
+    if(!session?.host||!roomId)return;
+    const timer=setInterval(()=>{if(!announcedLiveStarts.current.has(roomId))void announceLiveStart(roomId);},10000);
+    return()=>clearInterval(timer);
+  },[session?.host,roomId]);
 
   const exitToHome = useCallback(() => {
     enteredRoom.current = null;
@@ -3127,6 +3145,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
       <button type="button" className="rivyza-live-start" disabled={busy} onClick={start}>{busy ? (lang==='en'?'Connecting…':'Conectando…') : djOnly?(lang==='en'?'🔴 Start my DJ LIVE':'🔴 Iniciar mi DJ LIVE'):(lang==='en'?'🔴 Start my LIVE':'🔴 Iniciar mi LIVE')}</button>
     </section> : <section className="rivyza-live-stage">
       {session ? <LiveKitRoom key={`${roomId}-${session.joinEpoch||0}-${connectionKey}`} token={session.token} serverUrl={session.serverUrl}
+        onConnected={()=>{if(session.host)void announceLiveStart(roomId);}}
         onDisconnected={async reason => {
           if (stoppingForRewards.current || reason === DisconnectReason.CLIENT_INITIATED) return;
           if (reason === DisconnectReason.PARTICIPANT_REMOVED || reason === DisconnectReason.ROOM_DELETED) {

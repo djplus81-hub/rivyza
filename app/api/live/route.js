@@ -153,6 +153,27 @@ export async function GET(req) {
       if (error) throw error;
       return json({count:Number(data?.likes_count || 0)});
     }
+    if (params.get('mode') === 'fan_notice_target') {
+      const uid=auth.user.id,id=params.get('notice');
+      if(!id||!/^[a-f0-9-]{36}$/i.test(id))return json({error:'LIVE_UNAVAILABLE'},404);
+      const {data:notice,error:ne}=await db.from('rivyza_live_start_notices').select('actor_id,live_room_id').eq('id',id).eq('recipient_id',uid).maybeSingle();
+      if(ne)throw ne;
+      if(!notice)return json({error:'LIVE_UNAVAILABLE'},404);
+      const room=await getRoom(db,notice.live_room_id);
+      if(!room||room.host_id!==notice.actor_id||room.status!=='live')return json({error:'LIVE_UNAVAILABLE'},404);
+      const hostId=room.host_id;
+      const [liveBlocked,blockedOut,blockedIn,privatePrefs,following,followers]=await Promise.all([
+        db.from('rivyza_live_blocks').select('host_id').eq('host_id',hostId).eq('user_id',uid),
+        db.from('rivyza_user_blocks').select('blocked_id').eq('blocker_id',uid).eq('blocked_id',hostId),
+        db.from('rivyza_user_blocks').select('blocker_id').eq('blocked_id',uid).eq('blocker_id',hostId),
+        db.from('rivyza_account_preferences').select('user_id,is_private').eq('user_id',hostId),
+        db.from('follows').select('following_id').eq('follower_id',uid).eq('following_id',hostId),
+        db.from('follows').select('follower_id').eq('following_id',uid).eq('follower_id',hostId)
+      ]);
+      if([liveBlocked,blockedOut,blockedIn,privatePrefs,following,followers].some(r=>r.error))return json({error:'LIVE_UNAVAILABLE'},503);
+      if(!visibleLiveHosts([hostId],uid,{liveBlocked:liveBlocked.data||[],blockedOut:blockedOut.data||[],blockedIn:blockedIn.data||[],privatePrefs:privatePrefs.data||[],following:following.data||[],followers:followers.data||[]}).has(hostId))return json({error:'LIVE_UNAVAILABLE'},404);
+      return json({roomId:room.id});
+    }
     if (params.get('mode') === 'status') {
       await cleanupAbsentHosts(db);
       const room = await getRoom(db, params.get('room'));
@@ -522,6 +543,16 @@ export async function POST(req) {
       const layout={...previous,slots,positions:clean};
       await svc.updateRoomMetadata(`rivyza-${room.id}`, JSON.stringify({...metadata,rivyzaLayout:layout}));
       return json({ok:true,layout});
+    }
+    if (input.action === 'announce_start') {
+      if(room.host_id!==uid)return json({error:'No autorizado'},403);
+      // Announce only when the actual host has joined LiveKit. Reconnects
+      // are safe; the database claims the room exactly once.
+      const participant=await liveParticipant(room.id,uid);
+      if(!participant||participant.permission?.canPublish!==true)return json({error:'LIVE_HOST_NOT_READY'},409);
+      const {data,error}=await db.rpc('rivyza_announce_live_start',{p_room_id:room.id,p_host_id:uid});
+      if(error)throw error;
+      return json({ok:true,count:Number(data||0)});
     }
     if (input.action === 'enter') {
       if (!isHost) {
