@@ -8,9 +8,8 @@ export default function GiftPlaybackWatermark({visible}) {
     bottom:'calc(12px + env(safe-area-inset-bottom, 0px))',
     zIndex:1051,pointerEvents:'none',userSelect:'none',
     display:'inline-flex',flexDirection:'column',alignItems:'center',
-    padding:'6px 9px 5px',borderRadius:9,
-    background:'linear-gradient(135deg,rgba(14,9,24,.78),rgba(15,12,30,.48))',
-    border:'1px solid rgba(185,131,255,.30)',boxShadow:'0 2px 9px rgba(0,0,0,.36)',
+    padding:'6px 9px 5px',
+    background:'transparent',
     lineHeight:1.05,fontFamily:'Arial,Helvetica,sans-serif'
   }}>
     <span style={{
