@@ -1,5 +1,7 @@
 "use client";
 import {heartRipple} from "./heartRipple";
+import LiveChatSafetyPanel from './LiveChatSafetyPanel';
+import {moderationReason,getVerifiedChatMessage,isChatId} from './LiveChatSafety.mjs';
 
 import {useCheckers,CheckersBoard} from './LiveCheckers';
 import useLiveLayout from './useLiveLayout';
@@ -7,6 +9,7 @@ import useScreenWakeLock from './useScreenWakeLock';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { LIVE_DEEPAR_EFFECTS } from './liveDeepAREffects';
 import LiveStickers from './LiveStickers';
+import LiveParticipation from './LiveParticipation';
 import LiveVoiceEffects from './LiveVoiceEffects';
 import { createPortal } from 'react-dom';
 import { LiveKitRoom, RoomAudioRenderer, VideoTrack, useTracks, useLocalParticipant, useParticipants, useRoomContext } from '@livekit/components-react';
@@ -477,6 +480,8 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     catch { return []; }
   });
   const [chatNotice, setChatNotice] = useState('');
+  const [chatSafetyOpen,setChatSafetyOpen]=useState(false);
+  useEffect(()=>setChatSafetyOpen(false),[liveRoomId]);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [hasOlder, setHasOlder] = useState(true);
   const previousHeight = useRef(null);
@@ -549,8 +554,8 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       author_name:(kind==='event'&&entry.activityId?'LIVE:'+entry.activityId:(entry.name || room.localParticipant.name || 'Usuario')).slice(0,100),
       body:entry.text.slice(0,300),kind
     });
-    if (error) { setChatNotice('El mensaje se ve localmente, pero no se guardó en Supabase. Comprueba el SQL v3.23.'); return false; }
-    setChatNotice(''); return true;
+    if (error) { if(kind==='message')setChatNotice(moderationReason(error,lang)); return false; }
+    if(kind==='message')setChatNotice(''); return true;
   };
   // The table is the cross-device source of truth; LiveKit packets remain the low-latency path.
   useEffect(() => {
@@ -981,12 +986,28 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       },1800);
       timers.add(timer);
     };
+    let chatPacketActive=true;
+    const pendingChatVerify=new Set(), chatVerifyCooldown=new Map();
     const receive = (bytes, sender, kind, topic) => {
-      if (topic !== 'rivyza-chat' || !sender) return;
+      if (topic !== 'rivyza-chat' || !sender || bytes.byteLength>4096) return;
       try {
         const m = JSON.parse(new TextDecoder().decode(bytes));
-        if (typeof m.text === 'string' && m.text.trim())
-          appendChat({id:m.id || crypto.randomUUID(), authorId:sender.identity, activityId:m.system&&sender.identity===hostId?m.activityId:undefined, name:m.system ? 'LIVE' : (sender.name || 'Usuario'), text:m.text.slice(0,300), system:m.system === true, at:m.at || Date.now()});
+        if(!isChatId(m.id)||!isChatId(sender.identity))return;
+        // Existing system events are only trusted when sent by the real host.
+        if(m.system===true){
+          if(sender.identity===hostId && typeof m.text==='string' && m.text.trim())
+            appendChat({id:m.id,authorId:sender.identity,activityId:m.activityId,name:'LIVE',text:m.text.slice(0,300),system:true,at:m.at||Date.now()});
+          return;
+        }
+        // The database trigger and RLS are authoritative. LiveKit is only the
+        // fast notification path, not a way to bypass filters or forge chat.
+        if(pendingChatVerify.has(m.id)||pendingChatVerify.size>=100 ||
+           Date.now()-(chatVerifyCooldown.get(sender.identity)||0)<200)return;
+        chatVerifyCooldown.set(sender.identity,Date.now());
+        pendingChatVerify.add(m.id);
+        getVerifiedChatMessage(supabase,liveRoomId,sender.identity,m.id)
+          .then(row=>{if(chatPacketActive&&row)appendChat(row);})
+          .catch(()=>{}).finally(()=>pendingChatVerify.delete(m.id));
       } catch {}
     };
     const departed = p => {
@@ -1013,13 +1034,14 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     room.on(RoomEvent.ParticipantDisconnected, departed);
     room.on(RoomEvent.DataReceived, receive);
     return () => {
+      chatPacketActive=false;pendingChatVerify.clear();chatVerifyCooldown.clear();
       timers.forEach(clearTimeout);
       room.off(RoomEvent.DataReceived,welcomeReady);
       room.off(RoomEvent.ParticipantConnected, entered);
       room.off(RoomEvent.ParticipantDisconnected, departed);
       room.off(RoomEvent.DataReceived, receive);
     };
-  }, [room, appendChat, isHost, liveRoomId, user?.id, welcomeMessage]);
+  }, [room, appendChat, isHost, hostId, liveRoomId, user?.id, welcomeMessage, supabase]);
   async function sendComment(e) {
     e.preventDefault();
     const draft = comment;
@@ -1031,10 +1053,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     try {
       const entry = {id:crypto.randomUUID(), authorId:user.id, name:room.localParticipant.name || 'Tú',text,at:Date.now()};
       const saved = await saveEntry(entry);
-      if (!saved) {
-        setChatNotice('No se pudo enviar el comentario. Tu texto se conservó.');
-        return;
-      }
+      if (!saved) return;
       appendChat(entry);
       setComment(current => current === draft ? '' : current);
       if (room.state === 'connected') {
@@ -1761,6 +1780,8 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     try {await sendBackground('state',value);await onModerate('background',{background:value});} catch(e) {onError('No se pudo sincronizar el fondo: '+(e?.message||'Error'));}
   }
   const [drawer, setDrawer] = useState(false);
+  const [liveParticipationOpen,setLiveParticipationOpen]=useState(false);
+  useEffect(()=>setLiveParticipationOpen(false),[liveRoomId]);
   const [bulkBusy,setBulkBusy]=useState(false);
   const bulkLock=useRef(false);
   const [giftsOpen, setGiftsOpen] = useState(false);
@@ -2326,6 +2347,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     {giftPlaying&&activeGift&&(extendedGift(activeGift.type)?.fullscreen||activeGift.type==='earthquake')&&!giftsOpen&&!target&&(!warxRunning||activeGift.targets.includes(hostId))&&<button type="button" aria-label={es?'Abrir regalos durante la animación':'Open gifts during animation'} title={es?'Regalos':'Gifts'} onClick={()=>openGiftPickerFor()} style={{position:'fixed',right:12,bottom:'calc(12px + env(safe-area-inset-bottom))',zIndex:1055,width:44,height:44,borderRadius:22,border:'1px solid #f2b5ed',background:'linear-gradient(150deg,#3e2258,#b0247d)',color:'#fff',boxShadow:'0 2px 12px #0009',display:'grid',placeItems:'center',padding:0,pointerEvents:'auto',touchAction:'manipulation'}}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg></button>}
     {testGift&&giftGeometry&&(!warxRunning||(testGift.targets.includes(hostId)))&&createPortal(<div key={testGift.noticeId} role="status" style={{animation:`rivyzaGiftNoticeFade 300ms linear ${giftNoticeFadeAt}ms forwards`,position:'fixed',zIndex:2147481901,pointerEvents:'none',top:giftGeometry.noticeY,left:giftGeometry.noticeX,display:'flex',alignItems:'center',gap:8,maxWidth:'85%',background:'#21152de8',color:'#fff',borderRadius:22,padding:'5px 12px',fontSize:13}}><img src={extendedGift(testGift.type)?"/gifts/"+extendedGift(testGift.type).icon:testGift.type==='guitar'?"/gifts/13_guitarra_200.png":testGift.type==='motorcycle'?"/gifts/14_motocicleta_250.png":testGift.type==='dolphin'?"/gifts/15_delfin_300.png":testGift.type==='dragon'?"/gifts/16_dragon_350.png":testGift.type==='lion'?"/gifts/12_leon_150.png":testGift.type==='earthquake'?"/gifts/17_terremoto_400.png":testGift.type==='butterfly'?"/gifts/11_mariposa_100.png":testGift.type==='planet'?"/gifts/10_planeta_30.png":testGift.type==='trophy'?"/gifts/09_trofeo_25.png":testGift.type==='rainbow'?"/gifts/08_arcoiris_20.png":testGift.type==='fire'?"/gifts/07_fuego_18.png":testGift.type==='rocket'?"/gifts/06_cohete_15.png":testGift.type==='crown'?"/gifts/05_corona_10.png":testGift.type==='diamond'?"/gifts/04_diamante_7.png":testGift.type==='rose'?"/gifts/03_rosas_5.png":testGift.type==='heart'?"/gifts/02_corazon_3.png":"/gifts/01_estrella_1.png"} alt="" style={{width:42,height:42,objectFit:'contain'}}/><span>{testGift.sender} {extendedGift(testGift.type)?(es?'envió '+extendedGift(testGift.type).articleEs+' '+extendedGift(testGift.type).es:'sent '+extendedGift(testGift.type).articleEn+' '+extendedGift(testGift.type).en):testGift.type==='guitar'?(es?'envió una Guitarra neón':'sent a Neon Guitar'):testGift.type==='motorcycle'?(es?'envió una Motocicleta':'sent a Motorcycle'):testGift.type==='dolphin'?(es?'envió un Delfín de cristal':'sent a Crystal Dolphin'):testGift.type==='dragon'?(es?'envió un Dragón esmeralda':'sent an Emerald Dragon'):testGift.type==='lion'?(es?'envió un León dorado':'sent a Golden Lion'):testGift.type==='earthquake'?(es?'envió un Terremoto':'sent an Earthquake'):testGift.type==='butterfly'?(es?'envió una Mariposa':'sent a Butterfly'):testGift.type==='planet'?(es?'envió un Planeta R':'sent an R Planet'):testGift.type==='trophy'?(es?'envió un Trofeo R':'sent an R Trophy'):testGift.type==='rainbow'?(es?'envió un Arcoíris R':'sent an R Rainbow'):testGift.type==='fire'?(es?'envió un Fuego R':'sent an R Fire'):testGift.type==='rocket'?(es?'envió un Cohete R':'sent an R Rocket'):testGift.type==='crown'?(es?'envió una Corona VIP':'sent a VIP Crown'):testGift.type==='diamond'?(es?'envió un Diamante R':'sent an R Diamond'):testGift.type==='rose'?(es?'envió un Ramo de Rosas':'sent a Rose Bouquet'):testGift.type==='heart'?(es?'envió un Corazón Real':'sent a Royal Heart'):(es?'envió una Estrella R':'sent an R Star')} <strong style={{color:'#ffcf55',whiteSpace:'nowrap'}}>X{testGift.count}</strong></span></div>,document.body)}
     <LiveStickers room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} supabase={supabase} lang={lang} audioEngineRef={premiumAudioEngine} />
+    <LiveParticipation room={room} isHost={isHost} hostId={hostId} liveRoomId={liveRoomId} userId={user?.id} lang={lang} open={liveParticipationOpen} onOpen={()=>setLiveParticipationOpen(true)} onClose={()=>setLiveParticipationOpen(false)} hideChip={giftsOpen||drawer||!!activeGift||warxRunning} />
     {warxRunning&&<div style={{position:"relative",width:"100%"}}><div ref={gridRef} data-warx-grid="true" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:3,width:'100%',paddingTop:110}}>{warxDisplayIds.map((id,index)=>id===hostId?<div key={id} data-gift-recipient={id} style={{position:'relative',aspectRatio:'3 / 4',background:'#171323',overflow:'hidden',boxSizing:'border-box',border:'2px solid '+(index%2?'#28aaff':'#ff365e'),borderRadius:12,boxShadow:'inset 0 0 10px '+(index%2?'#28aaff':'#ff365e')}}>{(id===localParticipant.identity?cam:participants.find(p=>p.identity===id)?.isCameraEnabled)&&trackById.has(id)&&!trackById.get(id)?.publication?.isMuted?<VideoTrack trackRef={trackById.get(id)} style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<div style={{display:'grid',placeItems:'center',height:'100%'}}>{avatarFor({identity:id,isLocal:id===localParticipant.identity})?<img src={avatarFor({identity:id,isLocal:id===localParticipant.identity})} alt="" style={{width:'45%',aspectRatio:1,borderRadius:'50%',objectFit:'cover'}}/>:'👤'}</div>}<span style={{position:'absolute',top:8,left:8,color:'white',zIndex:2,background:'#0009',fontSize:10,lineHeight:'14px',padding:'2px 4px',borderRadius:6,maxWidth:'calc(100% - 16px)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>👑 {warx.names?.[id]||profiles[id]?.display_name||'Host'}</span></div>:<WarxRemoteTile accent={index%2?'#28aaff':'#ff365e'} key={id} id={id} roomId={warx.rooms?.[id]} avatar={profiles[id]?.avatar_url||warxHosts.find(p=>p.identity===id)?.avatar} supabase={supabase} name={'👑 '+(warx.names?.[id]||profiles[id]?.display_name||'Host')} muted={!!warxMuted[id]} es={es} onMute={isHost?()=>setWarxMuted(m=>({...m,[id]:!m[id]})):null}/>)}</div>
     <style>{'@keyframes warxRise{from{background-position:0 0}to{background-position:0 -48px}} @media(prefers-reduced-motion:reduce){.warx-center-energy{animation:none!important}}'}</style>
     <div aria-hidden="true" className="warx-center-energy" style={{position:'absolute',top:110,bottom:0,left:'50%',transform:'translateX(-50%)',width:5,zIndex:4,pointerEvents:'none',borderRadius:3,backgroundColor:'#e9edff',backgroundImage:'repeating-linear-gradient(0deg,#ffffff 0px,#ffffff 3px,#a5baff 8px,#d9eaff 18px,#ffffff 24px)',backgroundSize:'100% 48px',boxShadow:'-3px 0 8px #ff285e,3px 0 8px #168cff,0 0 4px #fff',animation:'warxRise .85s linear infinite'}}/>
@@ -2422,6 +2444,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     </div>}
     {officialWarning&&<div role="alert" style={{position:'fixed',left:12,right:12,bottom:'calc(160px + env(safe-area-inset-bottom))',zIndex:90,background:'#302416f5',border:'1px solid #e7ac50',borderRadius:12,padding:'12px 14px',color:'white',pointerEvents:'none',boxShadow:'0 4px 18px #0008'}}><strong style={{display:'block',color:'#ffc15c',fontSize:13,marginBottom:5}}>⚠ AVISO OFICIAL DE RIVYZA</strong><span style={{fontSize:14}}>{officialWarning}</span></div>}
     <div className="rivyza-v314-chat" style={slots===14 && chatBoundary!==null ? {clipPath:`inset(${Math.ceil(chatBoundary)}px 0 0 0)`} : undefined} ref={chatRef} onScroll={onChatScroll} role="log" aria-label={lang === 'es' ? 'Historial del chat del LIVE' : 'LIVE chat history'} aria-live="off">{hasOlder && chat.length > 0 && <button type="button" className="rivyza-v323-earlier" disabled={loadingOlder} onClick={loadOlder}>{loadingOlder ? "Cargando…" : "↑ Ver mensajes anteriores"}</button>}{chat.map(m=>{const activity=eventDetails(m);return <div key={m.id} className={activity ? `rivyza-v328-activity ${activity.entering ? 'rivyza-v328-enter' : 'rivyza-v328-exit'}` : (m.privateWelcome ? 'rivyza-private-welcome' : (m.system ? 'rivyza-v322-event' : ''))}>{activity ? <><button type="button" className="rv-chat-avatar rv-activity-avatar" disabled={!m.activityId} aria-label={es?'Abrir perfil rápido':'Open quick profile'} onClick={()=>setQuickId(m.activityId)}>{chatAvatar(chatPeople[m.activityId]||profiles[m.activityId],activity.person)}</button><span className="rivyza-v328-activity-text"><strong>{activity.person}</strong> {activity.action}</span><time dateTime={new Date(m.at || Date.now()).toISOString()} className="rivyza-v328-time">{eventTime(m.at)}</time></> : m.system || m.privateWelcome ? <>{m.name && <strong>{m.name}: </strong>}{m.text}</> : <div className="rv-chat-person"><button type="button" className="rv-chat-avatar" disabled={!m.authorId} aria-label={es?'Abrir perfil rápido':'Open quick profile'} onClick={()=>setQuickId(m.authorId)}>{chatAvatar(chatPeople[m.authorId]||profiles[m.authorId],m.name)}</button><div className="rv-chat-copy"><div className="rv-chat-name notranslate" translate="no">{levelPrefs[m.authorId]===true&&Object.prototype.hasOwnProperty.call(levelRows,m.authorId)&&<LiveLevelBadge level={liveLevel(levelRows[m.authorId])} size={29}/>} {chatPeople[m.authorId]?.display_name||m.name}{m.authorId===hostId?' 👑':moderatorIds?.includes(m.authorId)?' 🛡️':''}</div><div translate="no" className="notranslate">{m.text}</div></div></div>}</div>})}</div>{chatReadingOld && <button type="button" onClick={goToLatest} aria-label="Ir al mensaje más reciente" style={{position:'fixed',bottom:'calc(242px + env(safe-area-inset-bottom))',left:14,zIndex:49,border:'1px solid #ffffff66',borderRadius:20,padding:'7px 12px',background:'rgba(32,19,44,.94)',color:'white',fontSize:12}}>{lang==="en"?"↓ Go to latest":"↓ Ir al más reciente"}</button>}{chatNotice && <div className="rivyza-v323-chat-notice" role="status">{chatNotice}</div>}
+    {isHost&&chatSafetyOpen&&<LiveChatSafetyPanel supabase={supabase} roomId={liveRoomId} isHost={isHost} lang={lang} onClose={()=>setChatSafetyOpen(false)}/>}
     {publish && (cameraPreviewOpen || previewStream) && <div className="rv-camera-prep" role="dialog" aria-modal={cameraPreviewOpen} aria-label="Preparar cámara" style={{position:'fixed',inset:0,zIndex:cameraPreviewOpen?2147483001:-1,opacity:cameraPreviewOpen?1:0,pointerEvents:cameraPreviewOpen?'auto':'none',background:'linear-gradient(155deg,#111e34,#10131e 52%,#26162d)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom))',boxSizing:'border-box',overflowY:'auto',color:'#fff'}}>
       <div style={{width:'100%',maxWidth:400,display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}><div><div style={{fontSize:10,letterSpacing:2,color:'#8bdcff',fontWeight:800}}>RIVYZA LIVE</div><strong style={{fontSize:20}}>{es?'Prepara tu cámara':'Prepare your camera'}</strong></div><button type="button" onClick={closePreview} style={{background:'#ffffff0d',border:'1px solid #ffffff25',borderRadius:'50%',width:36,height:36,color:'#fff',fontSize:20}}>✕</button></div>
       <div style={{width:'100%',maxWidth:400,height:'min(49dvh,460px)',minHeight:140,flexShrink:1,background:'#15151d',border:'1px solid #60708a',borderRadius:20,overflow:'hidden',position:'relative'}}>
@@ -2514,6 +2537,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       <div className="rivyza-options-heading"><strong>{tr.options} LIVE</strong><button type="button" aria-label={tr.close} onClick={()=>setDrawer(false)}>×</button></div><div className="rivyza-options-grid">
 {isHost && <div className="rivyza-live-slot-picker"><span>{tr.slots}</span><div className="rivyza-camera-scroll" role="group" aria-label={tr.slots}>{[1,2,3,4,5,6,7,8,9,10].map(n=><button key={n} type="button" aria-pressed={(slots===14?9:slots===13?8:slots)===n} onClick={()=>broadcastLayout(positions,n===9?14:n===8?13:n)}>{n===5?'5 🎮':n}</button>)}</div></div>}
 <button type="button" onClick={()=>{setDrawer(false);setVoiceEffectsOpen(true);}}><span className="rivyza-option-symbol">♬</span> {lang==='en'?'Audio effects':'Efectos de audio'}</button>
+<button type="button" onClick={()=>{setDrawer(false);setLiveParticipationOpen(true);}}><span className="rivyza-option-symbol">☷</span> {lang==='en'?'Polls · Q&A':'Encuestas · Preguntas'}</button>
 {isHost&&<button type="button" onClick={()=>{setDrawer(false);setWarxTeams([[hostId],[]]);setWarxOpen(true);}}><img src="https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-warx/warx-icon.webp" alt="" style={{width:30,height:30,objectFit:'contain'}}/><span>WARX Battles</span></button>}
 {(isHost || isModerator) && <button type="button" onClick={() => { setMoveMode(x => !x); setMoveTarget(null); setSelected(null); setDrawer(false); }}>
         <span className="rivyza-option-symbol">⇄</span> {moveMode ? tr.finishMove : tr.rearrange}
@@ -2521,6 +2545,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
 <button type="button" className="rivyza-share-option" onClick={openInternalShare}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></svg>{lang==='en'?'Share':'Compartir'}</button>
 {isHost && <button type="button" onClick={()=>{setDrawer(false);setBackgroundPickerOpen(true);}}><span className="rivyza-option-symbol">◈</span> {lang==='en'?'Customize background':'Personalizar fondo'}</button>}
 {isHost && <><button type="button" disabled={bulkBusy} onClick={()=>moderateAll(false)} style={{color:'#ffce70'}}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M9 9v3a3 3 0 0 0 5 2 M15 9V5a3 3 0 0 0-6 0 M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M3 3l18 18"/></svg>{es?'Silenciar a todos':'Mute all'}</button><button type="button" disabled={bulkBusy} onClick={()=>moderateAll(true)} style={{color:'#ff8497'}}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg>{es?'Bajar a todos':'Remove all guests'}</button></>}
+{isHost && <button type="button" onClick={()=>{setDrawer(false);setChatSafetyOpen(true);}}><span className="rivyza-option-symbol">🛡</span> {lang==='en'?'Chat moderation':'Moderación del chat'}</button>}
 {(isHost || isModerator) && <button type="button" onClick={() => { setDrawer(false); setBlockedOpen(true); onRefreshBlocked?.(); }}><span className="rivyza-option-symbol">⊘</span> {lang==='en'?'Blocked users':'Usuarios bloqueados'}</button>}
 {isHost && <button type="button" className="rivyza-live-power-row" onClick={() => setConfirmStop(true)}>
         <span className="rivyza-live-power-icon">⏻</span> {tr.end}

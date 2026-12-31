@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState,startPoll,closePoll,clearPoll,vote,startQA,ask,closeQA,clearQA,moderateQuestion,publicSnapshot,privateSnapshot,hostSnapshot,safeSnapshot,safePrivate,decodePacket,MAX_PACKET_BYTES,cleanPoll,validIdentity,MAX_QUESTIONS_PER_USER} from '../../app/liveParticipation.mjs';
+
+const room='room-1',a='11111111-1111-1111-1111-111111111111',b='22222222-2222-2222-2222-222222222222';
+test('one authenticated vote per poll; close stops voting',()=>{
+ const s=createState('session-1');
+ assert.equal(startPoll(s,'poll-1','Favorite music?',['Salsa','Rock']),true);
+ assert.equal(vote(s,a,'poll-1',0),true);
+ assert.equal(vote(s,a,'poll-1',1),false);
+ assert.equal(vote(s,b,'poll-1',1),true);
+ assert.equal(vote(s,'preview-'+b,'poll-1',0),false);
+ assert.equal(vote(s,'spoofed','poll-1',0),false);
+ assert.equal(vote(s,b,'other-poll',0),false);
+ assert.equal(vote(s,b,'poll-1',3),false);
+ assert.deepEqual(publicSnapshot(s).poll.counts,[1,1]);
+ assert.equal(privateSnapshot(s,a).voted,0);
+ assert.equal(privateSnapshot(s,b).voted,1);
+ assert.equal(closePoll(s),true);
+ assert.equal(vote(s,a,'poll-1',0),false);
+ assert.equal(clearPoll(s),true);
+ assert.equal(publicSnapshot(s).poll,null);
+});
+test('Q&A private until approved, limited and moderated',()=>{
+ const s=createState('session-1');startQA(s,'qa-1');
+ assert.equal(ask(s,a,'qa-1','Question 1',10000,'q-1'),true);
+ assert.equal(ask(s,a,'qa-1','Too soon',11000,'q-2'),false);
+ assert.equal(ask(s,a,'qa-1','Question 2',16000,'q-2'),true);
+ assert.equal(ask(s,a,'qa-1','Question 3',22000,'q-3'),true);
+ assert.equal(ask(s,a,'qa-1','Question 4',28000,'q-4'),false);
+ assert.equal(privateSnapshot(s,a).asked,MAX_QUESTIONS_PER_USER);
+ assert.deepEqual(publicSnapshot(s).qa.featured,[]);
+ assert.equal(hostSnapshot(s).pending.length,3);
+ assert.equal(moderateQuestion(s,'q-1',true),true);
+ assert.equal(moderateQuestion(s,'q-2',false),true);
+ assert.deepEqual(publicSnapshot(s).qa.featured,[{id:'q-1',text:'Question 1'}]);
+ assert.equal(moderateQuestion(s,'unknown',true),false);
+ const wire=JSON.stringify(publicSnapshot(s));
+ assert.ok(!wire.includes(a)&&!wire.includes('Question 2')&&!wire.includes('Question 3'));
+ closeQA(s);assert.equal(ask(s,b,'qa-1','Late',30000,'q-5'),false);
+ clearQA(s);assert.equal(publicSnapshot(s).qa,null);
+});
+test('Rejects malformed, spoofed, oversized payloads and invalid snapshot totals',()=>{
+ const s=createState('s-1');startPoll(s,'p-1','Question',['A','B']);
+ assert.ok(safeSnapshot(publicSnapshot(s)));
+ assert.ok(safePrivate(privateSnapshot(s,a)));
+ const wrong=publicSnapshot(s);wrong.poll.counts=[-1,7];assert.equal(safeSnapshot(wrong),null);
+ const bad=publicSnapshot(s);bad.poll.counts=[10000,10000];assert.equal(safeSnapshot(bad),null);
+ assert.equal(safePrivate({pollId:'p-1',voted:22,qaId:null,asked:0}),null);
+ const enc=x=>new TextEncoder().encode(x);
+ assert.equal(decodePacket(enc(JSON.stringify({type:'vote',roomId:'other'})),room),null);
+ assert.equal(decodePacket(enc(JSON.stringify({type:'admin',roomId:room})),room),null);
+ assert.equal(decodePacket(new Uint8Array(MAX_PACKET_BYTES+1),room),null);
+ assert.equal(decodePacket(enc('malformed'),room),null);
+ assert.ok(decodePacket(enc(JSON.stringify({type:'sync',roomId:room})),room));
+ assert.equal(cleanPoll('Q',['A','A']),null);
+ assert.equal(validIdentity('preview-'+a),false);
+});

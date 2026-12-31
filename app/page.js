@@ -7,12 +7,17 @@ import {useEffect,useMemo,useState,useCallback,useRef,useId} from "react";
 import {createClient} from "@supabase/supabase-js";
 import Cropper from "react-easy-crop";
 import LiveRoom from "./LiveRoom";
+import DiscoverySearch from "./DiscoverySearch";
+import {readDiscovery,rememberDiscovery,rankDiscovery,discoveryEligible,hasPersonalSignals} from "./discovery.mjs";
+import RivyzaCreatorStudio from "./RivyzaCreatorStudio";
 import ObsPilot from "./ObsPilot";
 import Control from "./control/page";
 import {ObsViewer,FeedLiveCard} from "./PublicLiveMedia";
 import PushSetup from "./PushSetup";
+import LiveEvents from "./LiveEvents";
 import {CallProvider,useCallBridge,CallButtons} from "./PrivateCalls";
 import RivyzaStories from "./RivyzaStories";
+import {FanClub,ReactionPermission,ReactionStartButton,ReactionSourceLink} from "./RivyzaCommunity";
 import LivePreviewPlayer from "./LivePreviewPlayer";
 import PostMusicMedia from "./PostMusicMedia";
 import MediaStickers,{bakeStickers} from "./MediaStickers";
@@ -696,8 +701,8 @@ function HomePageContent(){
     const {error}=await supabase.rpc("rivyza_mark_moderation_notice_read",{p_notice:id});
     if(!error)setAdminNotice(rows=>rows.map(n=>n.id===id?{...n,read_at:new Date().toISOString()}:n));
   }
-  async function submitAppeal(id){const message=(appealDrafts[id]||"").trim();if(message.length<10){alert("Explica tu apelación (mínimo 10 caracteres).");return;}
-    try{await adminRpc("rivyza_appeal_strike",{p_strike:id,p_message:message});alert("Apelación enviada. Estado: En revisión.");setAppealDrafts(v=>({...v,[id]:""}));const {data}=await supabase.rpc("rivyza_my_strikes");setMyInfractions(data||[]);}catch(e){alert(e.message||"No se pudo enviar la apelación");}}
+  async function submitAppeal(id){const message=(appealDrafts[id]||"").trim();if(message.length<10||message.length>1000){alert(appLanguage==="en"?"Explain your appeal in 10–1000 characters.":"Explica tu apelación en 10–1000 caracteres.");return;}
+    try{await adminRpc("rivyza_appeal_strike",{p_strike:id,p_message:message});alert(appLanguage==="en"?"Appeal received. Status: Under review.":"Apelación recibida. Estado: En revisión.");setAppealDrafts(v=>({...v,[id]:""}));const {data}=await supabase.rpc("rivyza_my_strikes");setMyInfractions(data||[]);}catch(e){alert(appLanguage==="en"?"Could not submit the appeal. Your explanation has been kept.":"No se pudo enviar la apelación. Tu explicación se conservó.");}}
 
   useEffect(()=>{
     if(settingsSheet!=="Cuentas bloqueadas"||!supabase||!user?.id)return;
@@ -938,6 +943,8 @@ function HomePageContent(){
   const [countryName,setCountryName]=useState("");
   const [showCountry,setShowCountry]=useState(true);
   const [uploadOpen,setUploadOpen]=useState(false);
+  const [reactionSourceId,setReactionSourceId]=useState(null);
+  useEffect(()=>{if(!uploadOpen)setReactionSourceId(null);},[uploadOpen]);
   // Detener audio/video del feed mientras la cámara/editor de publicaciones está abierto.
   // Los medios dentro de .camera-composer siguen funcionando (vista previa y música).
   useEffect(()=>{
@@ -1415,6 +1422,7 @@ async function applyPostCrop(){
   const [uploadingAvatar,setUploadingAvatar]=useState(false);
 
   function chooseCameraMode(mode,limit=null){
+    if(mode==="photo")setReactionSourceId(null);
     setCameraMode(mode);
     setUploadType(mode==="photo"?"photo":"video");
     if(limit)setRecordLimit(limit);
@@ -1612,6 +1620,7 @@ async function applyPostCrop(){
       const q=supabase.from("rivyza_favorites");
       const {error}=saved?await q.delete().eq("user_id",owner).eq("post_id",post.id):await q.insert({user_id:owner,post_id:post.id});
       if(error)throw error;
+      rememberDiscovery(owner,post,"saved",!saved);
       if(favoriteOwner.current===owner)setFavoriteState(s=>s.owner!==owner?s:{...s,ids:saved?s.ids.filter(id=>id!==post.id):[post.id,...s.ids.filter(id=>id!==post.id)]});
     }catch(e){if(favoriteOwner.current===owner)alert(appLanguage==="en"?"Could not update favorites. Try again.":"No se pudo actualizar favoritos. Intenta nuevamente.");}
     finally{favoriteBusy.current.delete(key);}
@@ -1817,8 +1826,8 @@ async function applyPostCrop(){
     setReportBusy(true);setReportFeedback("");
     const {error}=await supabase.from("rivyza_reports").insert({reporter_id:user.id,target_type:reportTarget.kind,target_id:reportTarget.id,reason:reportReason,details:reportDetails.trim().slice(0,1000)});
     setReportBusy(false);
-    if(error){setReportFeedback("No se pudo enviar. Revisa el SQL de reportes. "+error.message);return;}
-    setReportTarget(null);alert("Reporte recibido. Gracias por ayudar a proteger RIVYZA.");
+    if(error){setReportFeedback(appLanguage==="en"?"Could not submit this report. Please try again.":"No se pudo enviar el reporte. Inténtalo de nuevo.");return;}
+    setReportTarget(null);alert(appLanguage==="en"?"Report received for review. A report alone is not a penalty.":"Reporte recibido para revisión. Un reporte por sí solo no implica una sanción.");
   }
   async function openSocialList(profileId,type){
     if(!supabase || !profileId)return;
@@ -1920,8 +1929,9 @@ async function applyPostCrop(){
     const q=String(term||"").trim().replace(/^@/,"");
     if(!supabase || q.length<2){
       setPeopleResults([]);
-      setPeopleSearchMessage(q.length ? "Escribe por lo menos 2 caracteres." : "");
-      return;
+      const message=q.length ? "Escribe por lo menos 2 caracteres." : "";
+      setPeopleSearchMessage(message);
+      return {rows:[],message};
     }
     setPeopleSearching(true);
     setPeopleSearchMessage("");
@@ -1935,21 +1945,31 @@ async function applyPostCrop(){
       if(error)throw error;
       const rows=(data||[]).filter(row=>row.id!==user?.id);
       setPeopleResults(rows);
-      setPeopleSearchMessage(rows.length ? "" : "No encontramos usuarios con ese nombre.");
+      const message=rows.length ? "" : "No encontramos usuarios con ese nombre.";
+      setPeopleSearchMessage(message);
+      return {rows,message};
     }catch(e){
       console.error("People search error:",e);
       setPeopleResults([]);
-      setPeopleSearchMessage("No se pudo buscar. Si es la primera vez, ejecuta el SQL v13.8 incluido.");
+      const message="No se pudo buscar. Si es la primera vez, ejecuta el SQL v13.8 incluido.";
+      setPeopleSearchMessage(message);
+      return {rows:[],message};
     }finally{
       setPeopleSearching(false);
     }
   }
 
   const feedRequestRef=useRef(0);
+  // Count raw chronological database rows, not rendered/personalized results.
+  const discoveryCursorRef=useRef(0);
+  const discoverySafeFeedRef=useRef({owner:null,tab:null});
   async function loadHomeFeed(tab=feedTab,append=false){
     if(!supabase || !user?.id)return;
     const requestId=++feedRequestRef.current;
-    if(!append)setFeedHasMore(false);
+    if(!append){
+      setFeedHasMore(false);
+      if(discoverySafeFeedRef.current.owner!==user.id||discoverySafeFeedRef.current.tab!==tab)setFeedPosts([]);
+    }
     setFeedLoading(true);
     setFeedMessage("");
     try{
@@ -1986,23 +2006,47 @@ async function applyPostCrop(){
         }
       }
 
-      let postQuery=supabase
-        .from("posts")
-        .select("*")
-        .eq("visibility","public")
-        .order("created_at",{ascending:false})
-        .limit(tab==="forYou"?(append?5:10):60);
-
-      if(tab==="forYou"&&append){const offset=feedPosts.length;postQuery=postQuery.range(offset,Math.min(99,offset+4));}
-      if(allowedIds)postQuery=postQuery.in("user_id",allowedIds);
-
-      const {data:posts,error:postsError}=await postQuery;
-      if(postsError)throw postsError;
-      if(requestId!==feedRequestRef.current)return;
-      let rows=tab==="friends"?(posts||[]).filter(p=>p.user_id!==user.id):(posts||[]);
-      if(tab==="forYou"){const cutoff=Date.now()-30*86400000;const recent=rows.filter(p=>new Date(p.created_at).getTime()>=cutoff);if(append||recent.length>=5)rows=recent;setFeedHasMore((append?feedPosts.length:0)+rows.length<100&&rows.length===(append?5:10));}
+      let rows=[],newestPublicId=null;
+      if(tab==="forYou"){
+        const pref=readDiscovery(user.id);
+        const blocked=blockedUsers;
+        const pageSize=hasPersonalSignals(pref)?(append?10:15):(append?5:10);
+        const cutoff=Date.now()-30*86400000;
+        let offset=append?discoveryCursorRef.current:0,more=true,rawCount=0;
+        const candidates=[];
+        // Preserve public/RLS access and the chronological pagination window,
+        // even when hidden posts are removed or the visible batch is reordered.
+        while(more&&offset<100){
+          const limit=Math.min(pageSize,100-offset);
+          const result=await supabase.rpc("rivyza_discovery_posts",{p_mode:"feed",p_query:"",p_offset:offset,p_limit:limit});
+          if(result.error)throw result.error;
+          if(requestId!==feedRequestRef.current)return;
+          const raw=result.data||[];
+          if(!append&&rawCount===0)newestPublicId=raw[0]?.id||null;
+          rawCount+=raw.length;offset+=raw.length;
+          const eligible=discoveryEligible(raw,pref,blocked);
+          const recent=eligible.filter(p=>Date.parse(p.created_at)>=cutoff);
+          candidates.push(...(append||recent.length>=5?recent:eligible));
+          more=raw.length===limit&&offset<100;
+          if(append&&raw.length&&raw.every(p=>Date.parse(p.created_at)<cutoff))more=false;
+          if(candidates.length>=Math.min(pageSize,5)||!more)break;
+        }
+        if(requestId!==feedRequestRef.current)return;
+        discoveryCursorRef.current=offset;
+        setFeedHasMore(more);
+        rows=rankDiscovery(candidates,pref,blocked);
+      }else{
+        const {data:posts,error:postsError}=await supabase.rpc("rivyza_discovery_posts",{p_mode:"feed",p_query:"",p_offset:0,p_limit:60,p_author_ids:allowedIds});
+        if(postsError)throw postsError;
+        if(requestId!==feedRequestRef.current)return;
+        rows=(posts||[]).filter(p=>!blockedUsers.includes(p.user_id)&&(tab!=="friends"||p.user_id!==user.id));
+        newestPublicId=rows[0]?.id||null;
+      }
       if(!rows.length){
         if(append)return;
+        discoverySafeFeedRef.current={owner:user.id,tab};
+        feedNewestIdRef.current=newestPublicId;
+        setNewFeedPostsAvailable(false);
         setFeedPosts([]);
         setFeedMessage(tab==="following"
           ?"Las personas que sigues todavía no tienen publicaciones públicas."
@@ -2027,7 +2071,7 @@ async function applyPostCrop(){
       const creatorMap=new Map((creators||[]).map(person=>[person.id,person]));
       const commentCounts=await getCommentCounts(postIds);
       if(requestId!==feedRequestRef.current)return;
-      if(!append){feedNewestIdRef.current=rows[0]?.id||null;setNewFeedPostsAvailable(false);}
+      if(!append){feedNewestIdRef.current=newestPublicId;setNewFeedPostsAvailable(false);}
       const hydrated=rows.map(post=>({
         ...post,
         creator:creatorMap.get(post.user_id)||null,
@@ -2035,12 +2079,15 @@ async function applyPostCrop(){
         liked_by_me:likes?.mine.has(post.id)??false,
         comment_count:commentCounts===null?Number(post.comment_count||0):(commentCounts[post.id]||0)
       }));
+      discoverySafeFeedRef.current={owner:user.id,tab};
       setFeedPosts(old=>append?[...old,...hydrated.filter(p=>!old.some(q=>q.id===p.id))].slice(0,100):hydrated);
     }catch(e){
       if(requestId!==feedRequestRef.current)return;
       console.error("Home feed load error:",e);
-      if(!append)setFeedPosts([]);
-      setFeedMessage("No se pudo cargar el feed. Intenta de nuevo.");
+      // Never bypass visibility checks. Retain the previously checked feed
+      // only for the very same account/tab, rather than fetching raw posts.
+      if(!append&&(discoverySafeFeedRef.current.owner!==user.id||discoverySafeFeedRef.current.tab!==tab))setFeedPosts([]);
+      setFeedMessage(appLanguage==="en"?"Could not refresh your feed. Tap For You to try again.":"No se pudo actualizar el feed. Toca Para ti para intentar de nuevo.");
     }finally{
       if(requestId===feedRequestRef.current)setFeedLoading(false);
     }
@@ -2089,6 +2136,7 @@ async function applyPostCrop(){
         const {error}=await supabase.from("post_likes").insert({post_id:post.id,user_id:user.id});
         if(error)throw error;
       }
+      rememberDiscovery(user.id,post,"liked",!wasLiked);
       const stats=await getLikeStats([post.id]);
       syncLike(post.id,stats?.counts[post.id]??Math.max(0,Number(post.like_count||0)+(wasLiked?-1:1)),stats?.mine.has(post.id)??!wasLiked);
     }catch(e){
@@ -2123,10 +2171,9 @@ async function applyPostCrop(){
       if(!active || feedCheckBusyRef.current || isBusy())return;
       feedCheckBusyRef.current=true;
       try{
-        const {data,error}=await supabase.from("posts")
-          .select("id,created_at,user_id")
-          .eq("visibility","public")
-          .order("created_at",{ascending:false}).limit(1);
+        if(feedTab!=="forYou")return;
+        const {data,error}=await supabase.rpc("rivyza_discovery_posts",{p_mode:"feed",p_query:"",p_offset:0,p_limit:1})
+          .select("id,created_at,user_id");
         if(error || !active || !data?.length || !feedNewestIdRef.current)return;
         if(data[0].id!==feedNewestIdRef.current){
           setNewFeedPostsAvailable(true);
@@ -2445,6 +2492,7 @@ async function applyPostCrop(){
         if(error)throw error;
         setPostLiked(true);setPostLikeCount(v=>v+1);
       }
+      rememberDiscovery(user.id,selectedPost,"liked",!postLiked);
       const stats=await getLikeStats([selectedPost.id]);
       syncLike(selectedPost.id,stats?.counts[selectedPost.id]??Math.max(0,postLikeCount+(postLiked?-1:1)),stats?.mine.has(selectedPost.id)??!postLiked);
       if(view==="publicProfile"&&profileTab==="likes")loadMyLikedPosts();
@@ -2655,6 +2703,19 @@ async function applyPostCrop(){
     }catch(e){setShareError(e.message||"No se pudo agregar a historia.");}
     finally{setSharingStory(false);}
   }
+  function startLinkedReaction(post){
+    if(!post?.id||recording||cameraSegmentSaving||cameraExporting||uploadingPost)return;
+    resetUpload();
+    setReactionSourceId(post.id);
+    setUploadType("video");
+    setCameraMode("video");
+    setRecordLimit(30);
+    setSharePost(null);
+    setSelectedPost(null);
+    setCommentsOpen(false);
+    setView("home");
+    setUploadOpen(true);
+  }
   function renderShareSheet(){
     if(!sharePost)return null;
     const people=sharePeople.filter(p=>`${p.display_name||""} ${p.username||""}`.toLocaleLowerCase().includes(shareSearch.trim().replace(/^@/,"").toLocaleLowerCase()));
@@ -2669,7 +2730,8 @@ async function applyPostCrop(){
         <div className="rv-share-people" onTouchStart={e=>e.stopPropagation()} onTouchMove={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()} onPointerDown={e=>e.stopPropagation()} onPointerMove={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>{shareLoading?<small>Buscando amigos…</small>:people.length?people.map(person=><button key={person.id} type="button" className="rv-share-person" onClick={()=>toggleShareRecipient(person.id)}><span className="rv-share-avatar" style={{outline:shareSelected.includes(person.id)?"2px solid #f52b88":"none"}}>{person.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:(person.display_name||person.username||"R").slice(0,1).toUpperCase()}{shareSelected.includes(person.id)&&<Check size={16} style={{position:"absolute",bottom:0,right:0,background:"#e82b75",borderRadius:"50%"}}/>}</span><small>{person.display_name||person.username||"Usuario"}</small></button>):<small>No hay amigos disponibles.</small>}</div>
         {shareSelected.length>0&&<button type="button" className="rv-share-send" disabled={shareSending} onClick={sendSharedPost}>{shareSending?"Enviando…":`Enviar (${shareSelected.length})`}</button>}
         <div className="rv-share-grid">{action("Repost",RefreshCw,"#d8b900",pending("Repost"))}{action("WhatsApp",MessageCircle,"#20ba60",()=>external("wa"))}{action("SMS",MessageSquare,"#23c86b",()=>external("sms"))}{action("Copiar enlace",LinkIcon,"#2166ef",copyShareLink)}{action("Facebook",Facebook,"#1877f2",()=>external("fb"))}{action("Estado",MessageCircle,"#20ba60",()=>external("status"))}</div>
-        <div className="rv-share-grid">{action("Reportar",ShieldCheck,"#484c55",()=>{const id=sharePost.id;openPost(sharePost);setSharePost(null);startReport("post",id);},sharePost.user_id===user?.id)}{action("No me interesa",Ban,"#484c55",()=>{setFeedPosts(rows=>rows.filter(p=>p.id!==sharePost.id));setShareSuccess("Publicación ocultada de esta vista.");})}{action(preparedMusicVideo?.postId===sharePost.id?"Guardar video":"Descargar",Download,"#484c55",downloadSharedPost,shareDownloading||!user?.id||(sharePost.user_id!==user.id&&sharePost.visibility!=="public"))}{action(sharingStory?(appLanguage==="en"?"Loading…":"Cargando…"):(appLanguage==="en"?"Add to Story":"Añadir a historia"),Plus,"#484c55",addPostToStory,sharingStory||!user?.id||(sharePost.visibility!=="public"&&sharePost.user_id!==user.id))}{action("Promocionar",Radio,"#484c55",pending("Promocionar"))}{action("Dueto",Users,"#484c55",pending("Dueto"))}</div>
+        <div className="rv-share-grid">{action("Reportar",ShieldCheck,"#484c55",()=>{const id=sharePost.id;openPost(sharePost);setSharePost(null);startReport("post",id);},sharePost.user_id===user?.id)}{action("No me interesa",Ban,"#484c55",()=>{const saved=rememberDiscovery(user?.id,sharePost,"hidden",true);setFeedPosts(rows=>rows.filter(p=>p.id!==sharePost.id));setShareSuccess(appLanguage==="en"?(saved?"Post hidden in this browser.":"Post hidden from this view."):(saved?"Publicación ocultada en este navegador.":"Publicación ocultada de esta vista."));})}{action(preparedMusicVideo?.postId===sharePost.id?"Guardar video":"Descargar",Download,"#484c55",downloadSharedPost,shareDownloading||!user?.id||(sharePost.user_id!==user.id&&sharePost.visibility!=="public"))}{action(sharingStory?(appLanguage==="en"?"Loading…":"Cargando…"):(appLanguage==="en"?"Add to Story":"Añadir a historia"),Plus,"#484c55",addPostToStory,sharingStory||!user?.id||(sharePost.visibility!=="public"&&sharePost.user_id!==user.id))}{action("Promocionar",Radio,"#484c55",pending("Promocionar"))}<ReactionStartButton supabase={supabase} userId={user?.id} post={sharePost} lang={appLanguage} onReact={startLinkedReaction}/></div>
+        <ReactionPermission supabase={supabase} userId={user?.id} post={sharePost} lang={appLanguage}/>
         {(shareError||shareSuccess||shareDownloadStage)&&<p className="rv-share-note" role="status">{shareError||shareDownloadStage||shareSuccess}</p>}
       </section></div>,document.body);
   }
@@ -3194,6 +3256,7 @@ async function applyPostCrop(){
  }
 
  function resetUpload(){
+   setReactionSourceId(null);
    setVideoTexts([]);setVideoTextId(null);setPostStickers([]);setPostStickerId(null);
    setCameraTone("natural");
    cameraEffectsRef.current={...cameraEffectsRef.current,tone:"natural"};
@@ -3232,6 +3295,7 @@ async function applyPostCrop(){
      return;
    }
 
+   if(!isVideo)setReactionSourceId(null);
    setUploadType(isVideo?"video":"photo");
    setEditorVideoDuration(0);setVideoTrimStart(0);setVideoTrimLength(60);setVideoTrimOpen(false);trimPreviewActive.current=false;setTrimPreviewError("");
    setVideoTexts([]);setVideoTextId(null);setPostStickers([]);setPostStickerId(null);setPostStickerClose(v=>v+1);setPostPhotoRatio(0);
@@ -3347,6 +3411,15 @@ async function applyPostCrop(){
    }
 
    setUploadingPost(true);
+   if(reactionSourceId&&uploadType==="video"){
+     try{
+       const {data,error}=await supabase.rpc("rivyza_can_react",{p_source:reactionSourceId});
+       if(error||data!==true)throw error||Error("permission");
+     }catch(e){
+       setUploadMessage(appLanguage==="en"?"The original no longer allows reactions. Close or clear the link before posting.":"El original ya no permite reacciones. Cierra o elimina el enlace antes de publicar.");
+       setUploadingPost(false);return;
+     }
+   }
    setUploadMessage("Preparando publicación…");
    setPublishStage("Subiendo foto o video…");
 
@@ -3421,6 +3494,7 @@ async function applyPostCrop(){
        supabase.from("posts").insert({
          user_id:user.id,
          media_type:uploadType,
+         ...(reactionSourceId&&uploadType==="video"?{reaction_source_id:reactionSourceId}:{}),
          media_path:publicUrl || finalPath,
          caption:uploadCaption.trim() || null,
          visibility:uploadVisibility,
@@ -3566,6 +3640,10 @@ async function applyPostCrop(){
 
    const composer=(
      <div className="camera-composer">
+       {reactionSourceId&&<div role="status" style={{position:"absolute",left:12,right:12,top:"max(66px,calc(env(safe-area-inset-top) + 60px))",zIndex:20,display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,padding:"8px 12px",borderRadius:10,background:"#281741e8",border:"1px solid #9764e2",color:"white",fontSize:12}}>
+          <strong>{appLanguage==="en"?"Linked video reaction: record or choose your own video":"Reacción enlazada: graba o elige tu propio video"}</strong>
+          <button type="button" aria-label={appLanguage==="en"?"Remove original link":"Quitar enlace al original"} onClick={()=>setReactionSourceId(null)} style={{border:0,background:"transparent",color:"white",fontSize:18}}>×</button>
+       </div>}
        {!uploadFile ? (
          <>
            <div className="camera-stage">
@@ -4782,12 +4860,12 @@ async function applyPostCrop(){
             ["Normas de la comunidad","No se permiten amenazas, acoso, explotación sexual infantil, captación de menores ni contenido que ponga en peligro a otras personas. Las expresiones artísticas se evalúan según su contexto."],
             ["Advertencias: 3 X","Las advertencias se revisan por la administración. La política propuesta restringe iniciar LIVE o participar como invitado al alcanzar tres X; la duración y la automatización están pendientes de implementación."],
             ["Protección de menores","Cero tolerancia a la explotación y abuso sexual de menores. Los casos graves pueden conllevar restricciones preventivas y revisión urgente."],
-            ["Apelaciones","El procedimiento de apelación y el centro de moderación aún están en desarrollo. No se asignan X automáticamente desde esta versión."],
-            ["LIVE y creadores","La moderación debe tener en cuenta el contexto de música, DJ, baile, efectos visuales y actuaciones artísticas."],
+            ["Apelaciones","Consulta Configuración > Estado de cuenta para ver las infracciones registradas, sus motivos y enviar una apelación. El reporte de otro usuario no asigna X automáticamente."],
+            ["LIVE y creadores","El anfitrión puede activar modo lento y filtros literales de comentarios para su LIVE. Un comentario filtrado no genera una infracción. La revisión de sanciones debe considerar el contexto de música, DJ, baile, efectos y actuaciones artísticas."],
             ["Moderación por IA","La moderación automática es una función planificada, no activa en esta versión. La IA no debe sancionar únicamente por palabras aisladas."],
             ["Privacidad y términos","Los textos legales completos y el canal de soporte oficial se publicarán antes del lanzamiento público."]
           ].filter(([a,b])=>(a+" "+b).toLowerCase().includes(helpQuery.toLowerCase())).map(([a,b])=><div key={a} className="rivyza-help-article"><strong>{a}</strong><p>{b}</p></div>)}</div>
-          :settingsSheet==="Estado de cuenta"?<div className="rivyza-feature-settings"><h3>Estado de cuenta</h3>{moderationLoadError&&<p role="alert" className="social-error">No se pudo consultar el estado de cuenta: {moderationLoadError}</p>}<p>Infracciones activas: {myInfractions.filter(x=>x.status==="active").length} de 3. Con tres X activas se restringe LIVE.</p>{myInfractions.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?"X activa":"X retirada"} · {x.appeal_status==="in_review"?"En revisión":x.appeal_status||"Sin apelación"}</strong><p>{x.reason}</p>{x.status==="active"&&!x.appeal_status&&<><textarea placeholder="Explica por qué deseas apelar" value={appealDrafts[x.id]||""} onChange={e=>setAppealDrafts(v=>({...v,[x.id]:e.target.value}))}/><button onClick={()=>submitAppeal(x.id)}>{appLanguage==="en"?"Appeal strike":"Apelar infracción"}</button></>}</div>)}<h3>Mensajes oficiales de RIVYZA</h3>{adminNotice.map(n=><div className="rivyza-admin-item" key={n.id}><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString()}</small>{n.strike_id&&<button onClick={()=>{setSettingsSheet("Estado de cuenta");}}>{appLanguage==="en"?"View and appeal strike":"Ver infracción y apelar"}</button>}</div>)}<p>{appLanguage==="en"?"Serious violations involving minors may result in full suspension with urgent review and a limited appeal process.":"Para sanciones graves contra menores se prevé suspensión total con revisión urgente y un proceso de apelación limitado."}</p></div>
+          :settingsSheet==="Estado de cuenta"?<div className="rivyza-feature-settings"><h3>Estado de cuenta</h3>{moderationLoadError&&<p role="alert" className="social-error">No se pudo consultar el estado de cuenta: {moderationLoadError}</p>}<p>{appLanguage==="en"?"Recorded active strikes: ":"Infracciones activas registradas: "}{myInfractions.filter(x=>x.status==="active").length}{appLanguage==="en"?". Each sanction is subject to review. A rejected chat comment or report alone does not add a strike.":". Las sanciones están sujetas a revisión. Un comentario filtrado o un reporte por sí solo no añade una X."}</p>{myInfractions.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?"X activa":"X retirada"} · {x.appeal_status==="in_review"?"En revisión":x.appeal_status||"Sin apelación"}</strong><p>{x.reason}</p>{x.status==="active"&&!x.appeal_status&&<><textarea maxLength={1000} aria-label={appLanguage==="en"?"Explain your appeal":"Explica tu apelación"} placeholder={appLanguage==="en"?"Explain why you want to appeal":"Explica por qué deseas apelar"} value={appealDrafts[x.id]||""} onChange={e=>setAppealDrafts(v=>({...v,[x.id]:e.target.value}))}/><button onClick={()=>submitAppeal(x.id)}>{appLanguage==="en"?"Appeal strike":"Apelar infracción"}</button></>}</div>)}<h3>Mensajes oficiales de RIVYZA</h3>{adminNotice.map(n=><div className="rivyza-admin-item" key={n.id}><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString()}</small>{n.strike_id&&<button onClick={()=>{setSettingsSheet("Estado de cuenta");}}>{appLanguage==="en"?"View and appeal strike":"Ver infracción y apelar"}</button>}</div>)}<p>{appLanguage==="en"?"Serious violations involving minors may result in full suspension with urgent review and a limited appeal process.":"Para sanciones graves contra menores se prevé suspensión total con revisión urgente y un proceso de apelación limitado."}</p></div>
           :settingsSheet==="Cuenta privada"?<div className="rivyza-feature-settings"><label className="rivyza-feature-toggle">{t("Cuenta privada")} <input type="checkbox" checked={privateAccount} onChange={e=>togglePrivateAccount(e.target.checked)}/></label><p>{appLanguage==="en"?"Hide your online status. In LIVE, only the host should be able to identify you; this rule also requires LIVE service integration.":"Oculta tu estado en línea. En los LIVE, solo el anfitrión debe poder identificarte; esta regla también requiere integración en el servicio LIVE."}</p></div>
           :settingsSheet==="Cuentas bloqueadas"?<div className="rivyza-feature-settings rivyza-blocked-list">{blockedProfilesLoading?<p>Cargando cuentas bloqueadas…</p>:blockedUsers.length?blockedUsers.map(id=>{const person=blockedProfiles[id];const name=person?.display_name||person?.username||"Cuenta bloqueada";return <div className="rivyza-blocked-person" key={id}><span className="rivyza-blocked-avatar">{person?.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:<User size={21}/>}</span><span className="rivyza-blocked-details"><strong>{name}</strong><small>{person?.username?"@"+person.username:"Perfil no disponible"}</small></span><button type="button" className="rivyza-blocked-unblock" onClick={()=>{if(window.confirm(`¿Desbloquear a ${name}?`))setBlocked(id,false);}}>Desbloquear</button></div>}):<p>No tienes cuentas bloqueadas.</p>}</div>
            :settingsSheet==="Eliminar cuenta"?<div className="rivyza-feature-settings" style={{display:"grid",gap:16,textAlign:"center",padding:"24px 18px"}}>
@@ -4902,6 +4980,7 @@ async function applyPostCrop(){
         </div>
 
         {viewedProfile.bio && <p className="public-bio">{viewedProfile.bio}</p>}
+        <FanClub supabase={supabase} userId={user?.id} creatorId={viewedProfile?.id} lang={appLanguage} blocked={blockedUsers.includes(viewedProfile?.id)}/>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div style={{flex:1,minWidth:0}}><div className="profile-links-stack" style={{display:"flex",flexDirection:"column",gap:9,alignItems:"flex-start",width:"100%",maxWidth:140}}>
           {viewedProfile.website_url && <a href={viewedProfile.website_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #61caff55",background:"linear-gradient(115deg,#61caff18,#11101d 72%)",color:"#61caff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #61caff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><LinkIcon size={16}/><span>Website</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
           {viewedProfile.youtube_url && <a href={viewedProfile.youtube_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #ff597a55",background:"linear-gradient(115deg,#ff597a18,#11101d 72%)",color:"#ff597a",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #ff597a0d",textDecoration:"none",fontSize:12,fontWeight:600}}><Youtube size={16}/><span>YouTube</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
@@ -4994,6 +5073,7 @@ async function applyPostCrop(){
           </div>
           <div className="post-detail-info">
             {selectedPost.caption && <p className="post-detail-caption">{renderMentionText(selectedPost.caption)}</p>}
+            <ReactionSourceLink supabase={supabase} userId={user?.id} post={selectedPost} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
             <div className="post-public-stamp">Publicado · {formatPostDate(selectedPost.created_at)}</div>
             <div className="post-detail-actions">
               <button type="button" className={postLiked?"liked":""} onClick={togglePostLike}><Heart size={23} fill={postLiked?"currentColor":"none"}/><span>{Number(postLikeCount||0).toLocaleString("en-US")}</span></button>
@@ -5099,6 +5179,7 @@ async function applyPostCrop(){
         </div>
 
         {profile?.bio && <p className="public-bio">{profile.bio}</p>}
+        <FanClub supabase={supabase} userId={user?.id} creatorId={user?.id} lang={appLanguage} privateAccount={privateAccount}/>
 
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div style={{flex:1,minWidth:0}}><div className="profile-links-stack" style={{display:"flex",flexDirection:"column",gap:9,alignItems:"flex-start",width:"100%",maxWidth:140}}>
           {profile?.website_url && <a href={profile.website_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #61caff55",background:"linear-gradient(115deg,#61caff18,#11101d 72%)",color:"#61caff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #61caff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><LinkIcon size={16}/><span>Website</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
@@ -5108,6 +5189,7 @@ async function applyPostCrop(){
         </div></div><RivyzaChristmas lang={appLanguage} own={true} userId={user.id} supabase={supabase}/><RivyzaProfileAchievements lang={appLanguage} own={true} userId={user.id} supabase={supabase}/></div>
 
         <button className="edit-profile-main-btn" onClick={()=>setView("profile")}>{t("Editar perfil")}</button>
+        {!profileFromLive&&user?.id&&<button className="edit-profile-main-btn" style={{marginTop:8,border:"1px solid #9670f8",color:"#bba5ff"}} onClick={()=>setView("creatorStudio")}>RIVYZA Studio</button>}
       </section>
 
       <section className="profile-content-section">
@@ -5198,6 +5280,7 @@ async function applyPostCrop(){
 
           <div className="post-detail-info">
             {selectedPost.caption && <p className="post-detail-caption">{renderMentionText(selectedPost.caption)}</p>}
+            <ReactionSourceLink supabase={supabase} userId={user?.id} post={selectedPost} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
             <div className="post-public-stamp" data-rivyza-stamp="v13.6">
               Publicado · {formatPostDate(selectedPost.created_at)}
             </div>
@@ -5360,7 +5443,7 @@ async function applyPostCrop(){
     return <main className="live-preview-shell">
       <header className="live-preview-header" style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto minmax(0,1fr)",alignItems:"center",gap:6,boxSizing:"border-box"}}>
         <button className="live-preview-back" style={{position:"static",justifySelf:"start"}} onClick={()=>{setView("home");changeFeedTab("forYou");}} aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
-        <strong style={{position:"static",transform:"none",justifySelf:"center"}}>LIVE</strong>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,minWidth:0}}><strong style={{position:"static",transform:"none"}}>LIVE</strong><LiveEvents db={supabase} userId={user?.id} lang={appLanguage}/></div>
         <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6,minWidth:0}}>
           <button type="button" aria-label="OBS" onClick={()=>setView("obsPilot")} style={{position:"static",flexShrink:0,background:"#111827",color:"#8edcff",border:"1px solid #38bdf8",borderRadius:8,padding:"7px 8px",fontSize:12,fontWeight:700,lineHeight:1,whiteSpace:"nowrap"}}>OBS</button>
           <button type="button" className="rivyza-start-live" aria-label={appLanguage==="en"?"Go LIVE":"Iniciar LIVE"} title={appLanguage==="en"?"Go LIVE":"Iniciar LIVE"} style={{position:"static",flexShrink:0,display:"inline-flex",alignItems:"center",justifyContent:"center",width:36,height:32,minWidth:0,padding:0,borderRadius:9}} onClick={()=>openLiveCreator()}><Radio size={19}/></button>
@@ -5485,6 +5568,7 @@ async function applyPostCrop(){
             <div className="creator-copy">
               <div className="rivyza-feed-brand-wrap"><RIVYZAWatermark post={post}/></div>
               {post.caption&&<div className="caption">{renderMentionText(post.caption)}</div>}
+              <ReactionSourceLink supabase={supabase} userId={user?.id} post={post} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
               <div className="post-date-time">{formatPostDateTime(post.created_at)}</div>
             </div>
 
@@ -5521,6 +5605,7 @@ async function applyPostCrop(){
     </main>;
   }
 
+  if(view==="creatorStudio"&&user?.id&&supabase) return <RivyzaCreatorStudio key={user.id} supabase={supabase} userId={user.id} lang={appLanguage} onBack={()=>setView("publicProfile")}/>;
   if(view==="publicProfile") return renderOwnOriginalProfile();
 
   if(view==="profile"){
@@ -5705,7 +5790,7 @@ async function applyPostCrop(){
         <button className={feedTab==="forYou"?"active-tab":""} onClick={()=>changeFeedTab("forYou")}>{t("Para ti")}</button>
         <button type="button" className={(liveHostRooms.length > 0 || discoverLiveRooms.length > 0) ? "rivyza-home-live-active" : ""} style={(liveHostRooms.length > 0 || discoverLiveRooms.length > 0) ? {border:"2px solid #ff263c",borderRadius:7,boxShadow:"0 0 7px rgba(255,38,60,.42)",padding:"5px 9px",boxSizing:"border-box",background:"rgba(255,38,60,.10)"} : undefined} onClick={()=>setView("livePreview")}>LIVE</button>
       </div>
-      <button className="icon-btn" onClick={()=>{setPeopleSearchOpen(true);setPeopleSearch("");setPeopleResults([]);setPeopleSearchMessage("");}} aria-label={t("Buscar usuarios")}><Search size={23}/></button>
+      <button className="icon-btn" onClick={()=>setPeopleSearchOpen(true)} aria-label={appLanguage==="en"?"Discover people, videos and hashtags":"Descubrir personas, videos y hashtags"}><Search size={23}/></button>
     </header>
 
     <section className="video-feed home-real-feed" onScroll={async e=>{const el=e.currentTarget;if(feedTab!=="forYou"||!feedHasMore||feedLoading||feedMoreBusy.current||el.scrollHeight-el.scrollTop-el.clientHeight>el.clientHeight*2)return;feedMoreBusy.current=true;try{await loadHomeFeed("forYou",true);}finally{feedMoreBusy.current=false;}}}>
@@ -5728,6 +5813,7 @@ async function applyPostCrop(){
           <div className="creator-copy">
             <div className="rivyza-feed-brand-wrap"><RIVYZAWatermark post={post}/></div>
             {post.caption&&<div className="caption">{renderMentionText(post.caption)}</div>}
+              <ReactionSourceLink supabase={supabase} userId={user?.id} post={post} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
               <div className="post-date-time">{formatPostDateTime(post.created_at)}</div>
           </div>
 
@@ -5752,45 +5838,12 @@ async function applyPostCrop(){
       ))}
     </section>
 
-    {peopleSearchOpen && (
-      <div className="people-search-overlay">
-        <div className="people-search-panel">
-          <header className="people-search-header">
-            <button type="button" onClick={()=>setPeopleSearchOpen(false)} aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
-            <strong>{t("Buscar personas")}</strong>
-            <span></span>
-          </header>
-          <form className="people-search-form" onSubmit={e=>{e.preventDefault();searchPeople();}}>
-            <Search size={19}/>
-            <input
-              autoFocus
-              value={peopleSearch}
-              onChange={e=>setPeopleSearch(e.target.value)}
-              placeholder="Nombre o @usuario"
-              autoCapitalize="none"
-            />
-            <button type="submit" disabled={peopleSearching}>{peopleSearching?"…":"Buscar"}</button>
-          </form>
-          <div className="people-search-results">
-            {peopleSearchMessage && <p className="people-search-message">{peopleSearchMessage}</p>}
-            {peopleResults.map(person=>(
-              <button className="people-result" key={person.id} onClick={()=>openUserProfile(person)}>
-                {person.avatar_url
-                  ? <img src={person.avatar_url} alt={person.display_name||person.username} decoding="async"/>
-                  : <span className="people-result-fallback">{(person.display_name?.[0]||person.username?.[0]||"R").toUpperCase()}</span>
-                }
-                <span className="people-result-copy">
-                  <strong>{person.display_name||person.username||"Usuario"}</strong>
-                  <small>@{person.username||"usuario"}</small>
-                  {person.bio && <em>{person.bio}</em>}
-                </span>
-                <span className="people-result-arrow">›</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    )}
+    {peopleSearchOpen && <DiscoverySearch key={user?.id} db={supabase} owner={user?.id} language={appLanguage} blocked={blockedUsers}
+      onClose={()=>setPeopleSearchOpen(false)}
+      onPerson={openUserProfile} onPeopleSearch={searchPeople}
+      onPost={async post=>{await openUserProfile(post.creator);await openPost(post);}}
+      onPreferences={()=>{if(feedTab==="forYou"){loadHomeFeed("forYou");document.querySelector(".feed-shell > .home-real-feed")?.scrollTo({top:0,behavior:"auto"});}}}
+    />}
 
     <nav className="bottom-nav">
       <button className="active" onClick={goHomeTop}><Home/><span>{t("Inicio")}</span></button>
