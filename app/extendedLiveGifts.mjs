@@ -57,6 +57,7 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:70,type:'imperialtrain',coins:5250,es:'Tren Imperial de Oro',en:'Imperial Gold Train',articleEs:'un',articleEn:'an',icon:'tren_imperial_icon.png',file:'Tren_Imperial_HD_v4.webp',duration:10000,fullscreen:true,sound:'Tren_Imperial_Realista_v2_SFX.m4a',soundGain:0.55},
   {slot:71,type:'imperialrubyheart',coins:5500,es:'Corazón Imperial de Rubí',en:'Imperial Ruby Heart',articleEs:'un',articleEn:'an',icon:'Corazon_Imperial_Rubi_icon.png',file:'Corazon_Imperial_Rubi.webp',duration:10000,fullscreen:true,sound:'Corazon_Imperial_Rubi_SFX.m4a',soundGain:0.65},
   {slot:72,type:'imperialharrier',coins:6000,es:'Harrier Imperial',en:'Imperial Harrier',articleEs:'un',articleEn:'an',icon:'Harrier_Imperial_icon.png',file:'Harrier_Imperial_v2.webp',duration:10000,fullscreen:true,sound:'Harrier_Imperial_SFX.m4a',soundGain:0.65},
+  {slot:73,type:'imperialfireroses',coins:6500,es:'Jardín Imperial de Rosas de Fuego',en:'Imperial Garden of Fire Roses',articleEs:'un',articleEn:'an',icon:'Jardin_Imperial_Rosas_Fuego_icon.png',file:'Jardin_Imperial_Rosas_Fuego.webp',duration:10000,fullscreen:true,sound:'Jardin_Imperial_Rosas_Fuego_SFX.m4a',soundGain:0.65},
   {slot:54,type:'imperialtree',coins:2000,es:'Árbol de la Vida Imperial',en:'Imperial Tree of Life',articleEs:'un',articleEn:'an',icon:'Arbol_Vida_Imperial_Icono.png',file:'Arbol_Vida_Imperial_v2.webp',duration:12000,fullscreen:true,sound:'Arbol_Vida_Imperial_SFX.m4a',soundGain:0.55}
 ].map(Object.freeze));
 
