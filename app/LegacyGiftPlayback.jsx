@@ -9,11 +9,11 @@ const centered=new Set(['guitar','motorcycle','dolphin','dragon']);
 
 // This component stays mounted for the entire confirmed event. The visual is
 // never mounted before loop normalization, and positioning changes do not reload it.
-export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunning,onDone,readyToPlay=true}) {
+export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunning,onDone,onPrepared,readyToPlay=true}) {
   const key=gift.animationKey||gift.id;
   const [asset,setAsset]=useState(null);
-  const started=useRef(false),finished=useRef(false),timer=useRef(null),watchdog=useRef(null),doneRef=useRef(onDone);
-  doneRef.current=onDone;
+  const started=useRef(false),finished=useRef(false),timer=useRef(null),watchdog=useRef(null),doneRef=useRef(onDone),preparedRef=useRef(onPrepared);
+  doneRef.current=onDone;preparedRef.current=onPrepared;
   function finish(){
     if(finished.current)return;
     finished.current=true;clearTimeout(timer.current);clearTimeout(watchdog.current);
@@ -22,7 +22,7 @@ export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunn
   useEffect(()=>{
     const ctrl=new AbortController();let alive=true,objectUrl=null;
     started.current=false;finished.current=false;
-    watchdog.current=setTimeout(()=>{ctrl.abort();finish();},20000);
+    watchdog.current=setTimeout(()=>{ctrl.abort();finish();},45000);
     (async()=>{try{
       const name=local[gift.type]||remote[gift.type];if(!name)throw Error('unknown legacy gift');
       const response=await fetch((local[gift.type]?'/gifts/':BASE)+name,{cache:'force-cache',signal:ctrl.signal});
@@ -31,6 +31,9 @@ export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunn
       if(!alive||finished.current)return;
       objectUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
       setAsset({src:objectUrl,duration});
+      clearTimeout(watchdog.current);
+      watchdog.current=setTimeout(finish,12000);
+      preparedRef.current?.(key);
     }catch{if(alive&&!ctrl.signal.aborted)finish();}})();
     return()=>{alive=false;ctrl.abort();clearTimeout(timer.current);clearTimeout(watchdog.current);if(objectUrl)URL.revokeObjectURL(objectUrl);};
   },[key]);
