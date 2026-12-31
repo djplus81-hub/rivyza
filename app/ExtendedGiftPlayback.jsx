@@ -53,5 +53,5 @@ export default function ExtendedGiftPlayback({gift,visible,onDone,onPrepared,aud
   if(!readyToPlay||!asset)return null;
   return <img ref={imageRef} alt="" aria-hidden="true" src={asset} onLoad={start} onError={finish}
     className={meta.fullscreen?'rivyza-premium-gift':undefined}
-    style={{...style,visibility:visible?'visible':'hidden',pointerEvents:'none',zIndex:2147481900}}/>;
+    style={{...style,visibility:visible?'visible':'hidden',pointerEvents:'none',zIndex:1050}}/>;
 }

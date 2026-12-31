@@ -62,6 +62,6 @@ export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunn
     style={position:'fixed',left:x,top:y,width:size,height:size,transform:'translate(-50%,-50%)',objectFit:'contain'};
   }
   return <img alt="" aria-hidden="true" src={asset.src} onLoad={start} onError={finish}
-    style={{...style,visibility:show?'visible':'hidden',pointerEvents:'none',zIndex:2147481900,animation:'none'}}/>;
+    style={{...style,visibility:show?'visible':'hidden',pointerEvents:'none',zIndex:1050,animation:'none'}}/>;
 }
 
