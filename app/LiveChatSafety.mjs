@@ -1,4 +1,4 @@
-import {uiText} from "./rivyzaLocale.mjs";
+import {uiText,uiTemplate} from "./rivyzaLocale.mjs";
 // Helpers shared by the host UI and the chat transport. Only persisted messages are rendered.
 const UUID=/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 export const isChatId = v => typeof v==='string' && UUID.test(v);
@@ -14,7 +14,7 @@ export function moderationReason(error, lang='es'){
   if(message==='RIVYZA_CHAT_SLOW_MODE'){
     const seconds=Number(error?.details);
     const wait=SLOW_MODES.includes(seconds)&&seconds>0?seconds:null;
-    return es?('Modo lento: '+(wait?'espera hasta '+wait+' segundos entre comentarios.':'espera antes de otro comentario.')):('Slow mode: '+(wait?'wait up to '+wait+' seconds between comments.':'wait before posting again.'));
+    return wait?uiTemplate(lang,'Modo lento: espera hasta {seconds} segundos entre comentarios.','Slow mode: wait up to {seconds} seconds between comments.',{seconds:wait}):uiText(lang,'Modo lento: espera antes de otro comentario.','Slow mode: wait before posting again.');
   }
   if(message==='RIVYZA_CHAT_BLOCKED')return uiText(lang,"No puedes comentar en este LIVE porque el anfitrión te bloqueó.","You cannot comment in this LIVE because the host blocked you.");
   if(message==='RIVYZA_CHAT_ROOM_CLOSED')return uiText(lang,"Este LIVE terminó o no está disponible.","This LIVE has ended or is unavailable.");

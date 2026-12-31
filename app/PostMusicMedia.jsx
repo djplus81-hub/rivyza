@@ -1,10 +1,11 @@
 "use client";
+import {uiText} from "./rivyzaLocale.mjs";
 import {heartRipple} from "./heartRipple";
 import {useEffect,useRef,useState} from "react";
 
 // v8.6: keep original video audio audible on iOS before AudioContext is unlocked.
 let activeStop=null;
-export default function PostMusicMedia({post,detail=false,videoRef=null,onDoubleLike=null}){
+export default function PostMusicMedia({post,detail=false,videoRef=null,onDoubleLike=null,lang="es"}){
   const root=useRef(null),video=useRef(null),music=useRef(null),audioMix=useRef(null);
   const [visible,setVisible]=useState(false);
   const [videoReady,setVideoReady]=useState(false);
@@ -237,7 +238,7 @@ export default function PostMusicMedia({post,detail=false,videoRef=null,onDouble
     }else tap.current={time:now,x:e.clientX,y:e.clientY};
   }
   return <div ref={root} className={detail?"rivyza-music-detail":"rivyza-music-feed"} onPointerDown={e=>{if(e.isPrimary)down.current={x:e.clientX,y:e.clientY,time:Date.now()};}} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null;tap.current=null;}} style={{touchAction:"pan-y",position:"relative"}}>
-    {post.media_type==="video"?<video ref={node=>{video.current=node;if(videoRef)videoRef.current=node;}} className={detail?"":"feed-media"} src={post.media_path} poster={post.thumbnail_url||post.poster_url||post.cover_url||undefined} playsInline loop preload={warmMedia?"auto":"none"}  controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate nofullscreen"/>:<img className={detail?"":"feed-media"} src={post.media_path} alt={post.caption||"Publicación en RIVYZA"} loading={warmMedia?"eager":"lazy"} decoding="async"/>}
+    {post.media_type==="video"?<video ref={node=>{video.current=node;if(videoRef)videoRef.current=node;}} className={detail?"":"feed-media"} src={post.media_path} poster={post.thumbnail_url||post.poster_url||post.cover_url||undefined} playsInline loop preload={warmMedia?"auto":"none"}  controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate nofullscreen"/>:<img className={detail?"":"feed-media"} src={post.media_path} alt={post.caption||uiText(lang,"Publicación en RIVYZA","Post on RIVYZA")} loading={warmMedia?"eager":"lazy"} decoding="async"/>}
     {hasMusic&&<audio ref={music} src={post.music_path} preload={visible?"auto":"none"}/>}
   </div>;
 }

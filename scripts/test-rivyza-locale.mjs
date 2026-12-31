@@ -51,7 +51,7 @@ test('staged catalogs are loaded only on demand and target copy, not user data',
  assert.equal(uiText('en','Editar perfil','Edit profile'),'Edit profile');
  for(const code of ['zh-Hans','he']){
   const first=loadLocaleCatalog(code);assert.equal(first,loadLocaleCatalog(code));
-  const loaded=await first;assert.equal(Object.keys(loaded).length,1558);
+  const loaded=await first;assert.equal(Object.keys(loaded).length,1643);
   assert.equal(uiText(code,'Editar perfil','Edit profile'),loaded['Edit profile']);
   assert.equal(uiCopy(code,{label:'Publicaciones ocultas'},{label:'Hidden posts'}).label,loaded['Hidden posts']);
   assert.equal(uiText(code,'Modo Amor y Amistad','Love & Friendship Mode'),loaded['Love & Friendship Mode']);
@@ -60,4 +60,15 @@ test('staged catalogs are loaded only on demand and target copy, not user data',
  }
  assert.equal(localeFormat('he'),'he-IL');
  assert.equal(localeFormat('zh-Hans'),'zh-CN');
+});
+
+test('dynamic UI placeholders retain the intended values without translating names',async()=>{
+ const {uiTemplate,isolateUserText}=await import('../app/rivyzaLocale.mjs');
+ const name='DJ Plus {literal}';
+ for(const lang of ['zh-Hans','he']){
+  await loadLocaleCatalog(lang);
+  const result=uiTemplate(lang,'Administrar {name}','Manage {name}',{name:isolateUserText(name)});
+  assert.ok(result.includes(name));assert.ok(result.includes('\u2068'));assert.ok(result.includes('\u2069'));
+  assert.ok(uiTemplate(lang,'El archivo supera el límite de {limit} MB.','File exceeds the {limit} MB limit.',{limit:500}).includes('500'));
+ }
 });

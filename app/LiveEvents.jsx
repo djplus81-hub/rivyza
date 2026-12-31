@@ -119,7 +119,7 @@ export default function LiveEvents({db,userId,lang='es'}){
     }catch{setError(tr('Tu navegador no pudo descargar el calendario.','Your browser could not download the calendar.'));}
   }
   function dateLabel(value){
-    return new Intl.DateTimeFormat(en?'en-US':'es-419',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+    return new Intl.DateTimeFormat(localeFormat(lang),{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
   }
   const own=event=>event.host_id===userId;
   if(!userId)return null;

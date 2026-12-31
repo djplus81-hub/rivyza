@@ -1,4 +1,5 @@
 'use client';
+import {uiText} from "./rivyzaLocale.mjs";
 import {useState,useEffect} from 'react';
 import {LiveKitRoom,RoomAudioRenderer,VideoTrack,useTracks,StartAudio} from '@livekit/components-react';
 import {Track} from 'livekit-client';
@@ -12,7 +13,7 @@ function Monitor({orientation,tr}){
  return <><div className={'obs-monitor '+(expanded?'obs-expanded':'')}><div className={'obs-frame '+orientation}>{video?<VideoTrack trackRef={video} style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<span>{tr(tr("Esperando señal de OBS…"))}</span>}</div><div className="obs-full"><button type="button" className={monitorMuted?"obs-stop":"obs-selected"} aria-pressed={monitorMuted} onClick={()=>setMonitorMuted(v=>!v)}>{monitorMuted?tr("🔇 Monitor silenciado"):tr("🔊 Silenciar monitor")}</button><button onClick={()=>setExpanded(v=>!v)}>{expanded?tr("Salir de pantalla completa"):tr("Pantalla completa")}</button></div></div>{!monitorMuted&&<><RoomAudioRenderer/><StartAudio label={tr("Activar sonido del monitor")}/></>}</>;
 }
 export default function ObsPilot({supabase,onExit,language="es"}){
- const tr=value=>language==="en"?(OBS_EN[value]||value):value;
+ const tr=value=>uiText(language,value,OBS_EN[value]||value);
  const [orientation,setOrientation]=useState('vertical'),[session,setSession]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(true),[show,setShow]=useState(false),[notice,setNotice]=useState('');
  async function call(action,format=orientation){setBusy(true);setError('');try{const {data}=await supabase.auth.getSession();const response=await fetch('/api/obs',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session?.access_token}`},body:JSON.stringify({action,orientation:format})});const result=await response.json();if(!response.ok)throw Error(result.error);if(action==='dj_audio'){setNotice(tr("Audio DJ configurado. Ya puedes iniciar OBS."));return;}setSession(result.session||null);if(result.session)setOrientation(result.session.orientation);if(action==='stop')setShow(false);}catch(e){setError(e.message);}finally{setBusy(false);}}
  useEffect(()=>{call('resume');},[]);

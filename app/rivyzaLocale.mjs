@@ -100,3 +100,10 @@ export function uiCopy(locale,spanish,english) {
  return english;
 }
 export function localeFormat(value){return getLanguageDefinition(value).format;}
+
+// Format only explicitly named placeholders; never evaluate a translated string
+// as code and never pass user-provided values back into translation lookup.
+export function uiTemplate(locale,spanish,english,values={}){
+ return uiText(locale,spanish,english).replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g,(match,key)=>Object.hasOwn(values,key)?String(values[key]??''):match);
+}
+export function isolateUserText(value){return '\u2068'+String(value??'')+'\u2069';}

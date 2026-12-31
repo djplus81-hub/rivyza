@@ -4076,3 +4076,37 @@ html[data-rivyza-appearance="light"] .public-profile-shell.other-profile-shell .
 .public-profile-shell:has(>.rv-own-topbar):not(:has(>.rv-cover-topbar))>.profile-hero{margin-top:46px!important;}
 .public-profile-shell:has(>.rv-own-topbar) .profile-content-section>.profile-content-tabs{top:0!important;background:var(--rv-surface,#000)!important;}
 .public-profile-shell>.profile-topbar.compact.rv-own-topbar.rv-profile-scrolled{background:transparent!important;}
+
+/* Staged RTL: preserve spatial media coordinates and swipe/game controls.
+   Only active when the document has a verified RTL locale. */
+html[dir="rtl"] :is(.rivyza-live-stage,.rivyza-live-grid,.rivyza-live-preview-video,.rv-chess-grid,.rv-domino-board,.rivyza-gaming-board,.rz-story-stage,.rivyza-music-stage,.upload-preview,.camera-composer video){
+  direction:ltr;
+}
+html[dir="rtl"] :is(.rivyza-v314-chat,.rivyza-v32-popover,.rivyza-v313-sheet,.rivyza-live-mod-menu,.rivyza-sheet-options,.rivyza-feature-settings,.rivyza-activity-notice,.rivyza-notice-copy,.rivyza-privacy-choice,.rv-share-panel,.post-menu-sheet,.rz-story-people,.rv-cover-editor){
+  direction:rtl;
+  text-align:start;
+}
+html[dir="rtl"] :is(.rivyza-v314-chat,.rivyza-notice-copy,.people-result-copy,.profile-heading-copy,.public-bio,.rivyza-discovery-post-copy) :is(p,span,strong,small),
+html[dir="rtl"] :is(input:not([type="range"]):not([type="tel"]):not([type="number"]):not([type="email"]):not([type="url"]),textarea){
+  unicode-bidi:plaintext;
+  overflow-wrap:anywhere;
+}
+html[dir="rtl"] .profile-heading-copy h1{
+  text-align:start!important;
+}
+html[dir="rtl"] :is(.rivyza-sheet-options,.rivyza-feature-settings,.rv-share-panel,.post-menu-sheet) button{
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html[dir="rtl"] :is(input[type="range"],input[type="tel"],input[type="number"],input[type="email"],input[type="url"]){
+  direction:ltr;
+}
+
+.rv-auth-language{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:1.25;margin:0 auto 12px;padding:0 8px;color:#cfc0ec;max-width:100%;box-sizing:border-box;}
+.rv-auth-language select{min-width:0;max-width:65%;background:#191324;color:#fff;border:1px solid #6a4ca4;border-radius:10px;padding:7px 10px;font:inherit;min-height:35px;}
+/* Usernames are literal identifiers; their @ prefix must never reverse. */
+html[dir="rtl"] .public-handle{
+  direction:ltr;
+  unicode-bidi:isolate;
+  text-align:right;
+}

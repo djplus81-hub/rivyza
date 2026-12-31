@@ -7,7 +7,7 @@ const manifest=json('./i18n-inventory.json'),keys=manifest.messages.map(m=>m.en)
 const catalog=Object.fromEntries(['zh-Hans','he'].map(l=>[l,json('../app/locales/'+l+'.json')]));
 test('staged catalogs cover the exact static UI inventory; not publicly enabled',()=>{
  assert.equal(manifest.staged,true);
- assert.equal(new Set(keys).size,1558);
+ assert.equal(new Set(keys).size,1643);
  assert.equal(LANGUAGE_OPTIONS.filter(x=>x.enabled).length,2);
  for(const l of Object.keys(catalog)){
   assert.deepEqual(Object.keys(catalog[l]).sort(),keys.slice().sort());
@@ -26,4 +26,12 @@ test('example translations from navigation, LIVE, and gaming preserve brand and 
   assert.match(catalog[locale]['Do you want to end LIVE for everyone?'],/LIVE/);
  }
  assert.equal(LANGUAGE_OPTIONS.find(o=>o.code==='he').dir,'rtl');
+});
+
+test('all translated templates have the same named placeholders as the source',()=>{
+ const keys=v=>[...v.matchAll(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g)].map(m=>m[1]).sort();
+ for(const k of Object.keys(catalog.he)){
+  if(!keys(k).length)continue;
+  for(const l of Object.keys(catalog))assert.deepEqual(keys(catalog[l][k]),keys(k),l+': '+k);
+ }
 });

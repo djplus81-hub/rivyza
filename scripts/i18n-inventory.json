@@ -45,6 +45,13 @@
       ]
     },
     {
+      "en": "#hashtag",
+      "es": "#hashtag",
+      "contexts": [
+        "identical bilingual UI labels"
+      ]
+    },
+    {
       "en": "+ Find people to message",
       "es": "+ Buscar personas para enviar un mensaje",
       "contexts": [
@@ -611,6 +618,13 @@
       ]
     },
     {
+      "en": "Audio",
+      "es": "Audio",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Audio effects",
       "es": "Efectos de audio",
       "contexts": [
@@ -684,6 +698,13 @@
       ]
     },
     {
+      "en": "Baby Voice",
+      "es": "Baby Voice",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Back",
       "es": "Volver",
       "contexts": [
@@ -698,6 +719,13 @@
       "es": "Insignia",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Basic",
+      "es": "Básico",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -735,6 +763,13 @@
       "contexts": [
         "liveDeepAREffects.js",
         "page.js"
+      ]
+    },
+    {
+      "en": "Bio",
+      "es": "Biografía",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -873,6 +908,13 @@
       "contexts": [
         "liveDeepAREffects.js",
         "page.js"
+      ]
+    },
+    {
+      "en": "Butterfly",
+      "es": "Mariposa",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -1160,6 +1202,13 @@
       "es": "Protección de menores",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Chipmunk",
+      "es": "Ardilla",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -1509,6 +1558,20 @@
       ]
     },
     {
+      "en": "Connecting preview…",
+      "es": "Conectando vista previa…",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "Connecting to LIVE…",
+      "es": "Conectando al LIVE…",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Connecting…",
       "es": "Conectando…",
       "contexts": [
@@ -1521,6 +1584,13 @@
       "es": "Conectando… Intenta de nuevo.",
       "contexts": [
         "LiveParticipation.jsx"
+      ]
+    },
+    {
+      "en": "Connection error",
+      "es": "Error de conexión",
+      "contexts": [
+        "gameLocale.mjs"
       ]
     },
     {
@@ -2485,6 +2555,13 @@
       ]
     },
     {
+      "en": "Crystal Dolphin",
+      "es": "Delfín de cristal",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Crystal Swans",
       "es": "Cisnes de cristal",
       "contexts": [
@@ -2557,6 +2634,13 @@
         "LiveChess.jsx",
         "LiveRoom.jsx",
         "PrivateCalls.jsx"
+      ]
+    },
+    {
+      "en": "Deep voice",
+      "es": "Voz gruesa",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -2987,6 +3071,13 @@
       ]
     },
     {
+      "en": "Draw not allowed",
+      "es": "No puedes robar",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "Draw offer sent",
       "es": "Oferta de tablas enviada",
       "contexts": [
@@ -3047,6 +3138,13 @@
       "es": "Ej. Batalla de fin de semana",
       "contexts": [
         "LiveEvents.jsx"
+      ]
+    },
+    {
+      "en": "Earthquake",
+      "es": "Terremoto",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -3133,6 +3231,13 @@
       "es": "Cometa esmeralda",
       "contexts": [
         "extendedLiveGifts.mjs"
+      ]
+    },
+    {
+      "en": "Emerald Dragon",
+      "es": "Dragón esmeralda",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -3610,6 +3715,13 @@
       ]
     },
     {
+      "en": "File exceeds the {limit} MB limit.",
+      "es": "El archivo supera el límite de {limit} MB.",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "File unavailable.",
       "es": "Archivo no disponible.",
       "contexts": [
@@ -3835,6 +3947,13 @@
       ]
     },
     {
+      "en": "friend",
+      "es": "amigo",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Friends",
       "es": "Amigos",
       "contexts": [
@@ -3956,6 +4075,13 @@
       ]
     },
     {
+      "en": "Game already started",
+      "es": "Partida iniciada",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "Gaming Arena",
       "es": "Arena de juegos",
       "contexts": [
@@ -4072,6 +4198,13 @@
       ]
     },
     {
+      "en": "Golden Lion",
+      "es": "León dorado",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Grand Astral Clock",
       "es": "Gran reloj astral",
       "contexts": [
@@ -4083,6 +4216,20 @@
       "es": "Invitado",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Hashtags",
+      "es": "Hashtags",
+      "contexts": [
+        "identical bilingual UI labels"
+      ]
+    },
+    {
+      "en": "Hello, {name}.\n\nThank you for joining our community. Connect with friends, share your best moments, discover new talent and enjoy live streams.\n\nBe yourself, create and share unforgettable experiences. Your story begins today!\n\nRIVYZA — A new era of connection.\nThe RIVYZA team. 💙💜🩷",
+      "es": "Hola, {name}.\n\nGracias por formar parte de esta nueva comunidad. Aquí podrás conectar con amigos, compartir tus mejores momentos, descubrir nuevos talentos y disfrutar de transmisiones en vivo.\n\nQueremos que seas tú mismo, que disfrutes, crees y compartas experiencias inolvidables.\n\nTu historia comienza hoy. ¡Nos alegra tenerte aquí!\n\nRIVYZA — Una nueva era de conexión.\nCon cariño, el equipo de RIVYZA. 💙💜🩷",
+      "contexts": [
+        "page.js"
       ]
     },
     {
@@ -4371,6 +4518,27 @@
       ]
     },
     {
+      "en": "Invalid move. Choose a highlighted piece",
+      "es": "Movimiento inválido. Elige una ficha marcada",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
+      "en": "Invalid seat",
+      "es": "Puesto inválido",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
+      "en": "Invalid tile",
+      "es": "Ficha inválida",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "Invitation sent",
       "es": "Invitación enviada",
       "contexts": [
@@ -4526,10 +4694,31 @@
       ]
     },
     {
+      "en": "Join {name}’s LIVE",
+      "es": "Entrar al LIVE de {name}",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "Join {name}’s LIVE as a viewer",
+      "es": "Entrar como espectador al LIVE de {name}",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "joined LIVE",
       "es": "entró al LIVE",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Joining seat…",
+      "es": "Ocupando puesto…",
+      "contexts": [
+        "gameLocale.mjs"
       ]
     },
     {
@@ -4717,6 +4906,14 @@
       ]
     },
     {
+      "en": "Level ",
+      "es": "Nivel ",
+      "contexts": [
+        "page.js",
+        "LiveRoom.jsx"
+      ]
+    },
+    {
       "en": "Level collection",
       "es": "Colección de niveles",
       "contexts": [
@@ -4773,6 +4970,13 @@
       "es": "Le dio like a tu publicación.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Likes",
+      "es": "Me gusta",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -4865,6 +5069,13 @@
       "es": "Duración del LIVE",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "LIVE ended",
+      "es": "El LIVE terminó",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -5145,6 +5356,13 @@
       ]
     },
     {
+      "en": "Manage {name}",
+      "es": "Administrar {name}",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Mandatory capture · move a highlighted piece",
       "es": "Captura obligatoria · mueve una ficha marcada",
       "contexts": [
@@ -5324,6 +5542,13 @@
       ]
     },
     {
+      "en": "Motorcycle",
+      "es": "Motocicleta",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Move",
       "es": "Mover",
       "contexts": [
@@ -5396,6 +5621,13 @@
       ]
     },
     {
+      "en": "Mute opponent",
+      "es": "Silenciar micrófono del oponente",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "My calendar",
       "es": "Mi calendario",
       "contexts": [
@@ -5443,6 +5675,13 @@
       "contexts": [
         "DiscoverySearch.jsx",
         "page.js"
+      ]
+    },
+    {
+      "en": "Neon Guitar",
+      "es": "Guitarra neón",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -5528,6 +5767,13 @@
       "es": "Falta NEXT_PUBLIC_DEEPAR_LICENSE_KEY en Vercel.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "No",
+      "es": "No",
+      "contexts": [
+        "identical bilingual UI labels"
       ]
     },
     {
@@ -5910,6 +6156,13 @@
       ]
     },
     {
+      "en": "Not your turn",
+      "es": "No es tu turno",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "Notification preferences",
       "es": "Preferencias de notificaciones",
       "contexts": [
@@ -5981,6 +6234,14 @@
       ]
     },
     {
+      "en": "OFF",
+      "es": "OFF",
+      "contexts": [
+        "page.js",
+        "LiveRoom.jsx"
+      ]
+    },
+    {
       "en": "Offer draw",
       "es": "Ofrecer tablas",
       "contexts": [
@@ -6013,6 +6274,14 @@
       "es": "Activados",
       "contexts": [
         "RivyzaCommunity.jsx"
+      ]
+    },
+    {
+      "en": "ON",
+      "es": "ON",
+      "contexts": [
+        "page.js",
+        "LiveRoom.jsx"
       ]
     },
     {
@@ -6229,10 +6498,24 @@
       ]
     },
     {
+      "en": "Original",
+      "es": "Original",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Original (muted)",
       "es": "Original (sin audio)",
       "contexts": [
         "RivyzaCommunity.jsx"
+      ]
+    },
+    {
+      "en": "Original ·",
+      "es": "Original ·",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -6247,6 +6530,13 @@
       "es": "Otros podrán enlazar este video desde su reacción. Tu video no se copia. Desactivar elimina los enlaces.",
       "contexts": [
         "RivyzaCommunity.jsx"
+      ]
+    },
+    {
+      "en": "Outdated move",
+      "es": "Jugada desactualizada",
+      "contexts": [
+        "gameLocale.mjs"
       ]
     },
     {
@@ -6485,6 +6775,13 @@
       ]
     },
     {
+      "en": "Piece ",
+      "es": "Ficha ",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "PIN created, but could not unlock. Try again.",
       "es": "PIN creado, pero no se pudo desbloquear. Inténtalo de nuevo.",
       "contexts": [
@@ -6618,6 +6915,13 @@
       "es": "Likes de esta publicación",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Post on RIVYZA",
+      "es": "Publicación en RIVYZA",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -6952,6 +7256,55 @@
       ]
     },
     {
+      "en": "R Diamond",
+      "es": "Diamante R",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "R Fire",
+      "es": "Fuego R",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "R Planet",
+      "es": "Planeta R",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "R Rainbow",
+      "es": "Arcoíris R",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "R Rocket",
+      "es": "Cohete R",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "R Star",
+      "es": "Estrella R",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "R Trophy",
+      "es": "Trofeo R",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Rain of Impacts",
       "es": "Lluvia de Impactos",
       "contexts": [
@@ -7283,6 +7636,13 @@
       ]
     },
     {
+      "en": "Remove favorite",
+      "es": "Quitar favorito",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Remove from LIVE",
       "es": "Retirar del LIVE",
       "contexts": [
@@ -7422,6 +7782,13 @@
       "contexts": [
         "control/page.js",
         "page.js"
+      ]
+    },
+    {
+      "en": "Repost",
+      "es": "Repost",
+      "contexts": [
+        "identical bilingual UI labels"
       ]
     },
     {
@@ -7617,6 +7984,13 @@
       ]
     },
     {
+      "en": "RIVYZA Crown",
+      "es": "Corona RIVYZA",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "RIVYZA Dominoes",
       "es": "RIVYZA Dominó",
       "contexts": [
@@ -7649,6 +8023,13 @@
       "es": "RIVYZA es una comunidad para compartir fotos, videos, mensajes y conectar con otras personas.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "RIVYZA LIVE Rewards",
+      "es": "Recompensas de RIVYZA LIVE",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -7716,6 +8097,13 @@
       ]
     },
     {
+      "en": "Rose Bouquet",
+      "es": "Ramo de Rosas",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Rotate",
       "es": "Girar",
       "contexts": [
@@ -7743,6 +8131,13 @@
       "es": "Mano terminada",
       "contexts": [
         "LiveDomino.jsx"
+      ]
+    },
+    {
+      "en": "Royal Heart",
+      "es": "Corazón Real",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -7810,6 +8205,13 @@
       ]
     },
     {
+      "en": "Save favorite",
+      "es": "Guardar favorito",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Save password",
       "es": "Guardar contraseña",
       "contexts": [
@@ -7821,6 +8223,20 @@
       "es": "Guardar video",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Saved your photo to favorites.",
+      "es": "Guardó tu foto en favoritos.",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "Saved your video to favorites.",
+      "es": "Guardó tu video en favoritos.",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -7982,6 +8398,13 @@
       ]
     },
     {
+      "en": "Seat unavailable",
+      "es": "Puesto ocupado",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "Seat unavailable.",
       "es": "Puesto no disponible.",
       "contexts": [
@@ -8123,6 +8546,13 @@
         "PrivateCalls.jsx",
         "RivyzaStories.jsx",
         "page.js"
+      ]
+    },
+    {
+      "en": "Send ",
+      "es": "Enviar ",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -8508,6 +8938,13 @@
       ]
     },
     {
+      "en": "sent {gift}",
+      "es": "envió {gift}",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Sequin Butterfly",
       "es": "Mariposa brillante",
       "contexts": [
@@ -8769,6 +9206,20 @@
       ]
     },
     {
+      "en": "Slow mode: wait before posting again.",
+      "es": "Modo lento: espera antes de otro comentario.",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "Slow mode: wait up to {seconds} seconds between comments.",
+      "es": "Modo lento: espera hasta {seconds} segundos entre comentarios.",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Snail",
       "es": "Caracol",
       "contexts": [
@@ -8788,6 +9239,13 @@
       "es": "Español",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Special",
+      "es": "Especial",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -8818,6 +9276,13 @@
       "es": "Rey ahogado",
       "contexts": [
         "LiveChess.jsx"
+      ]
+    },
+    {
+      "en": "Stallone",
+      "es": "Stallone",
+      "contexts": [
+        "identical bilingual UI labels"
       ]
     },
     {
@@ -8914,6 +9379,13 @@
       ]
     },
     {
+      "en": "Sticker",
+      "es": "Sticker",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Sticker rotation",
       "es": "Rotación del sticker",
       "contexts": [
@@ -8925,6 +9397,20 @@
       "es": "Tamaño del sticker",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Stickers",
+      "es": "Stickers",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "Stop",
+      "es": "Detener",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -9062,6 +9548,13 @@
       ]
     },
     {
+      "en": "Super VIP",
+      "es": "Super VIP",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Supercar",
       "es": "Súper auto",
       "contexts": [
@@ -9173,6 +9666,13 @@
       "es": "Toca la R para lanzar",
       "contexts": [
         "LiveCheckers.jsx"
+      ]
+    },
+    {
+      "en": "Tap Tap:",
+      "es": "Tap Tap:",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -9589,6 +10089,13 @@
       ]
     },
     {
+      "en": "Tile does not fit",
+      "es": "La ficha no encaja",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "tiles",
       "es": "fichas",
       "contexts": [
@@ -9807,6 +10314,13 @@
       ]
     },
     {
+      "en": "Unknown action",
+      "es": "Acción desconocida",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "Unknown error",
       "es": "Error desconocido",
       "contexts": [
@@ -9833,6 +10347,13 @@
       "contexts": [
         "LiveRoom.jsx",
         "page.js"
+      ]
+    },
+    {
+      "en": "Unmute opponent",
+      "es": "Activar micrófono del oponente",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -10042,6 +10563,13 @@
       ]
     },
     {
+      "en": "Video",
+      "es": "Video",
+      "contexts": [
+        "identical bilingual UI labels"
+      ]
+    },
+    {
       "en": "Video call",
       "es": "Videollamada",
       "contexts": [
@@ -10075,6 +10603,13 @@
       "es": "Video no disponible para portada",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Videos",
+      "es": "Videos",
+      "contexts": [
+        "identical bilingual UI labels"
       ]
     },
     {
@@ -10152,6 +10687,13 @@
       ]
     },
     {
+      "en": "View {name}’s profile",
+      "es": "Ver perfil de {name}",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "Viewers",
       "es": "Espectadores",
       "contexts": [
@@ -10206,6 +10748,13 @@
       "es": "Infracciones, apelaciones y avisos oficiales",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "VIP Crown",
+      "es": "Corona VIP",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -10280,6 +10829,13 @@
       ]
     },
     {
+      "en": "Wait for two or more connected players",
+      "es": "Espera a dos o más jugadores",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "Waiting",
       "es": "Esperando",
       "contexts": [
@@ -10298,6 +10854,13 @@
       "es": "Esperando aceptación",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "Waiting for host",
+      "es": "Esperando al anfitrión",
+      "contexts": [
+        "gameLocale.mjs"
       ]
     },
     {
@@ -10350,10 +10913,31 @@
       ]
     },
     {
+      "en": "WARX Battles",
+      "es": "Batallas WARX",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
+      "en": "WARX Champion",
+      "es": "Campeón WARX",
+      "contexts": [
+        "stage3 UI copy"
+      ]
+    },
+    {
       "en": "WARX invitation",
       "es": "Invitación WARX",
       "contexts": [
         "LiveRoom.jsx"
+      ]
+    },
+    {
+      "en": "WARX Top 3 Supporters",
+      "es": "Top 3 de apoyo WARX",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {
@@ -10741,6 +11325,13 @@
       ]
     },
     {
+      "en": "You must play or draw",
+      "es": "Debes jugar o robar",
+      "contexts": [
+        "gameLocale.mjs"
+      ]
+    },
+    {
       "en": "You will join as a viewer without enabling your camera.",
       "es": "Entrarás como espectador, sin activar tu cámara.",
       "contexts": [
@@ -10908,6 +11499,13 @@
       "es": "Cero tolerancia a la explotación y abuso sexual de menores. Los casos graves pueden conllevar restricciones preventivas y revisión urgente.",
       "contexts": [
         "page.js"
+      ]
+    },
+    {
+      "en": "Zoom",
+      "es": "Zoom",
+      "contexts": [
+        "stage3 UI copy"
       ]
     },
     {

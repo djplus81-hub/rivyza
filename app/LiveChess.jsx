@@ -1,4 +1,5 @@
 "use client";
+import {uiCopy,uiText} from "./rivyzaLocale.mjs";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {RoomEvent} from "livekit-client";
 import {CHESS_PROTOCOL,CHESS_TOPIC,CHESS_PROMOTIONS,createChessGame,reconcileChessPlayers,processChessCommand,
@@ -140,8 +141,8 @@ const files="abcdefgh",ranks="87654321",glyph={p:"♟︎",n:"♞︎",b:"♝︎",
 const colorName=(color,T)=>color==="w"?T.white:T.black;
 const buttonStyle={fontWeight:700,border:"1px solid #985dd1",background:"#2a2148",color:"#fff",borderRadius:9,padding:"5px 10px",minHeight:30,touchAction:"manipulation",fontSize:11};
 const btn=(extra={})=>({...buttonStyle,...extra});
-export function ChessBoard({controller,identity,host,es,readonly=false}){
-  const T=es?C.es:C.en,g=controller.game;
+export function ChessBoard({controller,identity,host,es,lang=es?"es":"en",readonly=false}){
+  const T=uiCopy(lang,C.es,C.en),g=controller.game;
   const [selection,setSelection]=useState(null),[choice,setChoice]=useState(null),[claimChoice,setClaimChoice]=useState(null);
   const view=useMemo(()=>{try{return g?chessView(g):null;}catch{return null;}},[g]);
   const seat=g?.players.indexOf(identity)??-1,color=seat===0?"w":seat===1?"b":null,flip=color==="b";
@@ -175,7 +176,7 @@ export function ChessBoard({controller,identity,host,es,readonly=false}){
     !g.started?T.waiting:!g.online.every(Boolean)?T.paused:
     can?T.yourTurn+(view.inCheck?" · "+T.check:""):T.turnOf+": "+playerName(turnIndex)+(view.inCheck?" · "+T.check:"");
   const seated=seat>=0&&g.started&&!g.result&&!readonly&&controller.connected!==false&&!controller.pending&&g.online[seat];
-  return <section aria-label={T.title} onPointerDown={e=>e.stopPropagation()} style={{position:"relative",zIndex:40,pointerEvents:readonly?"none":"auto",gridColumn:"1/-1",gridRow:1,width:"100%",boxSizing:"border-box",padding:5,color:"#fff",border:"1px solid #bc85fa",borderRadius:14,background:"radial-gradient(ellipse at 20% 5%,#39275b,#12162d 66%)",boxShadow:"inset 0 0 24px #9c57e821,0 0 12px #5834ae44"}}>
+  return <section dir="ltr" aria-label={T.title} onPointerDown={e=>e.stopPropagation()} style={{position:"relative",zIndex:40,pointerEvents:readonly?"none":"auto",gridColumn:"1/-1",gridRow:1,width:"100%",boxSizing:"border-box",padding:5,color:"#fff",border:"1px solid #bc85fa",borderRadius:14,background:"radial-gradient(ellipse at 20% 5%,#39275b,#12162d 66%)",boxShadow:"inset 0 0 24px #9c57e821,0 0 12px #5834ae44"}}>
     <style>{`
       .rv-chess-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;position:relative;isolation:isolate;width:100%;border:2px solid #dcb16e;border-radius:9px;overflow:hidden;box-sizing:border-box;background:#261c36}
       .rv-chess-square{appearance:none;border:0;border-radius:0;display:grid;place-items:center;position:relative;width:100%;height:100%;min-width:0;min-height:0;padding:0;margin:0;line-height:1;touch-action:manipulation;cursor:default;opacity:1!important}
@@ -233,7 +234,7 @@ export function ChessBoard({controller,identity,host,es,readonly=false}){
           <button type="button" style={btn()} onClick={()=>setClaimChoice(null)}>{T.cancel}</button></div></div></div>}
     </div>
     <div role="status" style={{fontSize:12,fontWeight:700,textAlign:"center",color:g.result?"#ffe2a1":view.inCheck?"#ff8aab":can?"#6ceed8":"#ded5f2",padding:"5px 3px 2px",overflowWrap:"anywhere"}}>{banner}</div>
-    {g.recent?.length>0&&<div style={{fontSize:10,textAlign:"center",color:"#bdb0d6",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}} aria-label={es?"Últimas jugadas":"Recent moves"}>{g.recent.join("  ·  ")}</div>}
+    {g.recent?.length>0&&<div style={{fontSize:10,textAlign:"center",color:"#bdb0d6",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}} aria-label={uiText(lang,"Últimas jugadas","Recent moves")}>{g.recent.join("  ·  ")}</div>}
     {!readonly&&<div className="rv-chess-actions">
       {seated&&can&&view.claim&&<button type="button" style={btn({borderColor:"#39f7da"})} onClick={()=>controller.claimDraw()}>{T.claimDraw}</button>}
       {seated&&g.online.every(Boolean)&&!g.drawOffer&&<button type="button" style={btn()} onClick={()=>controller.offerDraw()}>{T.offerDraw}</button>}
@@ -241,7 +242,7 @@ export function ChessBoard({controller,identity,host,es,readonly=false}){
       {seated&&<button type="button" style={btn({color:"#ffcad9",borderColor:"#a75c7d"})} onClick={()=>{if(window.confirm(T.resignConfirm))controller.resign();}}>{T.resign}</button>}
       {host&&(g.result||(g.started&&!g.online.every(Boolean)))&&<button type="button" style={btn({borderColor:"#e7c17e",color:"#ffe1a1"})} onClick={()=>{if(g.result||window.confirm(T.restartConfirm))controller.restart();}}>{T.restart}</button>}
     </div>}
-    {!readonly&&<a href="/licenses/chess.js.txt" target="_blank" rel="noopener noreferrer" style={{display:"block",textAlign:"center",fontSize:9,color:"#bdb0d6",padding:"2px 0"}}>{es?"Licencia del motor de ajedrez":"Chess engine license"}</a>}
+    {!readonly&&<a href="/licenses/chess.js.txt" target="_blank" rel="noopener noreferrer" style={{display:"block",textAlign:"center",fontSize:9,color:"#bdb0d6",padding:"2px 0"}}>{uiText(lang,"Licencia del motor de ajedrez","Chess engine license")}</a>}
     {!readonly&&(controller.pending||controller.errorCode)&&<small role="status" style={{display:"block",padding:3,textAlign:"center",color:"#f4c6da"}}>{controller.pending?T.sending:(T[controller.errorCode]||controller.error)}</small>}
   </section>;
 }
