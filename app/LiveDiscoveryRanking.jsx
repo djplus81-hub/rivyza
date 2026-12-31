@@ -18,7 +18,7 @@ export function LiveRankingStrip({rooms,viewer,lang='es',onEnter}){
   </div>
  </aside>;
 }
-export function DjLiveDirectory({rooms,query='',lang='es',viewer,onEnter}){
+export function DjLiveDirectory({rooms,query='',lang='es',viewer,onEnter,onStartDj}){
  const en=lang==='en',safe=String(query).trim().toLowerCase();
  const sorted=rankActiveLives(rooms).filter(r=>r.category==='dj');
  const list=sorted.filter(r=>!safe||(`${r.host_name||''} ${r.title||''}`).toLowerCase().includes(safe));
@@ -26,6 +26,8 @@ export function DjLiveDirectory({rooms,query='',lang='es',viewer,onEnter}){
   <div style={{borderRadius:18,padding:'18px 14px',background:'radial-gradient(ellipse at 20% 0%,#7238b9,#251735 50%,#11101c)',border:'1px solid #a076da'}}>
    <span style={{fontSize:28}}>🎧</span><h2 style={{fontSize:23,margin:'5px 0'}}>DJ LIVE</h2>
    <p style={{color:'#d9c6f5',margin:0,fontSize:13,lineHeight:1.4}}>{en?'Discover DJs broadcasting live. Ranked by Tap Tap received during the current LIVE.':'Descubre los DJs que están en vivo. El orden se basa en los Tap Tap de esa transmisión.'}</p>
+   {viewer&&onStartDj&&<button type="button" onClick={onStartDj} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,marginTop:16,width:'100%',minHeight:46,borderRadius:12,border:'1px solid #a077ff',background:'linear-gradient(110deg,#6133de,#d32d9c)',color:'#fff',fontWeight:800,fontSize:15,boxShadow:'0 3px 12px #ad4be858'}}><span aria-hidden="true">🎧</span>{en?'Start DJ LIVE':'Iniciar DJ LIVE'}</button>}
+
   </div>
   {!list.length?<p style={{textAlign:'center',padding:25,color:'#c6b6d8'}}>{en?'No DJs are live right now.':'No hay DJs en vivo ahora mismo.'}</p>:
    list.map(r=><button type="button" key={r.id} onClick={()=>onEnter(r.id)} style={{marginTop:10,width:'100%',display:'flex',alignItems:'center',gap:10,textAlign:'left',padding:'12px',borderRadius:15,background:'#22182f',color:'#fff',border:'1px solid #67448c'}}>

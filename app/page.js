@@ -1,6 +1,7 @@
 "use client";
 // RIVYZA FOLLOW V2 + POST AVATAR FIX V3
 import useScreenWakeLock from "./useScreenWakeLock";
+import {readAppLanguage,saveAppLanguage,applyDocumentLanguage,getLanguageDefinition} from "./rivyzaLocale.mjs";
 import {renderAvatarCrop,turboUpload,mediaCacheControl} from "./mediaEngine";
 import { createPortal } from "react-dom";
 import {useEffect,useMemo,useState,useCallback,useRef,useId} from "react";
@@ -110,18 +111,18 @@ function AmigosIcon(){
   );
 }
 
-function formatPostDateTime(value){
+function formatPostDateTime(value,language="es"){
   if(!value) return "";
   const d=new Date(value);
   if(Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("es-US",{
+  return d.toLocaleString(getLanguageDefinition(language).format,{
     day:"numeric", month:"short", year:"numeric",
     hour:"numeric", minute:"2-digit", hour12:true
   });
 }
 
 
-const RIVYZA_EN={"Quién puede mencionarme":"Who can mention me","Quién puede ver mis favoritos":"Who can see my favorites","Quién puede ver quién me sigue":"Who can see my followers","Quién puede ver a quién sigo":"Who can see my following list","Eliminar cuenta":"Delete account","¿Quieres eliminar tu cuenta?":"Do you want to delete your account?","¿Estás completamente seguro?":"Are you absolutely sure?","Al eliminar tu cuenta, perderás acceso a tu perfil y a tu contenido.":"Deleting your account will remove access to your profile and content.","Esta acción eliminará tu cuenta de RIVYZA y no podrás recuperarla una vez completada la eliminación definitiva.":"This action will delete your RIVYZA account. Once deletion is complete, it cannot be recovered.","Sí, eliminar definitivamente":"Yes, permanently delete","No, conservar mi cuenta":"No, keep my account","Eliminando cuenta…":"Deleting account…","Eliminar para mí":"Delete for me","Eliminar para todos":"Delete for everyone","¿Eliminar este mensaje para todos?":"Delete this message for everyone?","Solo puedes eliminar para todos tus mensajes durante los primeros 3 minutos.":"You can delete your messages for everyone only within the first 3 minutes.","No se pudo eliminar para todos.":"Could not delete for everyone.","Eliminar":"Delete","¿Eliminar este mensaje solo para ti?":"Delete this message only for you?","No se pudo eliminar el mensaje. Ejecuta el SQL de esta actualización en Supabase.":"Unable to delete the message. Run this update’s SQL in Supabase.","Seguridad y contraseña":"Security & password","Información de cuenta":"Account information","Cuenta privada":"Private account","Cuentas bloqueadas":"Blocked accounts","Estado en línea":"Online status","Quién puede enviarme mensajes":"Who can message me","Todos":"Everyone","Nadie":"Nobody","Solo personas que se siguen mutuamente.":"Only people who follow each other.","Cualquier usuario puede enviarte mensajes.":"Anyone can message you.","Nadie puede enviarte mensajes nuevos.":"Nobody can send you new messages.","Quién puede comentar":"Who can comment","Cualquiera puede comentar tus publicaciones.":"Anyone can comment on your posts.","Solo tus amigos pueden comentar.":"Only mutual followers can comment.","Nadie puede comentar tus publicaciones.":"Nobody can comment on your posts.","Menciones y etiquetas":"Mentions & tags","Publicaciones que me gustan":"Liked posts","Lista de seguidos":"Following list","Apariencia":"Appearance","Preferencias de notificaciones":"Notification preferences","Cambiar de cuenta":"Switch account","Próximamente":"Coming soon","Ver perfil":"View profile","Enlace copiado":"Link copied","Cuenta":"Account","Compartir perfil":"Share profile","Preferencias":"Preferences","Notificaciones":"Notifications","Sesión":"Session","Cerrar sesión":"Log out","¿Quieres cerrar sesión?":"Do you want to log out?","Inicio": "Home", "Amigos": "Friends", "Alertas": "Notifications", "Perfil": "Profile", "Para ti": "For You", "Conexiones": "Connections", "Todos los usuarios": "All users", "Comunidad": "Community", "Buscar conexiones": "Search connections", "Buscar usuarios": "Search users", "Siguiendo": "Following", "Seguidores": "Followers", "Te sigue": "Follows you", "Seguir": "Follow", "Enviar mensaje": "Send message", "Editar perfil": "Edit profile", "Me gusta": "Liked posts", "Privacidad": "Privacy", "Configuración y privacidad": "Settings & privacy", "Mostrar cuando estoy en línea": "Show when I am online", "Cuando esté desactivado, nadie verá tu punto verde.": "When disabled, nobody will see your green dot.", "Esta opción guarda tu preferencia. Cuando actives esta opción, tus conexiones podrán ver tu punto verde mientras estés en línea.": "Your preference is saved. When enabled, others can see your green dot while you are online.", "Actividad y seguidores": "Activity & followers", "Mensajes": "Messages", "Buscar personas para enviar un mensaje": "Find people to message", "Buscar personas": "Find people", "Ver todos ›": "See all ›", "Publicación": "Post", "Compartir": "Share", "Más": "More", "Publicar": "Post", "Publicando…": "Posting…", "Guardar": "Save", "Cancelar": "Cancel", "Eliminar": "Delete", "Volver": "Back", "Cerrar": "Close", "Foto": "Photo", "Video": "Video", "Fotos": "Photos", "Videos": "Videos", "Buscar": "Search", "Nombre": "Name", "Usuario": "User", "Usuarios registrados": "Registered users", "En línea": "Online", "Solo tú puedes ver las publicaciones a las que les has dado like.": "Only you can see the posts you have liked.", "Tus fotos y videos aparecerán aquí": "Your photos and videos will appear here", "Aún no has dado me gusta a ninguna publicación.": "You have not liked any posts yet.", "Cargando tus me gusta…": "Loading your liked posts…", "No se pudieron cargar tus me gusta.": "Could not load your liked posts.", "Idioma de la aplicación": "App language", "Idioma": "Language", "Español": "Spanish", "Inglés": "English", "Configuración": "Settings", "Continuar con Google": "Continue with Google", "Escribe un mensaje…": "Write a message…", "Enviar": "Send", "Amigos, personas que sigues y personas que te siguen.": "Friends, people you follow, and people who follow you.", "No hay resultados.": "No results.", "No hay usuarios.": "No users.", "Comentarios": "Comments", "Comentar": "Comment", "Publicaciones": "Posts", "Cambiar idioma": "Change language", "Mis me gusta": "My liked posts", "Quién puede ver mis Me gusta":"Who can see my likes", "Solo mis amigos pueden ver las publicaciones que me gustan.":"Only my friends can see posts I like.", "Cualquier usuario puede ver las publicaciones que me gustan.":"Anyone can see posts I like.", "Nadie más puede ver las publicaciones que me gustan.":"Only you can see posts you like.", "Solo yo": "Only me", "No hay conexiones.": "No connections."};
+const RIVYZA_EN={"Quién puede mencionarme":"Who can mention me","Quién puede ver mis favoritos":"Who can see my favorites","Quién puede ver quién me sigue":"Who can see my followers","Quién puede ver a quién sigo":"Who can see my following list","Eliminar cuenta":"Delete account","¿Quieres eliminar tu cuenta?":"Do you want to delete your account?","¿Estás completamente seguro?":"Are you absolutely sure?","Al eliminar tu cuenta, perderás acceso a tu perfil y a tu contenido.":"Deleting your account will remove access to your profile and content.","Esta acción eliminará tu cuenta de RIVYZA y no podrás recuperarla una vez completada la eliminación definitiva.":"This action will delete your RIVYZA account. Once deletion is complete, it cannot be recovered.","Sí, eliminar definitivamente":"Yes, permanently delete","No, conservar mi cuenta":"No, keep my account","Eliminando cuenta…":"Deleting account…","Eliminar para mí":"Delete for me","Eliminar para todos":"Delete for everyone","¿Eliminar este mensaje para todos?":"Delete this message for everyone?","Solo puedes eliminar para todos tus mensajes durante los primeros 3 minutos.":"You can delete your messages for everyone only within the first 3 minutes.","No se pudo eliminar para todos.":"Could not delete for everyone.","Eliminar":"Delete","¿Eliminar este mensaje solo para ti?":"Delete this message only for you?","No se pudo eliminar el mensaje. Ejecuta el SQL de esta actualización en Supabase.":"Unable to delete the message. Run this update’s SQL in Supabase.","Seguridad y contraseña":"Security & password","Información de cuenta":"Account information","Cuenta privada":"Private account","Cuentas bloqueadas":"Blocked accounts","Estado en línea":"Online status","Quién puede enviarme mensajes":"Who can message me","Todos":"Everyone","Nadie":"Nobody","Solo personas que se siguen mutuamente.":"Only people who follow each other.","Cualquier usuario puede enviarte mensajes.":"Anyone can message you.","Nadie puede enviarte mensajes nuevos.":"Nobody can send you new messages.","Quién puede comentar":"Who can comment","Cualquiera puede comentar tus publicaciones.":"Anyone can comment on your posts.","Solo tus amigos pueden comentar.":"Only mutual followers can comment.","Nadie puede comentar tus publicaciones.":"Nobody can comment on your posts.","Menciones y etiquetas":"Mentions & tags","Publicaciones que me gustan":"Liked posts","Lista de seguidos":"Following list","Apariencia":"Appearance","Preferencias de notificaciones":"Notification preferences","Cambiar de cuenta":"Switch account","Próximamente":"Coming soon","Ver perfil":"View profile","Enlace copiado":"Link copied","Cuenta":"Account","Compartir perfil":"Share profile","Preferencias":"Preferences","Notificaciones":"Notifications","Sesión":"Session","Cerrar sesión":"Log out","¿Quieres cerrar sesión?":"Do you want to log out?","Inicio":"Home","Amigos":"Friends","Alertas":"Notifications","Perfil":"Profile","Para ti":"For You","Conexiones":"Connections","Todos los usuarios":"All users","Comunidad":"Community","Buscar conexiones":"Search connections","Buscar usuarios":"Search users","Siguiendo":"Following","Seguidores":"Followers","Te sigue":"Follows you","Seguir":"Follow","Enviar mensaje":"Send message","Editar perfil":"Edit profile","Me gusta":"Liked posts","Privacidad":"Privacy","Configuración y privacidad":"Settings & privacy","Mostrar cuando estoy en línea":"Show when I am online","Cuando esté desactivado, nadie verá tu punto verde.":"When disabled, nobody will see your green dot.","Esta opción guarda tu preferencia. Cuando actives esta opción, tus conexiones podrán ver tu punto verde mientras estés en línea.":"Your preference is saved. When enabled, others can see your green dot while you are online.","Actividad y seguidores":"Activity & followers","Mensajes":"Messages","Buscar personas para enviar un mensaje":"Find people to message","Buscar personas":"Find people","Ver todos ›":"See all ›","Publicación":"Post","Compartir":"Share","Más":"More","Publicar":"Post","Publicando…":"Posting…","Guardar":"Save","Cancelar":"Cancel","Volver":"Back","Cerrar":"Close","Foto":"Photo","Video":"Video","Fotos":"Photos","Videos":"Videos","Buscar":"Search","Nombre":"Name","Usuario":"User","Usuarios registrados":"Registered users","En línea":"Online","Solo tú puedes ver las publicaciones a las que les has dado like.":"Only you can see the posts you have liked.","Tus fotos y videos aparecerán aquí":"Your photos and videos will appear here","Aún no has dado me gusta a ninguna publicación.":"You have not liked any posts yet.","Cargando tus me gusta…":"Loading your liked posts…","No se pudieron cargar tus me gusta.":"Could not load your liked posts.","Idioma de la aplicación":"App language","Idioma":"Language","Español":"Spanish","Inglés":"English","Configuración":"Settings","Continuar con Google":"Continue with Google","Escribe un mensaje…":"Write a message…","Enviar":"Send","Amigos, personas que sigues y personas que te siguen.":"Friends, people you follow, and people who follow you.","No hay resultados.":"No results.","No hay usuarios.":"No users.","Comentarios":"Comments","Comentar":"Comment","Publicaciones":"Posts","Cambiar idioma":"Change language","Mis me gusta":"My liked posts","Quién puede ver mis Me gusta":"Who can see my likes","Solo mis amigos pueden ver las publicaciones que me gustan.":"Only my friends can see posts I like.","Cualquier usuario puede ver las publicaciones que me gustan.":"Anyone can see posts I like.","Nadie más puede ver las publicaciones que me gustan.":"Only you can see posts you like.","Solo yo":"Only me","No hay conexiones.":"No connections.","+ Buscar personas para enviar un mensaje":"+ Find people to message","? Entrar":"? Join","@Usuario":"@Username","Abrir galería":"Open gallery","Acceso bloqueado hasta":"Access blocked until","Activa":"Active","Adelantar o retroceder audio":"Seek audio","Adelantar o retroceder mensaje de voz":"Seek voice message","Administrar este perfil":"Manage this profile","Agregar cuenta":"Add account","Agregar otra cuenta":"Add another account","Ajusta tu foto":"Adjust your photo","Ajustar":"Adjust","Ajustar intensidad del filtro":"Adjust filter strength","Amigos en vivo":"Friends live","Arrastra el fragmento":"Drag the clip","Arrastra el fragmento de música sobre la canción completa":"Drag the music clip along the full song","Arrastra para mover la imagen. Usa dos dedos para acercar o alejar.":"Drag to move the image. Pinch with two fingers to zoom.","Avisarme cuando inicie LIVE":"Notify me when they go live","Avisos de LIVE":"LIVE notifications","Bloquear cuenta":"Block account","Borrar último segmento":"Delete last segment","Buscando amigos…":"Finding friends…","Buscar amigos":"Find friends","Buscar ayuda":"Search Help","Buscar en Ayuda...":"Search Help...","Cambiar foto":"Change photo","Canción completa:":"Full song:","Cargando Me gusta…":"Loading likes…","Cargando RIVYZA":"Loading RIVYZA","Cargando RIVYZA…":"Loading RIVYZA…","Cargando amigos…":"Loading friends…","Cargando comentarios…":"Loading comments…","Cargando cuentas bloqueadas…":"Loading blocked accounts…","Cargando efecto DeepAR…":"Loading DeepAR effect…","Cargando publicaciones…":"Loading posts…","Cargando...":"Loading...","Cerrar ajustes":"Close settings","Cerrar comentarios":"Close comments","Cerrar efectos":"Close effects","Compartir en RIVYZA":"Share on RIVYZA","Confirma el PIN":"Confirm PIN","Confirmar contraseña":"Confirm password","Contraseña":"Password","Control de LIVE":"LIVE controls","Copiar enlace":"Copy link","Correo electrónico":"Email address","Crear una cuenta":"Create an account","Código de verificación":"Verification code","Desbloquear":"Unblock","Desliza hacia arriba para acercar y abajo para alejar":"Swipe up to zoom in and down to zoom out","Detalles (opcional)":"Details (optional)","Detalles opcionales":"Optional details","Devolver a normales":"Move back to regular messages","Distorsión:":"Distortion:","Duración del video:":"Video length:","Efectos":"Effects","Elegir fragmento":"Choose clip","Eliminar comentario":"Delete comment","Eliminar sticker":"Remove sticker","Enlaces":"Links","Entrar al LIVE":"Join LIVE","Entrar al LIVE como espectador":"Join the LIVE as a viewer","Enviar a":"Send to","Enviar como RIVYZA":"Send as RIVYZA","Enviar enlace":"Send link","Enviar mensaje oficial":"Send official message","Escribe algo sobre tu publicación…":"Write something about your post…","Escribe un comentario…":"Write a comment…","Escribir comentario":"Write comment","Estado":"Status","Estado de cuenta":"Account status","Estado:":"Status:","FOTO":"PHOTO","Favoritos":"Favorites","Filtros":"Filters","Foto de perfil":"Profile photo","Girar":"Rotate","Grabar mensaje de voz":"Record voice message","Historia respondida":"Story replied to","Historial de infracciones":"Violation history","Iluminación:":"Lighting:","Infracciones":"Violations","Infracciones X (":"X violations (","Infracciones activas de las normas de RIVYZA":"Active RIVYZA community guidelines violations","Intensidad":"Strength","Intensidad del filtro":"Filter strength","Intensidad del filtro:":"Filter strength:","Las sanciones se registran con motivo y fecha. Tres X activas restringen LIVE.":"Violations are logged with a reason and date. Three active X strikes restrict LIVE.","Listo ✓":"Done ✓","Mantener X":"Keep X","Mensaje de RIVYZA para este usuario":"RIVYZA message to this user","Mensajes oficiales de RIVYZA":"Official RIVYZA messages","Motivo del reporte":"Reason for report","Motivo obligatorio para poner una X (mínimo 10 caracteres)":"Reason required to issue an X strike (at least 10 characters)","Música":"Music","Música ·":"Music ·","Nivel de voz":"Voice level","No hay X activas para retirar en esta cuenta.":"No active X strikes to remove from this account.","No hay amigos disponibles.":"No friends available.","No hay casos pendientes.":"No pending cases.","No hay publicaciones que mostrar.":"No posts to display.","No hay suspensiones registradas o no se pudo cargar la lista.":"No suspensions found, or the list could not load.","No hay transmisiones ahora":"No live streams right now","No se pudo consultar el estado de cuenta:":"Could not check account status:","No tienes cuentas bloqueadas.":"You have no blocked accounts.","No tienes notificaciones oficiales de RIVYZA.":"You have no official RIVYZA notifications.","Nombre o @usuario":"Name or @username","Nombre para mostrar":"Display name","Número de teléfono":"Phone number","Opciones":"Options","Panel de administración":"Admin panel","PIN de 4 números":"4-digit PIN","Poner X y enviar aviso RIVYZA":"Issue X strike and send RIVYZA notice","Privado 🔒":"Private 🔒","Publicado ·":"Posted ·","Quitar":"Remove","Quitar X":"Remove X","Registro":"Sign up","Reportar contenido":"Report content","Restablecer belleza":"Reset beauty settings","Restaurar LIVE":"Restore LIVE","Rotación del sticker":"Sticker rotation","Sin Efecto":"No effect","Solo seguidores":"Followers only","Suspender LIVE":"Suspend LIVE","Tamaño del sticker":"Sticker size","Te invitan a entrar al LIVE de":"You are invited to join the LIVE of","Te mencionó en":"Mentioned you in","Terminar":"End","Terminar grabación":"End recording","Toca la foto para cambiar de cuenta.":"Tap the photo to switch accounts.","Toca para entrar al LIVE":"Tap to join LIVE","Transmitiendo LIVE":"Streaming LIVE","Tu nombre":"Your name","Usuario:":"User:","Usuarios para mencionar":"Users to mention","Usuarios suspendidos de LIVE":"Users suspended from LIVE","Ver estado de cuenta":"View account status","Ver publicación compartida":"View shared post","Verificar y continuar":"Verify and continue","Vista previa":"Preview","Vistas previas de LIVE":"LIVE previews","Vive. Conecta. Transmite.":"Live. Connect. Stream.","Voltear sticker":"Flip sticker","Zoom de cámara":"Camera zoom","Zoom no disponible en este navegador":"Zoom is not available in this browser","activa":"active","de RIVYZA":"from RIVYZA","ejemplo.com":"example.com","ejemplo: djplus":"example: djplus","facebook.com/tuusuario":"facebook.com/yourusername","infracción":"violation","instagram.com/tuusuario":"instagram.com/yourusername","segundos":"seconds","te ha enviado una invitación":"sent you an invitation","youtube.com/@tuusuario":"youtube.com/@yourusername","¿Quieres entrar al LIVE de":"Do you want to join the LIVE of","↑ Nuevas publicaciones":"↑ New posts","▶ Escuchar fragmento":"▶ Listen to clip","● EN VIVO":"● LIVE","✓ Activa":"✓ Active","✦ RIVYZA Efectos":"✦ RIVYZA Effects","Nueva contraseña":"New password","Crear cuenta con correo":"Create account with email","Recuperar contraseña":"Reset password","Continuar con correo electrónico":"Continue with email","Ocultar contraseña":"Hide password","Mostrar contraseña":"Show password","Procesando…":"Processing…","Guardar contraseña":"Save password","Crear cuenta":"Create account","Iniciar sesión":"Sign in","Enviando…":"Sending…","Editar audio":"Edit audio","detectando…":"detecting…","Agregar música":"Add music","Mostrar opciones":"Show options","Ocultar opciones":"Hide options","Uniendo segmentos…":"Joining segments…","Tiempo completo":"Full time","En pausa":"Paused","Grabando…":"Recording…","Borrando…":"Deleting…","Borrar":"Delete","Guardando…":"Saving…","Aplicar":"Apply","Crear PIN privado":"Create private PIN","Introduce tu PIN":"Enter your PIN","Crear y entrar":"Create and enter","🎤 Mensaje de voz":"🎤 Voice message","RIVYZA · Aviso oficial":"RIVYZA · Official notice","🔴 RIVYZA · Nuevo aviso":"🔴 RIVYZA · New notice","un comentario":"a comment","una publicación":"a post","Le dio like a tu publicación.":"Liked your post.","Comentó tu publicación.":"Commented on your post.","Comenzó a seguirte.":"Started following you.","Dejó de seguirte.":"Unfollowed you.","Nueva actividad.":"New activity.","Pausar audio":"Pause audio","Reproducir audio":"Play audio","Bandeja administrativa":"Admin inbox"," (elige cuál abajo)":" (choose one below)","❌ X activa":"❌ Active X","X retirada":"X removed","En revisión":"Under review","Sin apelación":"No appeal","Permitido":"Allowed","Suspendido":"Suspended","Suspensión manual activa":"Manual suspension active","Suspensión por 3 X activas":"Suspended due to 3 active X strikes","Sin suspensión":"No suspension","3 X activas":"3 active X strikes","Por infracciones":"Due to violations","Reportes y apelaciones":"Reports and appeals","Apelaciones de esta cuenta":"Appeals for this account","Apelación":"Appeal","Reporte":"Report","X activa":"Active X","Perfil no disponible":"Profile unavailable","usuario":"user","Sin fecha":"No date","Cambiar a ":"Switch to ","No te sigue":"Does not follow you","Enviando...":"Sending...","Enviar reporte":"Send report","Guardando foto…":"Saving photo…","Usar esta foto":"Use this photo","Usuario RIVYZA":"RIVYZA user","este usuario":"this user","Todavía no hay publicaciones de amigos.":"No posts from friends yet.","EDITAR PERFIL":"EDIT PROFILE","PRIMER PASO":"FIRST STEP","Guardar cambios":"Save changes","Crear mi perfil":"Create my profile","Todavía no hay publicaciones.":"No posts yet.","Activar sonido":"Enable sound","Silenciar":"Mute","Buscar por nombre o @usuario":"Search by name or @username","Cancelar solicitud":"Cancel request","Cargando likes…":"Loading likes…","Comentario":"Comment","Dar Likes al LIVE":"Like the LIVE","EF · Filtros LIVE":"EF · LIVE filters","Enviar comentario":"Send comment","Filtros LIVE":"LIVE filters","Intensidad:":"Strength:","Invitación al LIVE":"LIVE invitation","Ir al mensaje más reciente":"Jump to latest message","Likes y espectadores del LIVE":"LIVE likes and viewers","Micrófono silenciado":"Microphone muted","No hay usuarios bloqueados.":"No blocked users.","Opciones de participante":"Participant options","Personalizar fondo":"Customize background","Personas en la sala":"People in room","Preparar cámara":"Set up camera","Seleccionado":"Selected","Sin DeepAR":"No DeepAR","Solicitudes para subir":"Camera requests","Toca fuera de la ventana para cerrar":"Tap outside the window to close","Top 8 de likes":"Top 8 likes","Usuarios bloqueados":"Blocked users","Ver Top 8 de likes":"View top 8 likes","Ver personas conectadas al LIVE":"View people connected to LIVE","Visible para todos":"Visible to everyone","⚠ AVISO OFICIAL DE RIVYZA":"⚠ OFFICIAL RIVYZA NOTICE","🎨 Personalizar fondo":"🎨 Customize background","👥 Compartir en RIVYZA":"👥 Share on RIVYZA","💗 Top 8 de Likes":"💗 Top 8 likes","Bienvenido a mi LIVE. Gracias por estar aquí. Disfruta de la música. 🎶":"Welcome to my LIVE. Thanks for being here. Enjoy the music. 🎶","Enlace del LIVE copiado":"LIVE link copied","Selecciona la posición de destino":"Select the destination position","Cargando…":"Loading…","↑ Ver mensajes anteriores":"↑ View previous messages","Solicitud aceptada. Conectando…":"Request accepted. Connecting…","Solicitud finalizada. Puedes solicitar subir de nuevo.":"Request ended. You can request to join again.","Apagar cámara":"Turn off camera","Encender cámara":"Turn on camera","Silenciar micrófono":"Mute microphone","Activar micrófono":"Unmute microphone","Resultados de búsqueda":"Search results","Personas que sigues":"People you follow","Sin seleccionar":"Not selected","Todavía no sigues a nadie.":"You haven't followed anyone yet.","No se pudo cargar el efecto DeepAR.":"Could not load the DeepAR effect.","No se pudo aplicar DeepAR.":"Could not apply DeepAR.","No se pudo abrir la vista previa. Revisa el permiso de cámara.":"Could not open preview. Check camera permission.","No se pudieron cargar los usuarios.":"Could not load users.","No se pudo enviar: ":"Could not send: ","¿Bloquear a esta persona del LIVE?":"Block this person from the LIVE?","¿Salir del LIVE? Pulsa Aceptar para terminarlo para todos.":"Leave the LIVE? Press OK to end it for everyone.","No se pudo cargar":"Could not load","Se perdió la conexión. Tienes 3 minutos para volver a entrar.":"Connection lost. You have 3 minutes to rejoin.","La sesión de esta cuenta venció. Agrégala nuevamente iniciando sesión.":"This account session expired. Add it again by signing in.","No se pudo abrir el inicio de sesión.":"Could not open sign-in.","Para quitar la cuenta activa, primero cambia a otra cuenta.":"To remove the active account, switch to another account first.","No se pudo eliminar la cuenta.":"Could not delete the account.","Si el correo está registrado, recibirás un enlace de recuperación.":"If the email address is registered, you will receive a recovery link.","Revisa tu correo para confirmar tu cuenta.":"Check your email to confirm your account.","No se pudo completar la solicitud.":"Could not complete the request.","Selecciona un país con prefijo configurado.":"Select a country with a configured calling code.","Escribe un número válido.":"Enter a valid number.","No se pudo enviar el código SMS.":"Could not send the SMS code.","Código incorrecto.":"Incorrect code.","No se pudo actualizar el bloqueo. Revisa el SQL de esta versión. ":"Could not update the block. Check this version's SQL. ","No se pudo actualizar el bloqueo. Verifica el SQL de la actualización.":"Could not update the block. Check the update SQL.","Falta configurar avisos de LIVE en Supabase.":"LIVE notifications must be configured in Supabase.","Falta configurar privacidad en Supabase.":"Privacy must be configured in Supabase.","Escribe tu correo electrónico.":"Enter your email address.","Se envió un enlace de recuperación, si el correo está registrado.":"A recovery link was sent if the email is registered.","Inicia sesión para entrar al LIVE.":"Sign in to join LIVE.","Este LIVE ya terminó.":"This LIVE has ended.","No se pudo abrir el LIVE. Intenta de nuevo.":"Could not open the LIVE. Try again.","Control LIVE no disponible: ejecuta el SQL v13.19.42.":"LIVE controls are unavailable: run SQL v13.19.42.","Error cargando moderación":"Error loading moderation","No se pudo completar":"Could not complete","No se pudo cargar la bandeja":"Could not load inbox","¿Eliminar este aviso de tu bandeja? La infracción y su historial permanecerán.":"Remove this notice from your inbox? The violation and its history will remain.","No se pudo eliminar el aviso. Verifica que ejecutaste el SQL v13.19.45.":"Could not remove notice. Check that SQL v13.19.45 was run.","No se pudo cargar la lista de cuentas bloqueadas.":"Could not load blocked accounts.","No se pudieron cargar algunos perfiles bloqueados.":"Could not load some blocked profiles.","No se pudo ajustar la fotografía.":"Could not adjust the photo.","Abre la cámara primero.":"Open the camera first.","Falta NEXT_PUBLIC_DEEPAR_LICENSE_KEY en Vercel.":"NEXT_PUBLIC_DEEPAR_LICENSE_KEY is missing in Vercel.","El efecto tardó demasiado. Selecciona otro efecto o inténtalo de nuevo.":"The effect timed out. Choose another effect or try again.","No se pudo cargar este efecto. Inténtalo de nuevo.":"Could not load this effect. Try again.","Desbloquea esta cuenta antes de seguirla.":"Unblock this account before following it.","No se pudo actualizar. Verifica que ejecutaste el SQL v13.9.":"Could not update. Check that SQL v13.9 was run.","No se pudo dejar de seguir a esta persona.":"Could not unfollow this person.","No se pudo guardar. Primero ejecuta el SQL v13.19.37.":"Could not save. First run SQL v13.19.37.","Inicia sesión para reportar.":"Sign in to report.","Todavía no sigues a nadie. Cuando sigas personas, sus publicaciones aparecerán aquí.":"You haven't followed anyone yet. Their posts will appear here when you do.","Todavía no tienes amigos mutuos. Cuando ambos se sigan, su contenido aparecerá aquí.":"You have no mutual friends yet. Their content will appear here when you follow each other.","Las personas que sigues todavía no tienen publicaciones públicas.":"The people you follow have no public posts yet.","Tus amigos mutuos todavía no tienen publicaciones públicas.":"Your mutual friends have no public posts yet.","Todavía no hay publicaciones públicas.":"No public posts yet.","No se pudieron cargar los comentarios. Comprueba la configuración de Supabase.":"Could not load comments. Check Supabase configuration.","No se pudo enviar el comentario. Es posible que el autor haya restringido quién puede comentar.":"Could not post the comment. The creator may have restricted who can comment.","No se pudo eliminar el comentario. Verifica el permiso de moderación en Supabase.":"Could not delete the comment. Check moderation permission in Supabase.","No se eliminó. Comprueba que ejecutaste el nuevo SQL de permisos.":"Could not remove. Check that the new permission SQL was run.","Los likes necesitan activar el SQL incluido en el paquete.":"Likes require the included SQL to be activated.","No se pudo cargar la lista de amigos: ":"Could not load friends: ","No se pudo abrir el menú de compartir.":"Could not open share menu.","Tu navegador no permite compartir ni copiar el enlace.":"Your browser cannot share or copy the link.","No se pudo copiar el enlace.":"Could not copy link.","No se pudo descargar la publicación.":"Could not download post.","La publicación no está disponible o no tienes permiso para verla.":"The post is unavailable or you don't have permission to view it.","No se pudo agregar a historia.":"Could not add to story.","Enlace copiado.":"Link copied.","Publicación desfijada.":"Post unpinned.","No se pudo cambiar el pin.":"Could not change pinned post.","No se pudo eliminar la publicación.":"Could not delete the post.","La cámara no está disponible en este navegador.":"Camera is unavailable in this browser.","No se pudo abrir la cámara. Revisa los permisos.":"Could not open camera. Check permissions.","La cámara todavía no está lista para tomar fotos.":"Camera is not ready to take photos.","No se pudo preparar la fotografía.":"Could not prepare the photo.","No se pudo capturar la foto. Intenta otra vez.":"Could not capture the photo. Try again.","No se pudo guardar el último tramo; el contador volvió al punto anterior.":"Could not save the last segment; the timer returned to its earlier position.","No se pudo iniciar la grabación: ":"Could not start recording: ","No se pudo continuar la grabación: ":"Could not resume recording: ","Espera un momento: el último segmento todavía no está guardado.":"Wait a moment: the last segment has not been saved yet.","Primero pausa la grabación para borrar el último tramo.":"Pause recording before deleting the last segment.","Guardando el último tramo para eliminarlo…":"Saving the last segment before removing it…","No se pudieron unir los segmentos en este dispositivo. La grabación sigue disponible; intenta terminar de nuevo. ":"Could not join the segments on this device. Your recording is still available; try finishing again. ","No se puede publicar: revisa tu sesión y selecciona una foto o video.":"Cannot post: check your session and choose a photo or video.","Preparando publicación…":"Preparing post…","Subiendo foto o video…":"Uploading photo or video…","Mezclando tu voz y la música…":"Mixing your voice and music…","Optimizando video…":"Optimizing video…","Guardando publicación…":"Saving post…","Publicado.":"Posted.","Error al publicar: ":"Error posting: ","No se pudo publicar. Revisa la conexión y las columnas de música en Supabase.":"Could not post. Check the connection and music columns in Supabase.","El @usuario debe tener por lo menos 3 caracteres.":"Your @username must have at least 3 characters.","Escribe tu nombre para mostrar.":"Enter your display name.","El @usuario ya está ocupado o hay una restricción de nombres en Supabase. ":"The @username is already taken or restricted in Supabase. ","No se pudo guardar el perfil: ":"Could not save profile: ","Error desconocido":"Unknown error","Usa JPG, PNG o WEBP.":"Use JPG, PNG or WEBP.","La foto no puede pesar más de 5 MB.":"Photo must not exceed 5 MB.","Foto de perfil actualizada.":"Profile photo updated.","Foto lista. Completa tus datos y pulsa Crear mi perfil.":"Photo ready. Complete your details and tap Create my profile.","No se pudo cambiar la foto.":"Could not change photo.","La publicación mencionada ya no está disponible.":"The mentioned post is no longer available.","Introduce cuatro números.":"Enter four digits.","Los PIN no coinciden.":"The PINs do not match.","Ya tienes un PIN. Introduce tus cuatro números para entrar.":"You already have a PIN. Enter your four digits.","PIN creado, pero no se pudo desbloquear. Inténtalo de nuevo.":"PIN created, but could not unlock. Try again.","PIN incorrecto":"Incorrect PIN","¿Mover toda esta conversación a Mensajes privados?":"Move this entire conversation to Private messages?","¿Devolver esta conversación a Mensajes normales?":"Return this conversation to regular messages?","Primero configura RIVYZA_SOCIAL_V1.sql en Supabase.":"First set up RIVYZA_SOCIAL_V1.sql in Supabase.","Este navegador no permite grabar audio. Usa Safari o Chrome actualizado con HTTPS.":"This browser cannot record audio. Use current Safari or Chrome over HTTPS.","No se grabó audio. Inténtalo nuevamente.":"No audio was recorded. Try again.","Error al grabar el audio.":"Error recording audio.","No se pudo usar el micrófono. Revisa los permisos del navegador.":"Could not use microphone. Check browser permissions.","No se pudo enviar el audio: ":"Could not send audio: ","No se pudo reproducir el audio.":"Could not play audio.","No se pudo abrir el audio: ":"Could not open audio: ","No se pudo enviar el mensaje: ":"Could not send message: ","Esta publicación ya no está disponible.":"This post is no longer available.","Configura primero el SQL de privacidad en Supabase.":"Set up the privacy SQL in Supabase first.","No se pudo guardar. Ejecuta el archivo SQL en Supabase antes de usar esta opción.":"Could not save. Run the SQL file in Supabase before using this option.","Configura primero el SQL de comentarios en Supabase.":"Set up the comment SQL in Supabase first.","No se pudo guardar. Ejecuta el SQL de comentarios en Supabase.":"Could not save. Run the comment SQL in Supabase.","Ejecuta primero el SQL de privacidad de Me gusta.":"Run the likes privacy SQL first.","No se pudo cargar la privacidad de favoritos.":"Could not load favorites privacy.","No se pudo guardar la privacidad de favoritos.":"Could not save favorites privacy.","No se pudo guardar. Ejecuta el SQL de esta versión en Supabase.":"Could not save. Run this version's SQL in Supabase.","Este perfil no está disponible.":"This profile is unavailable.","¿Asignar una X y notificar oficialmente al usuario?":"Issue an X strike and officially notify the user?","¿Retirar esta X y avisar al usuario?":"Remove this X strike and notify the user?","¿Restaurar permiso manual de LIVE? Las 3 X activas siguen aplicando.":"Restore manual LIVE permission? The 3 active X strikes still apply.","¿Suspender LIVE y notificar oficialmente a esta cuenta?":"Suspend LIVE and officially notify this account?","¿Quitar esta cuenta guardada del dispositivo?":"Remove this saved account from the device?","¿Bloquear a esta persona?":"Block this person?","No se pudo actualizar el aviso.":"Could not update the notice.","No se pudo eliminar la conversación. Ejecuta el SQL de esta actualización en Supabase.":"Could not delete the conversation. Run this update's SQL in Supabase.","¿Eliminar toda esta conversación solo para ti? La otra persona conservará sus mensajes.":"Delete this entire conversation for you only? The other person will keep their messages.","fecha no disponible":"Date unavailable","Sitio web":"Website","¿Qué es RIVYZA?":"What is RIVYZA?","RIVYZA es una comunidad para compartir fotos, videos, mensajes y conectar con otras personas.":"RIVYZA is a community for sharing photos, videos, messages, and connecting with other people.","En Configuración puedes gestionar quién te envía mensajes, comenta, ve tus Me gusta y consulta tus listas de seguidores y seguidos.":"In Settings you can manage who messages you, comments, sees your likes and views your follower and following lists.","Reportes":"Reports","Puedes reportar contenido inapropiado desde las opciones de una publicación. Un reporte no supone automáticamente una sanción.":"You can report inappropriate content from a post's options. A report does not automatically result in a penalty.","Normas de la comunidad":"Community guidelines","No se permiten amenazas, acoso, explotación sexual infantil, captación de menores ni contenido que ponga en peligro a otras personas. Las expresiones artísticas se evalúan según su contexto.":"Threats, harassment, child sexual exploitation, grooming of minors, and content that endangers others are prohibited. Artistic expression is evaluated in context.","Advertencias: 3 X":"Warnings: 3 X strikes","Las advertencias se revisan por la administración. La política propuesta restringe iniciar LIVE o participar como invitado al alcanzar tres X; la duración y la automatización están pendientes de implementación.":"Warnings are reviewed by administrators. The proposed policy restricts starting or joining LIVE as a guest after three X strikes; duration and automation are still pending implementation.","Protección de menores":"Child protection","Cero tolerancia a la explotación y abuso sexual de menores. Los casos graves pueden conllevar restricciones preventivas y revisión urgente.":"Zero tolerance for child sexual exploitation and abuse. Serious cases may result in precautionary restrictions and urgent review.","Apelaciones":"Appeals","Consulta Configuración > Estado de cuenta para ver las infracciones registradas, sus motivos y enviar una apelación. El reporte de otro usuario no asigna X automáticamente.":"Go to Settings > Account status to see recorded violations, their reasons, and submit an appeal. A report from another user does not automatically issue an X strike.","LIVE y creadores":"LIVE and creators","El anfitrión puede activar modo lento y filtros literales de comentarios para su LIVE. Un comentario filtrado no genera una infracción. La revisión de sanciones debe considerar el contexto de música, DJ, baile, efectos y actuaciones artísticas.":"Hosts can enable slow mode and literal comment filters for their LIVE. A filtered comment does not create a violation. Penalty review should consider the context of music, DJing, dancing, effects, and artistic performances.","Moderación por IA":"AI moderation","La moderación automática es una función planificada, no activa en esta versión. La IA no debe sancionar únicamente por palabras aisladas.":"Automatic moderation is planned and not active in this version. AI should not penalize isolated words alone.","Privacidad y términos":"Privacy and terms","Los textos legales completos y el canal de soporte oficial se publicarán antes del lanzamiento público.":"Full legal terms and the official support channel will be published before the public launch.","función todavía no disponible.":"feature not available yet.","Esta publicación no es pública.":"This post is not public.","Fijada en posición":"Pinned in position","Repost":"Repost","Reportar":"Report","No me interesa":"Not interested","Guardar video":"Save video","Descargar":"Download","Añadir a historia":"Add to story","Promocionar":"Promote","No se pudo verificar esta cuenta":"Could not verify this account","Inicia sesión nuevamente para continuar.":"Sign in again to continue.","Usa al menos 8 caracteres y confirma la contraseña.":"Use at least 8 characters and confirm your password.","No se pudo comprobar el LIVE.":"Could not check the LIVE.","No hay fotografía para publicar.":"No photo to post.","No se pudo preparar el filtro de la foto.":"Could not prepare the photo filter.","Filtro de fotografía desconocido.":"Unknown photo filter.","No se pudo guardar la fotografía con filtro.":"Could not save photo with filter.","No se pudo preparar el recorte.":"Could not prepare crop.","No se pudo guardar el recorte.":"Could not save crop.","No hay video para publicar.":"No video to post.","La cámara se cerró.":"Camera closed.","Este navegador no permite grabar los efectos en video. No se grabará sin el filtro.":"This browser cannot record video with effects. No recording will be made without the filter.","No se pudo preparar el video con efectos.":"Could not prepare video with effects.","No se pudo crear el video con efectos.":"Could not create video with effects.","Algún destinatario ya no está disponible como amigo.":"A recipient is no longer available as a friend.","No se pudo acceder a esta publicación.":"Could not access this post.","Esta publicación es privada.":"This post is private.","No se pudo identificar al creador. Inténtalo de nuevo.":"Could not identify the creator. Try again.","Archivo no disponible.":"File unavailable.","No se pudo obtener el archivo.":"Could not get the file.","DeepAR devolvió una imagen vacía. Prueba otra vez; no se guardó una foto negra.":"DeepAR returned an empty image. Try again; a black photo was not saved.","No se pudo guardar la fotografía.":"Could not save photo.","Tiempo agotado al crear portada":"Timed out creating cover","Video no disponible para portada":"Video unavailable for cover","Tu sesión venció. Inicia sesión otra vez.":"Your session expired. Sign in again.","No se pudo procesar la foto seleccionada.":"Could not process selected photo.","El audio supera el límite de 8 MB.":"Audio exceeds the 8 MB limit."};
 
 
  // Draft thresholds: finalize before enabling paid gifts. No client-side XP writes.
@@ -199,11 +200,15 @@ function RivyzaProfileAchievements({lang,own=false,userId,supabase}){
 export default function HomePage(){
  const [splash,setSplash]=useState(true),[fading,setFading]=useState(false);
  useEffect(()=>{const fade=setTimeout(()=>setFading(true),1700);const done=setTimeout(()=>setSplash(false),2000);return()=>{clearTimeout(fade);clearTimeout(done);};},[]);
- return <CallProvider><style>{`html,body,*{scrollbar-width:none!important;} ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}`}</style><HomePageContent/>{splash&&<div role="status" aria-label="Cargando RIVYZA" style={{position:'fixed',inset:0,zIndex:2147483647,background:'#050509',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:12,opacity:fading?0:1,transition:'opacity 300ms ease',pointerEvents:'auto',isolation:'isolate'}}><img src="/rivyza-splash.png" alt="RIVYZA" fetchPriority="high" loading="eager" style={{width:'100%',height:'100%',objectFit:'contain',objectPosition:'center',display:'block'}}/></div>}</CallProvider>;
+ return <CallProvider><style>{`html,body,*{scrollbar-width:none!important;} ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}`}</style><HomePageContent/>{splash&&<div role="status" aria-label="RIVYZA" style={{position:'fixed',inset:0,zIndex:2147483647,background:'#050509',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:12,opacity:fading?0:1,transition:'opacity 300ms ease',pointerEvents:'auto',isolation:'isolate'}}><img src="/rivyza-splash.png" alt="RIVYZA" fetchPriority="high" loading="eager" style={{width:'100%',height:'100%',objectFit:'contain',objectPosition:'center',display:'block'}}/></div>}</CallProvider>;
 }
 function HomePageContent(){
+  const [appLanguage,setAppLanguage]=useState("es");
+  useEffect(()=>{setAppLanguage(readAppLanguage(window.localStorage));},[]);
+  const changeAppLanguage=(value)=>{let storage;try{storage=window.localStorage;}catch{}setAppLanguage(saveAppLanguage(storage,value));};
+  const localeFormat=getLanguageDefinition(appLanguage).format;
   const countryCodes=["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
-  const regionNames=useMemo(()=>new Intl.DisplayNames(["es"],{type:"region"}),[]);
+  const regionNames=useMemo(()=>new Intl.DisplayNames([localeFormat],{type:"region"}),[localeFormat]);
   const flagFromCode=(code)=>{
     if(!code || code.length!==2) return "";
     return [...code.toUpperCase()]
@@ -212,7 +217,7 @@ function HomePageContent(){
   };
   const countryOptions=useMemo(()=>countryCodes
     .map(code=>({code,name:regionNames.of(code)||code,flag:flagFromCode(code)}))
-    .sort((a,b)=>a.name.localeCompare(b.name,"es")),[regionNames]);
+    .sort((a,b)=>a.name.localeCompare(b.name,localeFormat)),[regionNames,localeFormat]);
 
   const supabase=useMemo(()=>{
     const u=process.env.NEXT_PUBLIC_SUPABASE_URL,k=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -266,7 +271,7 @@ function HomePageContent(){
       rememberAccount(data.session);
       // Reiniciar estado de perfiles, mensajes y suscripciones de la cuenta anterior.
       window.location.reload();
-    }catch(e){setAccountError("La sesión de esta cuenta venció. Agrégala nuevamente iniciando sesión.");setAccountBusy(false);}
+    }catch(e){setAccountError(t("La sesión de esta cuenta venció. Agrégala nuevamente iniciando sesión."));setAccountBusy(false);}
   }
   async function addSavedAccount(){
     if(accountBusy)return;
@@ -277,20 +282,17 @@ function HomePageContent(){
       localStorage.removeItem(AUTH_KEY);
       localStorage.removeItem(ACTIVE_KEY);
       window.location.reload();
-    }catch(e){setAccountError("No se pudo abrir el inicio de sesión.");}
+    }catch(e){setAccountError(t("No se pudo abrir el inicio de sesión."));}
   }
   function removeSavedAccount(item){
-    if(item.id===user?.id){setAccountError("Para quitar la cuenta activa, primero cambia a otra cuenta.");return;}
+    if(item.id===user?.id){setAccountError(t("Para quitar la cuenta activa, primero cambia a otra cuenta."));return;}
     const updated=readAccounts().filter(a=>a.id!==item.id);
     localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(updated));setSavedAccounts(updated);
   }
   const [friendsStoriesCompact,setFriendsStoriesCompact]=useState(false);
   const friendsFeedTouchY=useRef(null); // reservado para gestos futuros; RIVYZA Flow usa scroll real.
-  const [appLanguage,setAppLanguage]=useState("es");
-  useEffect(()=>{try{setAppLanguage(localStorage.getItem("rivyza-language")==="en"?"en":"es");}catch(e){}},[]);
-  const changeAppLanguage=(value)=>{setAppLanguage(value);try{localStorage.setItem("rivyza-language",value);}catch(e){}};
   const t=(value)=>appLanguage==="en"?(RIVYZA_EN[value]||value):value;
-  useEffect(()=>{if(typeof document!=="undefined")document.documentElement.lang=appLanguage;},[appLanguage]);
+  useEffect(()=>{if(typeof document!=="undefined")applyDocumentLanguage(document,appLanguage);},[appLanguage]);
   const [likedPosts,setLikedPosts]=useState([]);
   const [likedPostsLoading,setLikedPostsLoading]=useState(false);
   const [likedPostsError,setLikedPostsError]=useState("");
@@ -349,7 +351,7 @@ function HomePageContent(){
       }catch{}
       await supabase.auth.signOut().catch(()=>{});
       window.location.replace("/");
-    }catch(error){setDeleteAccountError(error.message||"No se pudo eliminar la cuenta.");}
+    }catch(error){setDeleteAccountError(error.message||t("No se pudo eliminar la cuenta."));}
     finally{setDeleteAccountBusy(false);}
   }
   const [communityPrivacy,setCommunityPrivacy]=useState({followers:"everyone",following:"only_me",mentions:"everyone"});
@@ -381,12 +383,16 @@ function HomePageContent(){
   const [discoverLiveRooms,setDiscoverLiveRooms]=useState([]);
   const [discoverLiveError,setDiscoverLiveError]=useState('');
   const [selectedLiveRoom,setSelectedLiveRoom]=useState(null);
+  const [liveLaunchCategory,setLiveLaunchCategory]=useState(null);
+  const liveReturnToDjRef=useRef(false);
   const liveReturnToProfileRef=useRef(false);
   const liveExitHandledRef=useRef(false);
   const [profileFromLive,setProfileFromLive]=useState(false);
   function enterLiveById(id){
     if(!id)return;
     liveReturnToProfileRef.current=false;
+    liveReturnToDjRef.current=false;
+    setLiveLaunchCategory(null);
     liveExitHandledRef.current=false;
     setProfileFromLive(false);
     setSelectedLiveRoom(id);
@@ -509,19 +515,19 @@ function HomePageContent(){
       if(result.data?.session)rememberAccount(result.data.session);
       setAuthPassword("");setAuthConfirm("");setAuthShow(false);
       if(recovering){setRecovering(false);setAuthMessage("");}
-      else if(emailMode==="reset")setAuthMessage("Si el correo está registrado, recibirás un enlace de recuperación.");
-      else if(emailMode==="signup"&&!result.data?.session)setAuthMessage("Revisa tu correo para confirmar tu cuenta.");
-    }catch(e){setAuthMessage(e.message||"No se pudo completar la solicitud.");}finally{setAuthBusy(false);}
+      else if(emailMode==="reset")setAuthMessage(t("Si el correo está registrado, recibirás un enlace de recuperación."));
+      else if(emailMode==="signup"&&!result.data?.session)setAuthMessage(t("Revisa tu correo para confirmar tu cuenta."));
+    }catch(e){setAuthMessage(e.message||t("No se pudo completar la solicitud."));}finally{setAuthBusy(false);}
   }
   function renderEmailAuth(){
     const confirm=recovering||emailMode==="signup", reset=!recovering&&emailMode==="reset";
     return <form className="rivyza-phone-auth" onSubmit={submitEmailAuth} style={{display:"grid",gap:10}}>
-      <h3>{recovering?"Nueva contraseña":emailMode==="signup"?"Crear cuenta con correo":reset?"Recuperar contraseña":"Continuar con correo electrónico"}</h3>
-      {!recovering&&<input type="email" autoComplete="email" required placeholder="Correo electrónico" value={authEmail} onChange={e=>setAuthEmail(e.target.value)}/>}
-      {!reset&&<><input type={authShow?"text":"password"} autoComplete={confirm?"new-password":"current-password"} required placeholder="Contraseña" value={authPassword} onChange={e=>setAuthPassword(e.target.value)}/>{confirm&&<input type={authShow?"text":"password"} autoComplete="new-password" required placeholder="Confirmar contraseña" value={authConfirm} onChange={e=>setAuthConfirm(e.target.value)}/>}<button type="button" onClick={()=>setAuthShow(v=>!v)}>{authShow?"Ocultar contraseña":"Mostrar contraseña"}</button></>}
-      <button type="submit" disabled={authBusy}>{authBusy?"Procesando…":recovering?"Guardar contraseña":reset?"Enviar enlace":confirm?"Crear cuenta":"Iniciar sesión"}</button>
-      {authMessage&&<p role="status">{authMessage}</p>}
-      {!recovering&&<>{emailMode!=="login"&&<button type="button" disabled={authBusy} onClick={()=>changeEmailMode("login")}>{appLanguage==="en"?"Sign in again":"Volver a iniciar sesión"}</button>}{emailMode==="login"&&<><button type="button" disabled={authBusy} onClick={()=>changeEmailMode("signup")}>Crear una cuenta</button><button type="button" disabled={authBusy} onClick={()=>changeEmailMode("reset")}>{appLanguage==="en"?"Forgot your password?":"¿Olvidaste tu contraseña?"}</button></>}</>}
+      <h3>{recovering?t("Nueva contraseña"):emailMode==="signup"?t("Crear cuenta con correo"):reset?t("Recuperar contraseña"):t("Continuar con correo electrónico")}</h3>
+      {!recovering&&<input type="email" autoComplete="email" required placeholder={t("Correo electrónico")} value={authEmail} onChange={e=>setAuthEmail(e.target.value)}/>}
+      {!reset&&<><input type={authShow?"text":"password"} autoComplete={confirm?"new-password":"current-password"} required placeholder={t("Contraseña")} value={authPassword} onChange={e=>setAuthPassword(e.target.value)}/>{confirm&&<input type={authShow?"text":"password"} autoComplete="new-password" required placeholder={t("Confirmar contraseña")} value={authConfirm} onChange={e=>setAuthConfirm(e.target.value)}/>}<button type="button" onClick={()=>setAuthShow(v=>!v)}>{authShow?t("Ocultar contraseña"):t("Mostrar contraseña")}</button></>}
+      <button type="submit" disabled={authBusy}>{authBusy?t("Procesando…"):recovering?t("Guardar contraseña"):reset?t("Enviar enlace"):confirm?t("Crear cuenta"):t("Iniciar sesión")}</button>
+      {authMessage&&<p role="status">{t(authMessage)}</p>}
+      {!recovering&&<>{emailMode!=="login"&&<button type="button" disabled={authBusy} onClick={()=>changeEmailMode("login")}>{appLanguage==="en"?"Sign in again":"Volver a iniciar sesión"}</button>}{emailMode==="login"&&<><button type="button" disabled={authBusy} onClick={()=>changeEmailMode("signup")}>{t("Crear una cuenta")}</button><button type="button" disabled={authBusy} onClick={()=>changeEmailMode("reset")}>{appLanguage==="en"?"Forgot your password?":"¿Olvidaste tu contraseña?"}</button></>}</>}
     </form>;
   }
 
@@ -530,13 +536,13 @@ function HomePageContent(){
   const changeAppearance=(next)=>{setAppearance(next);try{localStorage.setItem("rivyza-appearance",next);}catch(e){}};
   const dialingCodes={US:"1",DO:"1",PR:"1",CA:"1",MX:"52",CO:"57",ES:"34",AR:"54",BR:"55",CL:"56",PE:"51",VE:"58",EC:"593",GB:"44",FR:"33",DE:"49",IT:"39",IN:"91",PK:"92",ID:"62",PH:"63",AU:"61",JP:"81",KR:"82",NG:"234",ZA:"27",HT:"509",JM:"1",PA:"507",CR:"506",GT:"502",SV:"503",HN:"504",NI:"505",CU:"53",UY:"598",PY:"595",BO:"591"};
   const e164Phone=()=>"+"+(dialingCodes[phoneCountry]||"")+phoneNumber.replace(/\D/g,"").replace(/^0+/,"");
-  async function requestPhoneOtp(){if(!supabase)return;setPhoneError("");if(!dialingCodes[phoneCountry]){setPhoneError("Selecciona un país con prefijo configurado.");return;}if(phoneNumber.replace(/\D/g,"").length<6){setPhoneError("Escribe un número válido.");return;}setPhoneBusy(true);try{const {error}=await supabase.auth.signInWithOtp({phone:e164Phone()});if(error)throw error;setPhoneStage("otp");}catch(e){setPhoneError(e.message||"No se pudo enviar el código SMS.");}finally{setPhoneBusy(false);}}
-  async function verifyPhoneOtp(){setPhoneError("");setPhoneBusy(true);try{const {data,error}=await supabase.auth.verifyOtp({phone:e164Phone(),token:phoneOtp.trim(),type:"sms"});if(error)throw error;if(data?.session)rememberAccount(data.session);}catch(e){setPhoneError(e.message||"Código incorrecto.");}finally{setPhoneBusy(false);}}
+  async function requestPhoneOtp(){if(!supabase)return;setPhoneError("");if(!dialingCodes[phoneCountry]){setPhoneError(t("Selecciona un país con prefijo configurado."));return;}if(phoneNumber.replace(/\D/g,"").length<6){setPhoneError(t("Escribe un número válido."));return;}setPhoneBusy(true);try{const {error}=await supabase.auth.signInWithOtp({phone:e164Phone()});if(error)throw error;setPhoneStage("otp");}catch(e){setPhoneError(e.message||t("No se pudo enviar el código SMS."));}finally{setPhoneBusy(false);}}
+  async function verifyPhoneOtp(){setPhoneError("");setPhoneBusy(true);try{const {data,error}=await supabase.auth.verifyOtp({phone:e164Phone(),token:phoneOtp.trim(),type:"sms"});if(error)throw error;if(data?.session)rememberAccount(data.session);}catch(e){setPhoneError(e.message||t("Código incorrecto."));}finally{setPhoneBusy(false);}}
   async function loadSafetySettings(){if(!supabase||!user?.id)return;const [blocks,bells,priv]=await Promise.all([supabase.from("rivyza_user_blocks").select("blocked_id").eq("blocker_id",user.id),supabase.from("rivyza_live_alerts").select("creator_id").eq("subscriber_id",user.id),supabase.from("rivyza_account_preferences").select("is_private").eq("user_id",user.id).maybeSingle()]);if(!blocks.error)setBlockedUsers((blocks.data||[]).map(x=>x.blocked_id));if(!bells.error)setLiveBellIds((bells.data||[]).map(x=>x.creator_id));if(!priv.error)setPrivateAccount(!!priv.data?.is_private);}
-  async function setBlocked(target,block){if(!user?.id||!target||target===user.id)return;setSettingsError("");try{if(block){const {error}=await supabase.from("rivyza_user_blocks").insert({blocker_id:user.id,blocked_id:target});if(error)throw error;setBlockedUsers(v=>[...new Set([...v,target])]);setIsFollowingViewed(false);}else{const {error}=await supabase.from("rivyza_user_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",target);if(error)throw error;setBlockedUsers(v=>v.filter(id=>id!==target));}}catch(e){setSettingsError("No se pudo actualizar el bloqueo. Revisa el SQL de esta versión. "+(e.message||""));alert("No se pudo actualizar el bloqueo. Verifica el SQL de la actualización.");}}
-  async function toggleLiveBell(target){if(!user?.id||!target)return;const on=liveBellIds.includes(target);const q=supabase.from("rivyza_live_alerts");const {error}=on?await q.delete().eq("subscriber_id",user.id).eq("creator_id",target):await q.insert({subscriber_id:user.id,creator_id:target});if(error){alert("Falta configurar avisos de LIVE en Supabase.");return;}setLiveBellIds(v=>on?v.filter(id=>id!==target):[...v,target]);}
-  async function togglePrivateAccount(on){const {error}=await supabase.from("rivyza_account_preferences").upsert({user_id:user.id,is_private:on},{onConflict:"user_id"});if(error){alert("Falta configurar privacidad en Supabase.");return;}setPrivateAccount(on);if(on&&onlinePreference)await saveOnlinePreference(false);}
-  async function sendPasswordReset(){const email=passwordEmail.trim()||user?.email;if(!email){setSettingsError("Escribe tu correo electrónico.");return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});setSettingsError(error?error.message:"Se envió un enlace de recuperación, si el correo está registrado.");}
+  async function setBlocked(target,block){if(!user?.id||!target||target===user.id)return;setSettingsError("");try{if(block){const {error}=await supabase.from("rivyza_user_blocks").insert({blocker_id:user.id,blocked_id:target});if(error)throw error;setBlockedUsers(v=>[...new Set([...v,target])]);setIsFollowingViewed(false);}else{const {error}=await supabase.from("rivyza_user_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",target);if(error)throw error;setBlockedUsers(v=>v.filter(id=>id!==target));}}catch(e){setSettingsError(t("No se pudo actualizar el bloqueo. Revisa el SQL de esta versión. ")+(e.message||""));alert(t("No se pudo actualizar el bloqueo. Verifica el SQL de la actualización."));}}
+  async function toggleLiveBell(target){if(!user?.id||!target)return;const on=liveBellIds.includes(target);const q=supabase.from("rivyza_live_alerts");const {error}=on?await q.delete().eq("subscriber_id",user.id).eq("creator_id",target):await q.insert({subscriber_id:user.id,creator_id:target});if(error){alert(t("Falta configurar avisos de LIVE en Supabase."));return;}setLiveBellIds(v=>on?v.filter(id=>id!==target):[...v,target]);}
+  async function togglePrivateAccount(on){const {error}=await supabase.from("rivyza_account_preferences").upsert({user_id:user.id,is_private:on},{onConflict:"user_id"});if(error){alert(t("Falta configurar privacidad en Supabase."));return;}setPrivateAccount(on);if(on&&onlinePreference)await saveOnlinePreference(false);}
+  async function sendPasswordReset(){const email=passwordEmail.trim()||user?.email;if(!email){setSettingsError(t("Escribe tu correo electrónico."));return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});setSettingsError(error?error.message:t("Se envió un enlace de recuperación, si el correo está registrado."));}
 
   const [socialDraft,setSocialDraft]=useState("");
   const [voiceStage,setVoiceStage]=useState("idle");
@@ -572,7 +578,7 @@ function HomePageContent(){
     if(!id)return null;
     const live=liveHostIds.includes(id);
     const online=id!==user?.id&&onlineIds.includes(id);
-    return live?<span className="rivyza-status-ring-marker rivyza-status-live" title="Transmitiendo LIVE"/>:online?<span className="rivyza-status-ring-marker rivyza-status-online" title={t("En línea")}/>:null;
+    return live?<span className="rivyza-status-ring-marker rivyza-status-live" title={t("Transmitiendo LIVE")}/>:online?<span className="rivyza-status-ring-marker rivyza-status-online" title={t("En línea")}/>:null;
   };
   useEffect(()=>{
     if(!supabase||!user?.id)return;
@@ -608,14 +614,14 @@ function HomePageContent(){
     if(!supabase||!hostId)return;
     try{
       const {data}=await supabase.auth.getSession();
-      if(!data?.session){alert("Inicia sesión para entrar al LIVE.");return;}
+      if(!data?.session){alert(t("Inicia sesión para entrar al LIVE."));return;}
       const response=await fetch("/api/live",{headers:{Authorization:`Bearer ${data.session.access_token}`},cache:"no-store"});
       if(!response.ok)throw new Error("No se pudo comprobar el LIVE.");
       const payload=await response.json();
       const room=(payload.rooms||[]).find(r=>r.host_id===hostId);
-      if(!room?.id){setLiveHostIds(ids=>ids.filter(id=>id!==hostId));setLiveHostRooms(rooms=>rooms.filter(r=>r.host_id!==hostId));alert("Este LIVE ya terminó.");return;}
+      if(!room?.id){setLiveHostIds(ids=>ids.filter(id=>id!==hostId));setLiveHostRooms(rooms=>rooms.filter(r=>r.host_id!==hostId));alert(t("Este LIVE ya terminó."));return;}
       enterLiveById(room.id);
-    }catch(e){alert(e.message||"No se pudo abrir el LIVE. Intenta de nuevo.");}
+    }catch(e){alert(e.message||t("No se pudo abrir el LIVE. Intenta de nuevo."));}
   }
   const socialPollBusy=useRef(false);
   const socialThreadRef=useRef(null);
@@ -670,11 +676,11 @@ function HomePageContent(){
     if(!supabase||!target?.id)return;
     const [strikes,cases]=await Promise.all([adminRpc("rivyza_admin_strikes",{p_target:target.id}),adminRpc("rivyza_admin_cases",{p_target:target.id})]);
     setAdminStrikes(strikes||[]);setAdminCases(cases||[]);
-    try{setAdminLiveStatus(await adminRpc("rivyza_admin_live_status",{p_target:target.id}));}catch(e){setAdminLiveStatus(null);setAdminError("Control LIVE no disponible: ejecuta el SQL v13.19.42.");}
+    try{setAdminLiveStatus(await adminRpc("rivyza_admin_live_status",{p_target:target.id}));}catch(e){setAdminLiveStatus(null);setAdminError(t("Control LIVE no disponible: ejecuta el SQL v13.19.42."));}
   }
-  async function adminOpen(target){setAdminError("");setAdminTarget(target);setAdminPanel(true);setAdminInbox(false);try{await adminRefresh(target);}catch(e){setAdminError(e.message||"Error cargando moderación");}}
-  async function adminDo(fn,args){setAdminBusy(true);setAdminError("");try{await adminRpc(fn,args);if(adminInbox){const cases=await adminRpc("rivyza_admin_cases",{});setAdminCases(cases||[]);}else await adminRefresh();setAdminReason("");setAdminReply("");}catch(e){setAdminError(e.message||"No se pudo completar");}finally{setAdminBusy(false);}}
-  async function adminOpenInbox(){setAdminError("");setAdminTarget(null);setAdminPanel(true);setAdminInbox(true);try{const rows=await adminRpc("rivyza_admin_cases",{});setAdminCases(rows||[]);try{setAdminSuspended(await adminRpc("rivyza_admin_suspended_live"));}catch(e){setAdminSuspended([]);}}catch(e){setAdminError(e.message||"No se pudo cargar la bandeja");}}
+  async function adminOpen(target){setAdminError("");setAdminTarget(target);setAdminPanel(true);setAdminInbox(false);try{await adminRefresh(target);}catch(e){setAdminError(e.message||t("Error cargando moderación"));}}
+  async function adminDo(fn,args){setAdminBusy(true);setAdminError("");try{await adminRpc(fn,args);if(adminInbox){const cases=await adminRpc("rivyza_admin_cases",{});setAdminCases(cases||[]);}else await adminRefresh();setAdminReason("");setAdminReply("");}catch(e){setAdminError(e.message||t("No se pudo completar"));}finally{setAdminBusy(false);}}
+  async function adminOpenInbox(){setAdminError("");setAdminTarget(null);setAdminPanel(true);setAdminInbox(true);try{const rows=await adminRpc("rivyza_admin_cases",{});setAdminCases(rows||[]);try{setAdminSuspended(await adminRpc("rivyza_admin_suspended_live"));}catch(e){setAdminSuspended([]);}}catch(e){setAdminError(e.message||t("No se pudo cargar la bandeja"));}}
   useEffect(()=>{setAdminOwner(false);setDirectoryOwnerId(null);if(!supabase||!user?.id)return;let live=true;
     supabase.rpc("rivyza_is_owner").then(({data,error})=>{if(live){const allowed=!error&&data===true;setAdminOwner(allowed);setDirectoryOwnerId(allowed?user.id:null);}});
     return()=>{live=false;};
@@ -695,9 +701,9 @@ function HomePageContent(){
   }
   async function hideModerationNotice(id){
     if(!supabase||!user?.id)return;
-    if(!window.confirm("¿Eliminar este aviso de tu bandeja? La infracción y su historial permanecerán."))return;
+    if(!window.confirm(t("¿Eliminar este aviso de tu bandeja? La infracción y su historial permanecerán.")))return;
     const {data,error}=await supabase.rpc("rivyza_hide_moderation_notice",{p_notice:id});
-    if(error||data!==true){alert("No se pudo eliminar el aviso. Verifica que ejecutaste el SQL v13.19.45.");return;}
+    if(error||data!==true){alert(t("No se pudo eliminar el aviso. Verifica que ejecutaste el SQL v13.19.45."));return;}
     setAdminNotice(rows=>rows.filter(n=>n.id!==id));
   }
   async function readOfficialNotice(id){
@@ -714,13 +720,13 @@ function HomePageContent(){
       setBlockedProfilesLoading(true);
       const {data:blocks,error:blockError}=await supabase.from("rivyza_user_blocks").select("blocked_id").eq("blocker_id",user.id);
       if(cancelled)return;
-      if(blockError){setSettingsError("No se pudo cargar la lista de cuentas bloqueadas.");setBlockedProfilesLoading(false);return;}
+      if(blockError){setSettingsError(t("No se pudo cargar la lista de cuentas bloqueadas."));setBlockedProfilesLoading(false);return;}
       const ids=(blocks||[]).map(b=>b.blocked_id).filter(Boolean);
       setBlockedUsers(ids);
       if(!ids.length){setBlockedProfiles({});setBlockedProfilesLoading(false);return;}
       const {data:people,error:peopleError}=await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
       if(cancelled)return;
-      if(peopleError)setSettingsError("No se pudieron cargar algunos perfiles bloqueados.");
+      if(peopleError)setSettingsError(t("No se pudieron cargar algunos perfiles bloqueados."));
       setBlockedProfiles(Object.fromEntries((people||[]).map(person=>[person.id,person])));
       setBlockedProfilesLoading(false);
     }
@@ -1086,7 +1092,7 @@ async function applyPostCrop(){
       setUploadFile(file);setUploadPreview(next);setPostCropOpen(false);
       // Revocar la vista anterior solo después de sustituirla.
       URL.revokeObjectURL(uploadPreview);
-    }catch(e){setPostCropError(e.message||"No se pudo ajustar la fotografía.");}
+    }catch(e){setPostCropError(e.message||t("No se pudo ajustar la fotografía."));}
     finally{setPostCropBusy(false);}
   }
 
@@ -1249,9 +1255,9 @@ async function applyPostCrop(){
     }
     const video=cameraVideoRef.current;
     const holder=deepARContainerRef.current;
-    if(!video || !holder || !cameraStream){setDeepARError("Abre la cámara primero.");return;}
+    if(!video || !holder || !cameraStream){setDeepARError(t("Abre la cámara primero."));return;}
     const license=process.env.NEXT_PUBLIC_DEEPAR_LICENSE_KEY;
-    if(!license){setDeepARError("Falta NEXT_PUBLIC_DEEPAR_LICENSE_KEY en Vercel.");return;}
+    if(!license){setDeepARError(t("Falta NEXT_PUBLIC_DEEPAR_LICENSE_KEY en Vercel."));return;}
     const request=++deepARRequestRef.current;
     deepARBusyRef.current=true;setDeepARBusy(true);setDeepARError("");
     try{
@@ -1277,7 +1283,7 @@ async function applyPostCrop(){
     }catch(e){
       console.error("DeepAR:",e);
       resetDeepAREngine();
-      if(request===deepARRequestRef.current)setDeepARError(e?.message==="DEEPAR_TIMEOUT"?"El efecto tardó demasiado. Selecciona otro efecto o inténtalo de nuevo.":"No se pudo cargar este efecto. Inténtalo de nuevo.");
+      if(request===deepARRequestRef.current)setDeepARError(e?.message==="DEEPAR_TIMEOUT"?t("El efecto tardó demasiado. Selecciona otro efecto o inténtalo de nuevo."):t("No se pudo cargar este efecto. Inténtalo de nuevo."));
     }finally{
       if(request===deepARRequestRef.current){deepARBusyRef.current=false;setDeepARBusy(false);}
     }
@@ -1655,7 +1661,7 @@ async function applyPostCrop(){
       const byId=new Map(posts.map(post=>[post.id,post]));
       // Posts may have been deleted or made private since the like was recorded.
       setLikedPosts(ids.map(id=>byId.get(id)).filter(post=>post&&(post.user_id===user.id||post.visibility==="public")));
-    }catch(e){console.error("Liked posts error",e);setLikedPostsError("No se pudieron cargar tus me gusta.");}
+    }catch(e){console.error("Liked posts error",e);setLikedPostsError(t("No se pudieron cargar tus me gusta."));}
     finally{setLikedPostsLoading(false);}
   }
   useEffect(()=>{if(view==="publicProfile"&&profileTab==="likes"&&user?.id)loadMyLikedPosts();},[view,profileTab,user?.id]);
@@ -1708,7 +1714,7 @@ async function applyPostCrop(){
   }
 
   async function toggleFollowViewed(){
-    if(viewedProfile?.id && blockedUsers.includes(viewedProfile.id)){alert("Desbloquea esta cuenta antes de seguirla.");return;}
+    if(viewedProfile?.id && blockedUsers.includes(viewedProfile.id)){alert(t("Desbloquea esta cuenta antes de seguirla."));return;}
     if(!supabase || !user?.id || !viewedProfile?.id || viewedProfile.id===user.id || followBusy)return;
     setFollowBusy(true);
     try{
@@ -1728,7 +1734,7 @@ async function applyPostCrop(){
       await Promise.all([loadFollowCounts(viewedProfile.id),loadFollowCounts(user.id,{own:true})]);
     }catch(e){
       console.error("Follow action error:",e);
-      setPostActionMessage("No se pudo actualizar. Verifica que ejecutaste el SQL v13.9.");
+      setPostActionMessage(t("No se pudo actualizar. Verifica que ejecutaste el SQL v13.9."));
     }finally{setFollowBusy(false);}
   }
 
@@ -1748,7 +1754,7 @@ async function applyPostCrop(){
       }
     }catch(e){
       console.error("Unfollow list error:",e);
-      setPostActionMessage("No se pudo dejar de seguir a esta persona.");
+      setPostActionMessage(t("No se pudo dejar de seguir a esta persona."));
     }
   }
 
@@ -1821,11 +1827,11 @@ async function applyPostCrop(){
     if(!supabase||!user?.id)return;
     setCommunityPrivacyError("");
     const {error}=await supabase.from("rivyza_community_preferences").upsert({user_id:user.id,[key]:value},{onConflict:"user_id"});
-    if(error){setCommunityPrivacyError("No se pudo guardar. Primero ejecuta el SQL v13.19.37.");return;}
+    if(error){setCommunityPrivacyError(t("No se pudo guardar. Primero ejecuta el SQL v13.19.37."));return;}
     setCommunityPrivacy(v=>({...v,[key]:value}));
   }
   function startReport(kind,id){
-    if(!user?.id){alert("Inicia sesión para reportar.");return;}
+    if(!user?.id){alert(t("Inicia sesión para reportar."));return;}
     setReportTarget({kind,id});setReportReason("harassment");setReportDetails("");setReportFeedback("");setPostMenuOpen(false);
   }
   async function submitReport(){
@@ -1990,7 +1996,7 @@ async function applyPostCrop(){
         allowedIds=(links||[]).map(row=>row.following_id).filter(Boolean);
         if(!allowedIds.length){
           setFeedPosts([]);
-          setFeedMessage("Todavía no sigues a nadie. Cuando sigas personas, sus publicaciones aparecerán aquí.");
+          setFeedMessage(t("Todavía no sigues a nadie. Cuando sigas personas, sus publicaciones aparecerán aquí."));
           return;
         }
       }else if(tab==="friends"){
@@ -2008,7 +2014,7 @@ async function applyPostCrop(){
 
         if(!allowedIds.length){
           setFeedPosts([]);
-          setFeedMessage("Todavía no tienes amigos mutuos. Cuando ambos se sigan, su contenido aparecerá aquí.");
+          setFeedMessage(t("Todavía no tienes amigos mutuos. Cuando ambos se sigan, su contenido aparecerá aquí."));
           return;
         }
       }
@@ -2056,10 +2062,10 @@ async function applyPostCrop(){
         setNewFeedPostsAvailable(false);
         setFeedPosts([]);
         setFeedMessage(tab==="following"
-          ?"Las personas que sigues todavía no tienen publicaciones públicas."
+          ?t("Las personas que sigues todavía no tienen publicaciones públicas.")
           :tab==="friends"
-            ?"Tus amigos mutuos todavía no tienen publicaciones públicas."
-            :"Todavía no hay publicaciones públicas.");
+            ?t("Tus amigos mutuos todavía no tienen publicaciones públicas.")
+            :t("Todavía no hay publicaciones públicas."));
         return;
       }
 
@@ -2210,7 +2216,7 @@ async function applyPostCrop(){
     const {data,error}=await supabase.from("post_comments")
       .select("id,post_id,user_id,body,created_at").eq("post_id",postId)
       .order("created_at",{ascending:false}).limit(200);
-    if(error){if(!silent){setCommentError("No se pudieron cargar los comentarios. Comprueba la configuración de Supabase.");setCommentsLoading(false);}return;}
+    if(error){if(!silent){setCommentError(t("No se pudieron cargar los comentarios. Comprueba la configuración de Supabase."));setCommentsLoading(false);}return;}
     const ids=[...new Set((data||[]).map(c=>c.user_id))];
     let people=[];
     if(ids.length){const {data:rows}=await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);people=rows||[];}
@@ -2324,7 +2330,7 @@ async function applyPostCrop(){
     setMentionContext(null);
   }
   function mentionSuggestions(context){
-    return mentionContext===context&&mentionMatches.length>0?<div className="rivyza-mention-suggestions" role="listbox" aria-label="Usuarios para mencionar">{mentionMatches.map(person=><button type="button" role="option" aria-selected="false" key={person.id} onClick={()=>pickMention(person)}>@{person.username} <small>{person.display_name||""}</small></button>)}</div>:null;
+    return mentionContext===context&&mentionMatches.length>0?<div className="rivyza-mention-suggestions" role="listbox" aria-label={t("Usuarios para mencionar")}>{mentionMatches.map(person=><button type="button" role="option" aria-selected="false" key={person.id} onClick={()=>pickMention(person)}>@{person.username} <small>{person.display_name||""}</small></button>)}</div>:null;
   }
   function renderMentionText(value){
     return String(value||"").split(/(@[a-zA-Z0-9_.]+)/g).map((part,index)=>{
@@ -2339,7 +2345,7 @@ async function applyPostCrop(){
     setCommentSending(true);setCommentError("");
     const postId=selectedPost.id;
     const {error}=await supabase.from("post_comments").insert({post_id:postId,user_id:user.id,body});
-    if(error){setCommentError(error.message?.includes("mención")?error.message:"No se pudo enviar el comentario. Es posible que el autor haya restringido quién puede comentar.");}
+    if(error){setCommentError(error.message?.includes("mención")?error.message:t("No se pudo enviar el comentario. Es posible que el autor haya restringido quién puede comentar."));}
     else{setCommentDraft("");await loadComments(postId);}
     setCommentSending(false);
   }
@@ -2348,28 +2354,28 @@ async function applyPostCrop(){
     const isPostOwner=selectedPost.user_id===user.id;
     const request=supabase.from("post_comments").delete().eq("id",id);
     const {data,error}=await (isPostOwner?request:request.eq("user_id",user.id)).select("id");
-    if(error)setCommentError("No se pudo eliminar el comentario. Verifica el permiso de moderación en Supabase.");
-    else if(!data?.length)setCommentError("No se eliminó. Comprueba que ejecutaste el nuevo SQL de permisos.");
+    if(error)setCommentError(t("No se pudo eliminar el comentario. Verifica el permiso de moderación en Supabase."));
+    else if(!data?.length)setCommentError(t("No se eliminó. Comprueba que ejecutaste el nuevo SQL de permisos."));
     else await loadComments(selectedPost.id);
   }
   function renderCommentsSheet(){return (
     <div className="post-menu-backdrop" onClick={()=>setCommentsOpen(false)}>
       <div className="post-menu-sheet comments-sheet rivyza-comments" onClick={e=>e.stopPropagation()}>
-        <div className="rivyza-comments-heading"><strong>{t("Comentarios")}</strong><button type="button" onClick={()=>setCommentsOpen(false)} aria-label="Cerrar comentarios">×</button></div>
+        <div className="rivyza-comments-heading"><strong>{t("Comentarios")}</strong><button type="button" onClick={()=>setCommentsOpen(false)} aria-label={t("Cerrar comentarios")}>×</button></div>
         <div className="rivyza-comments-list">
-          {commentsLoading&&<p>Cargando comentarios…</p>}
+          {commentsLoading&&<p>{t("Cargando comentarios…")}</p>}
           {!commentsLoading&&!commentRows.length&&!commentError&&<p>{appLanguage==="en"?"Be the first to comment.":"Sé la primera persona en comentar."}</p>}
           {commentRows.map(c=><div className="rivyza-comment" key={c.id}>
             <button type="button" className="rivyza-comment-avatar rivyza-comment-profile-link rivyza-presence-anchor" onClick={()=>openCommentAuthor(c.author)} disabled={!c.author?.id} aria-label={`Ver perfil de ${c.author?.display_name||c.author?.username||"usuario"}`}>{c.author?.avatar_url?<img src={c.author.avatar_url} alt="" decoding="async"/>:(c.author?.display_name||c.author?.username||"U").slice(0,1).toUpperCase()}{onlineDot(c.author?.id)}</button>
-            <div className="rivyza-comment-content"><button type="button" className="rivyza-comment-name rivyza-comment-profile-link" onClick={()=>openCommentAuthor(c.author)} disabled={!c.author?.id}>{c.author?.display_name||c.author?.username||"Usuario"}</button><span translate="no" className="notranslate">{renderMentionText(c.body)}</span><small>{formatPostDate(c.created_at)}</small></div>
-            {(c.user_id===user?.id||selectedPost?.user_id===user?.id)&&<button type="button" className="rivyza-comment-delete" onClick={()=>deleteComment(c.id)} aria-label="Eliminar comentario">{t("Eliminar")}</button>}
+            <div className="rivyza-comment-content"><button type="button" className="rivyza-comment-name rivyza-comment-profile-link" onClick={()=>openCommentAuthor(c.author)} disabled={!c.author?.id}>{c.author?.display_name||c.author?.username||t("Usuario")}</button><span translate="no" className="notranslate">{renderMentionText(c.body)}</span><small>{formatPostDate(c.created_at)}</small></div>
+            {(c.user_id===user?.id||selectedPost?.user_id===user?.id)&&<button type="button" className="rivyza-comment-delete" onClick={()=>deleteComment(c.id)} aria-label={t("Eliminar comentario")}>{t("Eliminar")}</button>}
           </div>)}
         </div>
-        {commentError&&<p className="rivyza-comment-error">{commentError}</p>}
+        {commentError&&<p className="rivyza-comment-error">{t(commentError)}</p>}
         {postCommentPrivacy==="nobody"&&selectedPost?.user_id!==user?.id?<p className="rivyza-comment-error">{appLanguage==="en"?"The author disabled comments.":"El autor desactivó los comentarios."}</p>:null}
         <form className="rivyza-comment-compose" onSubmit={sendComment}>
-          <input aria-label="Escribir comentario" placeholder="Escribe un comentario…" disabled={postCommentPrivacy==="nobody"&&selectedPost?.user_id!==user?.id} value={commentDraft} maxLength={1000} onChange={e=>{setCommentDraft(e.target.value);setMentionContext("comment");}}/>
-          <button type="submit" disabled={!commentDraft.trim()||commentSending||(postCommentPrivacy==="nobody"&&selectedPost?.user_id!==user?.id)}>{commentSending?"Enviando…":"Enviar"}</button>
+          <input aria-label={t("Escribir comentario")} placeholder={t("Escribe un comentario…")} disabled={postCommentPrivacy==="nobody"&&selectedPost?.user_id!==user?.id} value={commentDraft} maxLength={1000} onChange={e=>{setCommentDraft(e.target.value);setMentionContext("comment");}}/>
+          <button type="submit" disabled={!commentDraft.trim()||commentSending||(postCommentPrivacy==="nobody"&&selectedPost?.user_id!==user?.id)}>{commentSending?t("Enviando…"):t("Enviar")}</button>
         </form>
         {mentionSuggestions("comment")}
       </div>
@@ -2377,10 +2383,10 @@ async function applyPostCrop(){
   );}
 
   function formatPostDate(value){
-    if(!value)return "fecha no disponible";
+    if(!value)return t("fecha no disponible");
     const d=new Date(value);
-    if(Number.isNaN(d.getTime()))return "fecha no disponible";
-    return new Intl.DateTimeFormat("es-US",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true})
+    if(Number.isNaN(d.getTime()))return t("fecha no disponible");
+    return new Intl.DateTimeFormat(localeFormat,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true})
       .format(d).replace(",", " ·").replace("a. m.","AM").replace("p. m.","PM");
   }
 
@@ -2505,7 +2511,7 @@ async function applyPostCrop(){
       if(view==="publicProfile"&&profileTab==="likes")loadMyLikedPosts();
       if(selectedPost.user_id===user.id)loadProfileLikeCount(user.id,{own:true});
       else if(viewedProfile?.id===selectedPost.user_id)loadProfileLikeCount(viewedProfile.id);
-    }catch(e){setPostActionMessage("Los likes necesitan activar el SQL incluido en el paquete.");}
+    }catch(e){setPostActionMessage(t("Los likes necesitan activar el SQL incluido en el paquete."));}
     finally{postLikeBusyRef.current=false;}
   }
 
@@ -2529,7 +2535,7 @@ async function applyPostCrop(){
         for(let i=0;i<friendIds.length;i+=100){const {data,error}=await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",friendIds.slice(i,i+100));if(error)throw error;all.push(...(data||[]));}
         setSharePeople(all.sort((a,b)=>(a.display_name||a.username||"").localeCompare(b.display_name||b.username||"")));
       }
-    }catch(e){setShareError("No se pudo cargar la lista de amigos: "+(e.message||"Error"));}
+    }catch(e){setShareError(t("No se pudo cargar la lista de amigos: ")+(e.message||"Error"));}
     finally{setShareLoading(false);}
   }
   function toggleShareRecipient(id){setShareSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);setShareError("");}
@@ -2553,7 +2559,7 @@ async function applyPostCrop(){
       setShareSuccess(`Publicación enviada a ${recipients.length} ${recipients.length===1?"amigo":"amigos"}.`);
       setShareSelected([]);
       await loadSocial();
-    }catch(e){setShareError("No se pudo enviar: "+(e.message||"Error"));}
+    }catch(e){setShareError(t("No se pudo enviar: ")+(e.message||"Error"));}
     finally{setShareSending(false);}
   }
   async function shareOutside(){
@@ -2562,17 +2568,17 @@ async function applyPostCrop(){
     const url=`${window.location.origin}/?post=${encodeURIComponent(sharePost.id)}`;
     if(navigator.share){
       try{await navigator.share({title:"RIVYZA",text:"Mira esta publicación en RIVYZA",url});}
-      catch(e){if(e?.name!=="AbortError")setShareError("No se pudo abrir el menú de compartir.");}
+      catch(e){if(e?.name!=="AbortError")setShareError(t("No se pudo abrir el menú de compartir."));}
     }else{
       try{await navigator.clipboard.writeText(url);setShareSuccess("Enlace copiado. Puedes pegarlo en otra aplicación.");}
-      catch{setShareError("Tu navegador no permite compartir ni copiar el enlace.");}
+      catch{setShareError(t("Tu navegador no permite compartir ni copiar el enlace."));}
     }
   }
   async function copyShareLink(){
     if(!sharePost?.id)return;
-    if(sharePrivate){setShareError("Esta publicación no es pública.");return;}
+    if(sharePrivate){setShareError(t("Esta publicación no es pública."));return;}
     try{await navigator.clipboard.writeText(`${window.location.origin}/?post=${encodeURIComponent(sharePost.id)}`);setShareSuccess("Enlace copiado.");setShareError("");}
-    catch{setShareError("No se pudo copiar el enlace.");}
+    catch{setShareError(t("No se pudo copiar el enlace."));}
   }
   // Descargas: publicaciones públicas para todos; privadas solo para su autor.
   const [shareDownloading,setShareDownloading]=useState(false);
@@ -2659,7 +2665,7 @@ async function applyPostCrop(){
           setShareSuccess("El navegador descargó el archivo. Si no aparece Guardar en Fotos, ábrelo desde Archivos y usa Compartir allí.");
         }finally{setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}
       }
-    }catch(e){setShareError(e.message||"No se pudo descargar la publicación.");}
+    }catch(e){setShareError(e.message||t("No se pudo descargar la publicación."));}
     finally{setShareDownloading(false);setShareDownloadStage("");}
   }
   useEffect(()=>{
@@ -2671,7 +2677,7 @@ async function applyPostCrop(){
       const {data,error}=await supabase.from("posts").select("*").eq("id",postId).maybeSingle();
       if(cancelled)return;
       if(!error&&data){setView("home");openPost(data);}
-      else setPostActionMessage("La publicación no está disponible o no tienes permiso para verla.");
+      else setPostActionMessage(t("La publicación no está disponible o no tienes permiso para verla."));
       window.history.replaceState({},"",window.location.pathname);
     })();
     return()=>{cancelled=true;};
@@ -2694,7 +2700,7 @@ async function applyPostCrop(){
   async function addPostToStory(){
     const post=sharePost;
     if(!post||!user?.id||sharingStory)return;
-    if(post.visibility!=="public"&&post.user_id!==user.id){setShareError("Esta publicación no es pública.");return;}
+    if(post.visibility!=="public"&&post.user_id!==user.id){setShareError(t("Esta publicación no es pública."));return;}
     setSharingStory(true);setShareError("");
     try{
       const url=new URL(post.media_path,window.location.origin);
@@ -2707,7 +2713,7 @@ async function applyPostCrop(){
       const ext=mime.includes("png")?"png":mime.includes("webp")?"webp":mime.includes("quicktime")?"mov":mime.includes("webm")?"webm":photo?"jpg":"mp4";
       setSharedStoryFile(new File([blob],"RIVYZA-"+post.id+"."+ext,{type:mime}));
       setSharePost(null);setView("alerts");
-    }catch(e){setShareError(e.message||"No se pudo agregar a historia.");}
+    }catch(e){setShareError(e.message||t("No se pudo agregar a historia."));}
     finally{setSharingStory(false);}
   }
   function startLinkedReaction(post){
@@ -2727,15 +2733,15 @@ async function applyPostCrop(){
     if(!sharePost)return null;
     const people=sharePeople.filter(p=>`${p.display_name||""} ${p.username||""}`.toLocaleLowerCase().includes(shareSearch.trim().replace(/^@/,"").toLocaleLowerCase()));
     const url=()=>`${window.location.origin}/?post=${encodeURIComponent(sharePost.id)}`;
-    const external=(kind)=>{if(sharePrivate){setShareError("Esta publicación no es pública.");return;}const u=encodeURIComponent(url());if(kind==="wa")window.open(`https://wa.me/?text=${u}`,"_blank","noopener,noreferrer");else if(kind==="fb")window.open(`https://www.facebook.com/sharer/sharer.php?u=${u}`,"_blank","noopener,noreferrer");else shareOutside();};
-    const pending=(name)=>()=>setShareError(`${name}: función todavía no disponible.`);
-    const action=(name,Icon,color,fn,disabled=false)=> <button key={name} type="button" className="rv-share-action" onClick={fn} disabled={disabled}><span style={{background:color}}><Icon size={22}/></span><small>{name}</small></button>;
+    const external=(kind)=>{if(sharePrivate){setShareError(t("Esta publicación no es pública."));return;}const u=encodeURIComponent(url());if(kind==="wa")window.open(`https://wa.me/?text=${u}`,"_blank","noopener,noreferrer");else if(kind==="fb")window.open(`https://www.facebook.com/sharer/sharer.php?u=${u}`,"_blank","noopener,noreferrer");else shareOutside();};
+    const pending=(name)=>()=>setShareError(t(name)+": "+t("función todavía no disponible."));
+    const action=(name,Icon,color,fn,disabled=false)=> <button key={name} type="button" className="rv-share-action" onClick={fn} disabled={disabled}><span style={{background:color}}><Icon size={22}/></span><small>{t(name)}</small></button>;
     return createPortal(<div className="rv-share-overlay" onClick={()=>{if(!shareSending)setSharePost(null);}}>
       <style>{` .rv-share-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-end;background:transparent;color:white;font-family:inherit} .rv-share-panel{box-sizing:border-box;width:100%;max-height:50dvh;overflow-y:auto;background:#292c33;border-radius:20px 20px 0 0;padding:10px 8px max(10px,env(safe-area-inset-bottom));color:white;overscroll-behavior:contain} .rv-share-panel button{border:0;background:none;color:inherit;padding:0;cursor:pointer;font:inherit;min-width:0} .rv-share-head{display:flex;align-items:center;justify-content:space-between;padding:0 8px 8px} .rv-share-head button{width:32px;height:32px;display:grid;place-items:center} .rv-share-head input{min-width:0;flex:1;background:#41444c;color:white;border:0;border-radius:10px;padding:7px;font-size:16px} .rv-share-people{display:flex;flex-wrap:nowrap;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:scroll;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 4px 8px;touch-action:pan-x}.rv-share-people::-webkit-scrollbar{display:none}.rv-share-panel .rv-share-person{flex:0 0 58px;width:58px;min-width:58px;max-width:58px} .rv-share-person{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:4px} .rv-share-avatar{width:46px;height:46px;border-radius:50%;background:#474b58;display:grid;place-items:center;position:relative} .rv-share-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%} .rv-share-person small{font-size:10px;line-height:12px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .rv-share-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px 0} .rv-share-action{display:flex;flex-direction:column;align-items:center;gap:4px} .rv-share-action span{width:clamp(30px,10vw,44px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center} .rv-share-action small{font-size:10px;line-height:12px;text-align:center;overflow-wrap:anywhere} .rv-share-action:disabled{opacity:.4} .rv-share-note{font-size:11px;margin:4px 8px} .rv-share-send{display:block;margin:2px auto 5px!important;padding:5px 14px!important;background:#e82b75!important;border-radius:16px} `}</style>
-      <section className="rv-share-panel" role="dialog" aria-modal="true" aria-label="Enviar a" onClick={e=>e.stopPropagation()}>
-        <header className="rv-share-head"><button type="button" aria-label="Buscar amigos" onClick={()=>{setShareSearchOpen(v=>!v);setShareSearch("");}}><Search size={22}/></button>{shareSearchOpen?<input autoFocus placeholder="Nombre o @usuario" value={shareSearch} onChange={e=>setShareSearch(e.target.value)}/>:<strong>Enviar a</strong>}<button type="button" aria-label="Cerrar" disabled={shareSending} onClick={()=>setSharePost(null)}><X size={22}/></button></header>
-        <div className="rv-share-people" onTouchStart={e=>e.stopPropagation()} onTouchMove={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()} onPointerDown={e=>e.stopPropagation()} onPointerMove={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>{shareLoading?<small>Buscando amigos…</small>:people.length?people.map(person=><button key={person.id} type="button" className="rv-share-person" onClick={()=>toggleShareRecipient(person.id)}><span className="rv-share-avatar" style={{outline:shareSelected.includes(person.id)?"2px solid #f52b88":"none"}}>{person.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:(person.display_name||person.username||"R").slice(0,1).toUpperCase()}{shareSelected.includes(person.id)&&<Check size={16} style={{position:"absolute",bottom:0,right:0,background:"#e82b75",borderRadius:"50%"}}/>}</span><small>{person.display_name||person.username||"Usuario"}</small></button>):<small>No hay amigos disponibles.</small>}</div>
-        {shareSelected.length>0&&<button type="button" className="rv-share-send" disabled={shareSending} onClick={sendSharedPost}>{shareSending?"Enviando…":`Enviar (${shareSelected.length})`}</button>}
+      <section className="rv-share-panel" role="dialog" aria-modal="true" aria-label={t("Enviar a")} onClick={e=>e.stopPropagation()}>
+        <header className="rv-share-head"><button type="button" aria-label={t("Buscar amigos")} onClick={()=>{setShareSearchOpen(v=>!v);setShareSearch("");}}><Search size={22}/></button>{shareSearchOpen?<input autoFocus placeholder={t("Nombre o @usuario")} value={shareSearch} onChange={e=>setShareSearch(e.target.value)}/>:<strong>{t("Enviar a")}</strong>}<button type="button" aria-label={t("Cerrar")} disabled={shareSending} onClick={()=>setSharePost(null)}><X size={22}/></button></header>
+        <div className="rv-share-people" onTouchStart={e=>e.stopPropagation()} onTouchMove={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()} onPointerDown={e=>e.stopPropagation()} onPointerMove={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>{shareLoading?<small>{t("Buscando amigos…")}</small>:people.length?people.map(person=><button key={person.id} type="button" className="rv-share-person" onClick={()=>toggleShareRecipient(person.id)}><span className="rv-share-avatar" style={{outline:shareSelected.includes(person.id)?"2px solid #f52b88":"none"}}>{person.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:(person.display_name||person.username||"R").slice(0,1).toUpperCase()}{shareSelected.includes(person.id)&&<Check size={16} style={{position:"absolute",bottom:0,right:0,background:"#e82b75",borderRadius:"50%"}}/>}</span><small>{person.display_name||person.username||t("Usuario")}</small></button>):<small>{t("No hay amigos disponibles.")}</small>}</div>
+        {shareSelected.length>0&&<button type="button" className="rv-share-send" disabled={shareSending} onClick={sendSharedPost}>{shareSending?t("Enviando…"):`${t("Enviar")} (${shareSelected.length})`}</button>}
         <div className="rv-share-grid">{action("Repost",RefreshCw,"#d8b900",pending("Repost"))}{action("WhatsApp",MessageCircle,"#20ba60",()=>external("wa"))}{action("SMS",MessageSquare,"#23c86b",()=>external("sms"))}{action("Copiar enlace",LinkIcon,"#2166ef",copyShareLink)}{action("Facebook",Facebook,"#1877f2",()=>external("fb"))}{action("Estado",MessageCircle,"#20ba60",()=>external("status"))}</div>
         <div className="rv-share-grid">{action("Reportar",ShieldCheck,"#484c55",()=>{const id=sharePost.id;openPost(sharePost);setSharePost(null);startReport("post",id);},sharePost.user_id===user?.id)}{action("No me interesa",Ban,"#484c55",()=>{const saved=rememberDiscovery(user?.id,sharePost,"hidden",true);setFeedPosts(rows=>rows.filter(p=>p.id!==sharePost.id));setShareSuccess(appLanguage==="en"?(saved?"Post hidden in this browser.":"Post hidden from this view."):(saved?"Publicación ocultada en este navegador.":"Publicación ocultada de esta vista."));})}{action(preparedMusicVideo?.postId===sharePost.id?"Guardar video":"Descargar",Download,"#484c55",downloadSharedPost,shareDownloading||!user?.id||(sharePost.user_id!==user.id&&sharePost.visibility!=="public"))}{action(sharingStory?(appLanguage==="en"?"Loading…":"Cargando…"):(appLanguage==="en"?"Add to Story":"Añadir a historia"),Plus,"#484c55",addPostToStory,sharingStory||!user?.id||(sharePost.visibility!=="public"&&sharePost.user_id!==user.id))}{action("Promocionar",Radio,"#484c55",pending("Promocionar"))}<ReactionStartButton supabase={supabase} userId={user?.id} post={sharePost} lang={appLanguage} onReact={startLinkedReaction}/></div>
         <ReactionPermission supabase={supabase} userId={user?.id} post={sharePost} lang={appLanguage}/>
@@ -2745,8 +2751,8 @@ async function applyPostCrop(){
 
   async function copyPostLink(){
     const url=`${window.location.origin}/?post=${selectedPost?.id||""}`;
-    try{await navigator.clipboard.writeText(url);setPostActionMessage("Enlace copiado.");}
-    catch{setPostActionMessage("No se pudo copiar el enlace.");}
+    try{await navigator.clipboard.writeText(url);setPostActionMessage(t("Enlace copiado."));}
+    catch{setPostActionMessage(t("No se pudo copiar el enlace."));}
     setPostMenuOpen(false);
   }
 
@@ -2761,8 +2767,8 @@ async function applyPostCrop(){
       setSelectedPost(p=>({...p,pinned_position:position}));
       setPostMenuOpen(false);
       await loadProfilePosts();
-      setPostActionMessage(position?`Fijada en posición ${position}.`:"Publicación desfijada.");
-    }catch(e){setPostActionMessage("No se pudo cambiar el pin.");}
+      setPostActionMessage(position?`${t("Fijada en posición")} ${position}.`:t("Publicación desfijada."));
+    }catch(e){setPostActionMessage(t("No se pudo cambiar el pin."));}
   }
 
   async function deleteSelectedPost(){
@@ -2776,7 +2782,7 @@ async function applyPostCrop(){
         await supabase.storage.from("media").remove([path]);
       }
       setSelectedPost(null);setPostMenuOpen(false);await loadProfilePosts();
-    }catch(e){setPostActionMessage("No se pudo eliminar la publicación.");}
+    }catch(e){setPostActionMessage(t("No se pudo eliminar la publicación."));}
   }
 
   useEffect(()=>{
@@ -2936,7 +2942,7 @@ async function applyPostCrop(){
    try{
      await stopCamera();
      if(!navigator?.mediaDevices?.getUserMedia){
-       setCameraError("La cámara no está disponible en este navegador.");
+       setCameraError(t("La cámara no está disponible en este navegador."));
        return;
      }
 
@@ -2968,7 +2974,7 @@ async function applyPostCrop(){
      },0);
    }catch(err){
      console.error(err);
-     setCameraError("No se pudo abrir la cámara. Revisa los permisos.");
+     setCameraError(t("No se pudo abrir la cámara. Revisa los permisos."));
    }
  }
 
@@ -2986,7 +2992,7 @@ async function applyPostCrop(){
    if(!source)return;
    const sourceW=source.videoWidth||source.width;
    const sourceH=source.videoHeight||source.height;
-   if(!sourceW||!sourceH){setCameraError("La cámara todavía no está lista para tomar fotos.");return;}
+   if(!sourceW||!sourceH){setCameraError(t("La cámara todavía no está lista para tomar fotos."));return;}
    const bounds=rawVideo?.getBoundingClientRect?.()||source.getBoundingClientRect();
    const displayW=bounds.width||9,displayH=bounds.height||16;
    const ratio=cameraMode==="photo" && !deepAREffect ? sourceW/sourceH : displayW/displayH;
@@ -2998,7 +3004,7 @@ async function applyPostCrop(){
    canvas.width=Math.max(1,Math.round(cropW));
    canvas.height=Math.max(1,Math.round(cropH));
    const ctx=canvas.getContext("2d",{willReadFrequently:true});
-   if(!ctx){setCameraError("No se pudo preparar la fotografía.");return;}
+   if(!ctx){setCameraError(t("No se pudo preparar la fotografía."));return;}
    try{
      if(deepAREffect){
        // WebGL puede entregar un buffer negro al leerlo fuera de su renderizado.
@@ -3070,7 +3076,7 @@ async function applyPostCrop(){
      await stopCamera();
    }catch(err){
      console.error("RIVYZA foto:",err);
-     setCameraError(err?.message||"No se pudo capturar la foto. Intenta otra vez.");
+     setCameraError(err?.message||t("No se pudo capturar la foto. Intenta otra vez."));
    }
  }
 
@@ -3093,7 +3099,7 @@ async function applyPostCrop(){
      if(cameraDeletePendingRef.current){
        cameraDeletePendingRef.current=false;
        if(cameraSegmentsRef.current.length)removeLastSavedCameraSegment();
-       else {recordElapsedRef.current=Math.max(0,cameraSegmentStartRef.current);setRecordSeconds(recordElapsedRef.current);setCameraError("No se pudo guardar el último tramo; el contador volvió al punto anterior.");}
+       else {recordElapsedRef.current=Math.max(0,cameraSegmentStartRef.current);setRecordSeconds(recordElapsedRef.current);setCameraError(t("No se pudo guardar el último tramo; el contador volvió al punto anterior."));}
      }
      if(cameraFinishRef.current){cameraFinishRef.current=false;void finishCameraSegments();}
    };
@@ -3139,7 +3145,7 @@ async function applyPostCrop(){
        cameraMusicRef.current.currentTime=Math.max(0,Number(musicStart)||0);
        cameraMusicRef.current.play().catch(()=>{});
      }
-   }catch(err){setRecording(false);setCameraError("No se pudo iniciar la grabación: "+(err.message||err));}
+   }catch(err){setRecording(false);setCameraError(t("No se pudo iniciar la grabación: ")+(err.message||err));}
  }
  function pauseOrResumeRecording(){
    const rec=mediaRecorderRef.current;
@@ -3160,12 +3166,12 @@ async function applyPostCrop(){
      try{
        createCameraSegment();setRecordPaused(false);cameraTick();
        if(musicSelected)cameraMusicRef.current?.play().catch(()=>{});
-     }catch(err){setCameraError("No se pudo continuar la grabación: "+(err.message||err));}
+     }catch(err){setCameraError(t("No se pudo continuar la grabación: ")+(err.message||err));}
    }
  }
  function removeLastSavedCameraSegment(){
    const segments=cameraSegmentsRef.current;
-   if(!segments.length){setCameraError("Espera un momento: el último segmento todavía no está guardado.");return;}
+   if(!segments.length){setCameraError(t("Espera un momento: el último segmento todavía no está guardado."));return;}
    segments.pop();
    setCameraError("");
    setCameraSegmentCount(segments.length);
@@ -3182,12 +3188,12 @@ async function applyPostCrop(){
  }
  function deleteLastCameraSegment(){
    if(cameraExporting)return;
-   if(!recording || !recordPaused){setCameraError("Primero pausa la grabación para borrar el último tramo.");return;}
+   if(!recording || !recordPaused){setCameraError(t("Primero pausa la grabación para borrar el último tramo."));return;}
    setCameraError("");
    // Si MediaRecorder aún está cerrando el segmento, solicitar borrado al onstop.
    if(cameraSegmentSavingRef.current || (mediaRecorderRef.current && mediaRecorderRef.current.state!=="inactive")){
      cameraDeletePendingRef.current=true;
-     setCameraError("Guardando el último tramo para eliminarlo…");
+     setCameraError(t("Guardando el último tramo para eliminarlo…"));
      return;
    }
    removeLastSavedCameraSegment();
@@ -3242,12 +3248,12 @@ async function applyPostCrop(){
      cameraSegmentsRef.current=[];setCameraSegmentCount(0);
    }catch(err){
      console.error("RIVYZA segment export",err);
-     setCameraError("No se pudieron unir los segmentos en este dispositivo. La grabación sigue disponible; intenta terminar de nuevo. "+(err.message||""));
+     setCameraError(t("No se pudieron unir los segmentos en este dispositivo. La grabación sigue disponible; intenta terminar de nuevo. ")+(err.message||""));
      setRecordPaused(true);
    }finally{setCameraExporting(false);}
  }
 
- async function openLiveCreator(fromCamera=false,fromProfile=false){
+ async function openLiveCreator(fromCamera=false,fromProfile=false,launchCategory=null){
    if(profileFromControl){setProfileFromControl(false);setSelectedPost(null);setView("control");return;}if(profileFromLive){returnToLive();return;}
    if(fromCamera){
      if(recording||cameraSegmentSaving||cameraExporting)return;
@@ -3256,6 +3262,8 @@ async function applyPostCrop(){
      setUploadOpen(false);
    }
    liveReturnToProfileRef.current=fromProfile;
+   liveReturnToDjRef.current=launchCategory==='dj';
+   setLiveLaunchCategory(launchCategory==='dj'?'dj':null);
    liveExitHandledRef.current=false;
    setSelectedLiveRoom(null);
    setProfileFromLive(false);
@@ -3413,7 +3421,7 @@ async function applyPostCrop(){
  }
  async function publishPost(){
    if(!user || !supabase || !uploadFile){
-     setUploadMessage("No se puede publicar: revisa tu sesión y selecciona una foto o video.");
+     setUploadMessage(t("No se puede publicar: revisa tu sesión y selecciona una foto o video."));
      return;
    }
 
@@ -3427,8 +3435,8 @@ async function applyPostCrop(){
        setUploadingPost(false);return;
      }
    }
-   setUploadMessage("Preparando publicación…");
-   setPublishStage("Subiendo foto o video…");
+   setUploadMessage(t("Preparando publicación…"));
+   setPublishStage(t("Subiendo foto o video…"));
 
    try{
      const baseFile=uploadType==="photo"?await framePostPhoto(await getPhotoForPublishing()):await getVideoForPublishing();
@@ -3452,7 +3460,7 @@ async function applyPostCrop(){
      // Si el render falla, no publicar el video sin la mezcla solicitada.
      let finalPath=path;
      if(uploadType==="video" && musicSelected){
-       setPublishStage("Mezclando tu voz y la música…");
+       setPublishStage(t("Mezclando tu voz y la música…"));
        const {data:{session},error:authError}=await supabase.auth.getSession();
        if(authError||!session?.access_token)throw new Error("Tu sesión venció. Inicia sesión otra vez.");
        const renderResponse=await withPublishTimeout(fetch("/api/render-video",{
@@ -3473,7 +3481,7 @@ async function applyPostCrop(){
      }
 
      if(uploadType==="video"&&!musicSelected&&publishFile.size>12*1024*1024){
-       setPublishStage("Optimizando video…");
+       setPublishStage(t("Optimizando video…"));
        try{
          const {data:{session}}=await supabase.auth.getSession();
          if(session?.access_token){
@@ -3493,7 +3501,7 @@ async function applyPostCrop(){
        if(coverError)console.warn("RIVYZA: no se pudo subir portada",coverError);
      }
 
-     setPublishStage("Guardando publicación…");
+     setPublishStage(t("Guardando publicación…"));
      const {data:pub}=supabase.storage.from("media").getPublicUrl(finalPath);
      const publicUrl=pub?.publicUrl;
 
@@ -3521,8 +3529,8 @@ async function applyPostCrop(){
        throw postError;
      }
 
-     setPublishStage("Publicado.");
-     setUploadMessage("Publicado.");
+     setPublishStage(t("Publicado."));
+     setUploadMessage(t("Publicado."));
      if(newPost){
        setProfilePosts(prev=>{
          const next=[newPost,...prev.filter(p=>p.id!==newPost.id)];
@@ -3545,7 +3553,7 @@ async function applyPostCrop(){
      void loadProfilePosts().catch(error=>console.warn("No se pudo actualizar el perfil tras publicar",error));
    }catch(err){
      console.error(err);
-     setUploadMessage("Error al publicar: "+(err?.message || "No se pudo publicar. Revisa la conexión y las columnas de música en Supabase."));
+     setUploadMessage(t("Error al publicar: ")+(err?.message || t("No se pudo publicar. Revisa la conexión y las columnas de música en Supabase.")));
    }finally{
      setUploadingPost(false);
      setPublishStage("");
@@ -3597,8 +3605,8 @@ async function applyPostCrop(){
      seekMusicStart(next);
    };
    const musicTimeline=musicSelected&&<div className="rivyza-music-timeline">
-     <div className="rivyza-music-timeline-heading"><strong>Arrastra el fragmento</strong><span>{formatMusicTime(musicStart)} – {formatMusicTime(musicStart+clip)} · {clip.toFixed(1)} s</span></div>
-     <div className="rivyza-music-wave-viewport" role="slider" tabIndex={0} aria-label="Arrastra el fragmento de música sobre la canción completa" aria-valuemin={0} aria-valuemax={maxStart} aria-valuenow={musicStart}
+     <div className="rivyza-music-timeline-heading"><strong>{t("Arrastra el fragmento")}</strong><span>{formatMusicTime(musicStart)} – {formatMusicTime(musicStart+clip)} · {clip.toFixed(1)} s</span></div>
+     <div className="rivyza-music-wave-viewport" role="slider" tabIndex={0} aria-label={t("Arrastra el fragmento de música sobre la canción completa")} aria-valuemin={0} aria-valuemax={maxStart} aria-valuenow={musicStart}
        onPointerDown={e=>{const r=e.currentTarget.getBoundingClientRect();const at=(e.clientX-r.left)/Math.max(1,r.width)*musicDuration;musicDragRef.current={offset:at>=musicStart&&at<=musicStart+clip?at-musicStart:clip/2};e.currentTarget.setPointerCapture?.(e.pointerId);dragTimeline(e);}}
        onPointerMove={e=>{if(musicDragRef.current)dragTimeline(e);}}
        onPointerUp={e=>{musicDragRef.current=null;e.currentTarget.releasePointerCapture?.(e.pointerId);}}
@@ -3609,7 +3617,7 @@ async function applyPostCrop(){
        </div>
        <div className="rivyza-music-selection-window" style={{left:`${musicStart/Math.max(1,musicDuration)*100}%`,width:`${Math.min(100,clip/Math.max(1,musicDuration)*100)}%`,transform:"none",minWidth:0,maxWidth:"none"}} aria-hidden="true"><span className="rivyza-music-handle"/><strong>{Math.round(clip)} s</strong><span className="rivyza-music-handle"/></div>
      </div>
-     <div className="rivyza-music-timeline-times"><span>0:00</span><span>Canción completa: {formatMusicTime(musicDuration)}</span></div>
+     <div className="rivyza-music-timeline-times"><span>0:00</span><span>{t("Canción completa:")} {formatMusicTime(musicDuration)}</span></div>
      <small>{appLanguage==="en"?"Drag the pink area to any part of the song. You will hear both the music and original video audio.":"Arrastra la zona rosa a cualquier parte de la canción. Escucharás la música y el audio original del video al mismo tiempo."}</small>
    </div>;
    const close=()=>{musicPreviewRef.current=false;editorMusicRef.current?.pause();editorVideoRef.current?.pause();setMusicPanel("");};
@@ -3617,27 +3625,27 @@ async function applyPostCrop(){
    return <div className="rivyza-music-modal" role="dialog" aria-modal="true" aria-label="RIVYZA MUSIC">
      <div className="rivyza-music-modal-backdrop" onClick={close}/>
      <div className="rivyza-music-modal-content">
-       <div className="rivyza-music-modal-heading"><strong>{musicPanel==="library"?"RIVYZA MUSIC":"Editar audio"}</strong><button type="button" onClick={close} aria-label="Cerrar">✕</button></div>
+       <div className="rivyza-music-modal-heading"><strong>{musicPanel==="library"?"RIVYZA MUSIC":t("Editar audio")}</strong><button type="button" onClick={close} aria-label={t("Cerrar")}>✕</button></div>
        {musicPanel==="library"?<>
          <button type="button" className="rivyza-music-track" onClick={()=>{setMusicSelected(true);setMusicPanel(inCamera?"":"audio");}}>♫ Muévelo Sin Pensar (Remastered) — DJ Plus</button>
          {!inCamera&&<>
            <div className="rivyza-music-help">{appLanguage==="en"?"Move the bar to select the exact part of the song.":"Mueve la barra para elegir el pedazo exacto de la canción."}</div>
-           {uploadType==="photo"?<><label>{appLanguage==="en"?"Photo duration with music":"Duración de foto con música"}</label><div className="rivyza-music-length">{[15,30,60].map(n=><button type="button" key={n} className={musicLength===n?"active":""} onClick={()=>{setMusicLength(n);setMusicStart(v=>Math.min(v,Math.max(0,Math.floor(musicDuration-n))));}}>{n}s</button>)}</div></>:<div className="rivyza-music-help">Duración del video: {editorVideoDuration>0?Math.ceil(editorVideoDuration):"detectando…"} segundos</div>}
+           {uploadType==="photo"?<><label>{appLanguage==="en"?"Photo duration with music":"Duración de foto con música"}</label><div className="rivyza-music-length">{[15,30,60].map(n=><button type="button" key={n} className={musicLength===n?"active":""} onClick={()=>{setMusicLength(n);setMusicStart(v=>Math.min(v,Math.max(0,Math.floor(musicDuration-n))));}}>{n}s</button>)}</div></>:<div className="rivyza-music-help">{t("Duración del video:")} {editorVideoDuration>0?Math.ceil(editorVideoDuration):t("detectando…")} {t("segundos")}</div>}
            {musicTimeline}
-           <button type="button" className="rivyza-music-listen" onClick={listen}>▶ Escuchar fragmento</button>
+           <button type="button" className="rivyza-music-listen" onClick={listen}>{t("▶ Escuchar fragmento")}</button>
          </>}
        </>:<>
-         <div className="rivyza-music-length"><button type="button" onClick={()=>{const n=originalVolume===0?50:0;setOriginalVolume(n);setEditorMixVolume("original",n);}}>Original {originalVolume===0?"🔇":"🎤"}</button><button type="button" onClick={()=>{const n=musicVolume===0?50:0;setMusicVolume(n);setEditorMixVolume("music",n);}}>Música {musicVolume===0?"🔇":"♫"}</button><button type="button" onClick={()=>setMusicPanel("library")}>Elegir fragmento</button></div>
+         <div className="rivyza-music-length"><button type="button" onClick={()=>{const n=originalVolume===0?50:0;setOriginalVolume(n);setEditorMixVolume("original",n);}}>Original {originalVolume===0?"🔇":"🎤"}</button><button type="button" onClick={()=>{const n=musicVolume===0?50:0;setMusicVolume(n);setEditorMixVolume("music",n);}}>{t("Música")} {musicVolume===0?"🔇":"♫"}</button><button type="button" onClick={()=>setMusicPanel("library")}>{t("Elegir fragmento")}</button></div>
          {musicSelected&&<>
            {musicTimeline}
            {uploadType==="photo"&&<div className="rivyza-music-length">{[15,30,60].map(n=><button key={n} type="button" className={musicLength===n?"active":""} onClick={()=>{setMusicLength(n);setMusicStart(v=>Math.min(v,Math.max(0,musicDuration-n)));}}>{n} s</button>)}</div>}
          </>}
          <label>Original · {originalVolume}%</label><input type="range" min="0" max="100" value={originalVolume} onChange={e=>{const n=Number(e.target.value);setOriginalVolume(n);setEditorMixVolume("original",n);}}/>
-         <label>Música · {musicVolume}%</label><input type="range" min="0" max="100" value={musicVolume} onChange={e=>{const n=Number(e.target.value);setMusicVolume(n);setEditorMixVolume("music",n);}}/>
+         <label>{t("Música ·")} {musicVolume}%</label><input type="range" min="0" max="100" value={musicVolume} onChange={e=>{const n=Number(e.target.value);setMusicVolume(n);setEditorMixVolume("music",n);}}/>
          {musicSelected&&<button type="button" className="rivyza-music-listen" onClick={listen}>{appLanguage==="en"?"▶ Preview selection":"▶ Escuchar selección"}</button>}
          {!musicSelected&&<small>{appLanguage==="en"?"Select a song first.":"Primero selecciona una canción."}</small>}
        </>}
-       <button type="button" className="rivyza-music-done" onClick={close}>Listo ✓</button>
+       <button type="button" className="rivyza-music-done" onClick={close}>{t("Listo ✓")}</button>
      </div>
    </div>;
  }
@@ -3664,7 +3672,7 @@ async function applyPostCrop(){
              />
              <div ref={deepARContainerRef} style={{position:"absolute",inset:0,pointerEvents:"none",opacity:deepAREffect?1:0,filter:cameraFilterValue()}}/>
 
-             <div className="rivyza-camera-zoom" aria-label="Zoom de cámara">
+             <div className="rivyza-camera-zoom" aria-label={t("Zoom de cámara")}>
                {!cameraPanelCollapsed ? (
                  <div className="rivyza-zoom-presets">
                    {[0.5,1,2,4,8].map(level=>(
@@ -3680,36 +3688,36 @@ async function applyPostCrop(){
                    onTouchMove={zoomGestureMove}
                    onTouchEnd={()=>{cameraZoomGestureRef.current=null;}}
                    onTouchCancel={()=>{cameraZoomGestureRef.current=null;}}
-                   aria-label="Desliza hacia arriba para acercar y abajo para alejar">
+                   aria-label={t("Desliza hacia arriba para acercar y abajo para alejar")}>
                    <span>↕ {cameraZoom.toFixed(1)}×</span>
                  </div>
-               ) : <span className="rivyza-zoom-unavailable">Zoom no disponible en este navegador</span>}
+               ) : <span className="rivyza-zoom-unavailable">{t("Zoom no disponible en este navegador")}</span>}
              </div>
 
              <div className="camera-topbar">
                <button className="camera-icon-btn" onClick={async()=>{await stopCamera();setUploadOpen(false);}}>
                  <X size={30}/>
                </button>
-               <button type="button" className="rivyza-camera-add-sound" onClick={()=>setMusicPanel("library")}>♫ {musicSelected?"Muévelo Sin Pensar":"Agregar música"} <span>⌄</span></button>
+               <button type="button" className="rivyza-camera-add-sound" onClick={()=>setMusicPanel("library")}>♫ {musicSelected?"Muévelo Sin Pensar":t("Agregar música")} <span>⌄</span></button>
                <button className="camera-icon-btn" onClick={flipCamera}>↻</button>
              </div>
-{cameraError && <div className="camera-error">{cameraError}</div>}
-             {uploadMessage && <div className="camera-error" role="alert">{uploadMessage}</div>}
+{cameraError && <div className="camera-error">{t(cameraError)}</div>}
+             {uploadMessage && <div className="camera-error" role="alert">{t(uploadMessage)}</div>}
              {musicPanel==="library"&&renderMusicSheet(true)}
              {cameraEffectsOpen&&<div style={{position:'absolute',left:8,right:8,top:'calc(88px + env(safe-area-inset-top, 0px))',maxHeight:'calc(100dvh - 190px)',overflowY:'auto',zIndex:60,background:'rgba(12,12,22,.13)',color:'#fff',border:'1px solid rgba(255,255,255,.25)',borderRadius:18,padding:'10px 10px 12px',boxShadow:'0 3px 16px rgba(0,0,0,.10)',textShadow:'0 1px 3px rgba(0,0,0,.85)'}}>
-               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}><strong style={{fontSize:15}}>✦ RIVYZA Efectos</strong><button type="button" aria-label="Cerrar efectos" onClick={()=>setCameraEffectsOpen(false)} style={{color:'#fff',background:'rgba(0,0,0,.22)',border:'1px solid #ffffff55',borderRadius:20,fontSize:21,width:30,height:30}}>×</button></div>
-               <div style={{display:'flex',gap:5,overflowX:'auto',paddingBottom:5,marginBottom:8,WebkitOverflowScrolling:'touch'}}><button type="button" disabled={deepARBusy||recording||cameraSegmentSaving} onClick={clearAllCameraEffects} style={{flex:'0 0 auto',background:'rgba(233,47,156,.85)',border:'1px solid rgba(255,255,255,.4)',borderRadius:20,color:'#fff',padding:'7px 10px',fontSize:12,fontWeight:700,whiteSpace:'nowrap'}}>Sin Efecto</button>{[['filters','Filtros'],['beauty','Belleza'],['face','Rostro'],['accessories','Accesorios'],['fun','Divertidos']].map(([key,label])=><button key={key} type="button" onClick={()=>setCameraEffectsTab(key)} style={{background:cameraEffectsTab===key?'rgba(233,47,156,.85)':'rgba(0,0,0,.22)',border:'1px solid rgba(255,255,255,.32)',borderRadius:20,color:'#fff',padding:'7px 10px',fontSize:12,fontWeight:cameraEffectsTab===key?700:500,whiteSpace:'nowrap',textShadow:'0 1px 2px #0009'}}>{t(label)}</button>)}</div>
-               {deepARBusy&&<div style={{fontSize:12}}>Cargando efecto DeepAR…</div>}
-               {deepARError&&<div role="alert" style={{fontSize:12,color:'#ffb3c9'}}>{deepARError}</div>}
+               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}><strong style={{fontSize:15}}>{t("✦ RIVYZA Efectos")}</strong><button type="button" aria-label={t("Cerrar efectos")} onClick={()=>setCameraEffectsOpen(false)} style={{color:'#fff',background:'rgba(0,0,0,.22)',border:'1px solid #ffffff55',borderRadius:20,fontSize:21,width:30,height:30}}>×</button></div>
+               <div style={{display:'flex',gap:5,overflowX:'auto',paddingBottom:5,marginBottom:8,WebkitOverflowScrolling:'touch'}}><button type="button" disabled={deepARBusy||recording||cameraSegmentSaving} onClick={clearAllCameraEffects} style={{flex:'0 0 auto',background:'rgba(233,47,156,.85)',border:'1px solid rgba(255,255,255,.4)',borderRadius:20,color:'#fff',padding:'7px 10px',fontSize:12,fontWeight:700,whiteSpace:'nowrap'}}>{t("Sin Efecto")}</button>{[['filters','Filtros'],['beauty','Belleza'],['face','Rostro'],['accessories','Accesorios'],['fun','Divertidos']].map(([key,label])=><button key={key} type="button" onClick={()=>setCameraEffectsTab(key)} style={{background:cameraEffectsTab===key?'rgba(233,47,156,.85)':'rgba(0,0,0,.22)',border:'1px solid rgba(255,255,255,.32)',borderRadius:20,color:'#fff',padding:'7px 10px',fontSize:12,fontWeight:cameraEffectsTab===key?700:500,whiteSpace:'nowrap',textShadow:'0 1px 2px #0009'}}>{t(label)}</button>)}</div>
+               {deepARBusy&&<div style={{fontSize:12}}>{t("Cargando efecto DeepAR…")}</div>}
+               {deepARError&&<div role="alert" style={{fontSize:12,color:'#ffb3c9'}}>{t(deepARError)}</div>}
                {cameraEffectsTab==='filters'&&<div style={{display:'flex',gap:6,overflowX:'auto',paddingBottom:3}}>{[['natural','Original'],['warm','Cálido'],['cool','Frío'],['vivid','Vivo'],['mono','B/N']].map(([key,label])=><button key={key} type="button" onClick={()=>setCameraTone(key)} style={{background:cameraTone===key?'rgba(233,47,156,.88)':'rgba(0,0,0,.24)',border:'1px solid rgba(255,255,255,.4)',borderRadius:12,color:'#fff',padding:'9px 11px',whiteSpace:'nowrap',fontWeight:cameraTone===key?700:500}}>{label}</button>)}</div>}
                {cameraEffectsTab==='filters'&&<div style={{display:'flex',gap:6,overflowX:'auto',paddingBottom:6}}>{DEEPAR_EFFECTS.filter(effect=>effect.category==='filters').map(effect=><button key={effect.id} type='button' disabled={deepARBusy||recording} onClick={()=>chooseDeepAREffect(effect)} style={{flex:'0 0 auto',borderRadius:12,padding:'10px 12px',background:deepAREffect===effect.id?'#e92f9c':'rgba(0,0,0,.4)',color:'white',border:'1px solid #ffffff66'}}>{appLanguage==="en"?(effect.labelEn||effect.label):effect.label} {deepAREffect===effect.id?'✓':''}</button>)}</div>}
-               {cameraEffectsTab==='filters'&&cameraTone!=='natural'&&<label style={{display:'block',marginTop:12,padding:'6px 8px',background:'rgba(0,0,0,.20)',borderRadius:10,fontSize:13}}>Intensidad del filtro: {cameraToneIntensity}%<input type="range" min="0" max="100" step="1" value={cameraToneIntensity} onChange={e=>setCameraToneIntensity(Number(e.target.value))} style={{display:'block',width:'100%',marginTop:7,accentColor:'#ed3b9f',touchAction:'auto'}} aria-label="Ajustar intensidad del filtro"/></label>}
+               {cameraEffectsTab==='filters'&&cameraTone!=='natural'&&<label style={{display:'block',marginTop:12,padding:'6px 8px',background:'rgba(0,0,0,.20)',borderRadius:10,fontSize:13}}>{t("Intensidad del filtro:")} {cameraToneIntensity}%<input type="range" min="0" max="100" step="1" value={cameraToneIntensity} onChange={e=>setCameraToneIntensity(Number(e.target.value))} style={{display:'block',width:'100%',marginTop:7,accentColor:'#ed3b9f',touchAction:'auto'}} aria-label={t("Ajustar intensidad del filtro")}/></label>}
                {cameraEffectsTab==='beauty'&&<div style={{display:'flex',gap:6,overflowX:'auto',paddingBottom:8}}>{DEEPAR_EFFECTS.filter(effect=>effect.category==='beauty').map(effect=><button key={effect.id} type="button" disabled={deepARBusy||recording} onClick={()=>chooseDeepAREffect(effect)} style={{flex:'0 0 auto',borderRadius:12,padding:'10px 12px',background:deepAREffect===effect.id?'#e92f9c':'rgba(0,0,0,.4)',color:'white',border:'1px solid #ffffff66'}}>{appLanguage==="en"?(effect.labelEn||effect.label):effect.label}</button>)}</div>}
                {cameraEffectsTab==='beauty'&&<div style={{background:'rgba(0,0,0,.16)',borderRadius:12,padding:'8px 10px'}}>
-                 <label style={{display:'block',fontSize:13}}>Iluminación: {cameraLight} <input style={{width:'100%',accentColor:'#ed3b9f'}} type="range" min="-30" max="30" value={cameraLight} onChange={e=>setCameraLight(Number(e.target.value))}/></label>
-                 <label style={{display:'block',fontSize:13,marginTop:7}}>Distorsión: {cameraSoft} <input style={{width:'100%',accentColor:'#ed3b9f'}} type="range" min="0" max="30" value={cameraSoft} onChange={e=>setCameraSoft(Number(e.target.value))}/></label>
+                 <label style={{display:'block',fontSize:13}}>{t("Iluminación:")} {cameraLight} <input style={{width:'100%',accentColor:'#ed3b9f'}} type="range" min="-30" max="30" value={cameraLight} onChange={e=>setCameraLight(Number(e.target.value))}/></label>
+                 <label style={{display:'block',fontSize:13,marginTop:7}}>{t("Distorsión:")} {cameraSoft} <input style={{width:'100%',accentColor:'#ed3b9f'}} type="range" min="0" max="30" value={cameraSoft} onChange={e=>setCameraSoft(Number(e.target.value))}/></label>
                  <small style={{fontSize:11,opacity:.95}}>{appLanguage==="en"?"These settings are saved for next time. Select a beauty effect above or adjust these controls.":"Estos ajustes se guardan para la próxima vez. Selecciona un efecto de belleza arriba o ajusta estos controles."}</small>
-                 <button type="button" onClick={()=>{setCameraLight(0);setCameraSoft(0)}} style={{display:'block',background:'rgba(0,0,0,.24)',border:'1px solid #ffffff66',borderRadius:10,color:'#fff',padding:'5px 10px',marginTop:6}}>Restablecer belleza</button>
+                 <button type="button" onClick={()=>{setCameraLight(0);setCameraSoft(0)}} style={{display:'block',background:'rgba(0,0,0,.24)',border:'1px solid #ffffff66',borderRadius:10,color:'#fff',padding:'5px 10px',marginTop:6}}>{t("Restablecer belleza")}</button>
                </div>}
                                              {cameraEffectsTab==='face'&&<div style={{display:'flex',gap:6,overflowX:'auto',paddingBottom:6}}>{DEEPAR_EFFECTS.filter(effect=>effect.category==='face').map(effect=><button key={effect.id} type="button" disabled={deepARBusy||recording} onClick={()=>chooseDeepAREffect(effect)} style={{flex:'0 0 auto',borderRadius:12,padding:'10px 12px',background:(/^ojos-[1-9]$/.test(effect.id)?eyesLayer===effect.id:deepAREffect===effect.id)?'#e92f9c':'rgba(0,0,0,.4)',color:'white',border:'1px solid #ffffff66'}}>{appLanguage==="en"?(effect.labelEn||effect.label):effect.label}</button>)}</div>}
                {cameraEffectsTab==='accessories'&&<div style={{display:'flex',gap:6,overflowX:'auto',paddingBottom:6}}>{DEEPAR_EFFECTS.filter(effect=>effect.category==='accessories').map(effect=><button key={effect.id} type="button" disabled={deepARBusy||recording} onClick={()=>chooseDeepAREffect(effect)} style={{flex:'0 0 auto',borderRadius:12,padding:'10px 12px',background:deepAREffect===effect.id?'#e92f9c':'rgba(0,0,0,.4)',color:'white',border:'1px solid #ffffff66'}}>{appLanguage==="en"?(effect.labelEn||effect.label):effect.label}</button>)}</div>}
@@ -3724,7 +3732,7 @@ async function applyPostCrop(){
                <button
                  className="camera-panel-handle"
                  type="button"
-                 aria-label={cameraPanelCollapsed?"Mostrar opciones":"Ocultar opciones"}
+                 aria-label={cameraPanelCollapsed?t("Mostrar opciones"):t("Ocultar opciones")}
                  onClick={()=>setCameraPanelCollapsed(v=>!v)}
                ><span></span></button>
                <div className="camera-mode-tabs">
@@ -3732,7 +3740,7 @@ async function applyPostCrop(){
                     className={cameraMode==="photo"?"active":""}
                     onClick={()=>chooseCameraMode("photo")}
                   >
-                    FOTO
+                    {t("FOTO")}
                   </button>
                   <button
                     className={cameraMode==="video" && recordLimit===10?"active":""}
@@ -3756,10 +3764,10 @@ async function applyPostCrop(){
 
                {cameraMode==="video"&&<div className="rivyza-record-status">
                  <span>{Math.floor(recordSeconds)}s / {recordLimit}s</span>
-                 {recording&&<span>{cameraExporting?"Uniendo segmentos…":recordPaused?(recordSeconds>=recordLimit?"Tiempo completo":"En pausa"):"Grabando…"}</span>}
+                 {recording&&<span>{cameraExporting?t("Uniendo segmentos…"):recordPaused?(recordSeconds>=recordLimit?t("Tiempo completo"):t("En pausa")):t("Grabando…")}</span>}
                </div>}
                <div className="camera-controls-row">
-                 {recording&&recordPaused?<button type="button" className="rivyza-delete-segment" onClick={deleteLastCameraSegment} disabled={cameraExporting} aria-label="Borrar último segmento"><X size={34} strokeWidth={4}/><small>{cameraSegmentSaving?"Borrando…":"Borrar"}</small></button>:<label className="gallery-button camera-profile-thumb" aria-label="Abrir galería">
+                 {recording&&recordPaused?<button type="button" className="rivyza-delete-segment" onClick={deleteLastCameraSegment} disabled={cameraExporting} aria-label={t("Borrar último segmento")}><X size={34} strokeWidth={4}/><small>{cameraSegmentSaving?t("Borrando…"):t("Borrar")}</small></button>:<label className="gallery-button camera-profile-thumb" aria-label={t("Abrir galería")}>
                    {avatarUrl ? <img src={avatarUrl} alt="" /> : <span>{(displayName||username||"R").charAt(0).toUpperCase()}</span>}
                    <small>{appLanguage==="en"?"Gallery":"Galería"}</small>
                    <input
@@ -3813,9 +3821,9 @@ async function applyPostCrop(){
                    </button>
                  )}
 
-                 {recording&&recordPaused?<button className="rivyza-finish-record" type="button" onClick={stopRecording} disabled={cameraExporting||cameraSegmentSaving} aria-label="Terminar grabación"><Check size={27}/><small>Terminar</small></button>:<button className="camera-effects-placeholder" type="button" onClick={()=>setCameraEffectsOpen(v=>!v)}>
+                 {recording&&recordPaused?<button className="rivyza-finish-record" type="button" onClick={stopRecording} disabled={cameraExporting||cameraSegmentSaving} aria-label={t("Terminar grabación")}><Check size={27}/><small>{t("Terminar")}</small></button>:<button className="camera-effects-placeholder" type="button" onClick={()=>setCameraEffectsOpen(v=>!v)}>
                    <span>✦</span>
-                   <small>Efectos</small>
+                   <small>{t("Efectos")}</small>
                  </button>}
                </div>
 
@@ -3891,8 +3899,8 @@ async function applyPostCrop(){
 
            <div className="rv-post-tools">
              {uploadType==="video"&&<button type="button" onClick={()=>{setVideoTrimOpen(v=>!v);}}><Crop size={21}/>{appLanguage==="en"?"Trim":"Recortar"}</button>}
-             {uploadType==="photo"&&<button type="button" onClick={()=>{setPostStickerId(null);setPostStickerClose(v=>v+1);setPhotoFilterOpen(false);setPostCrop({x:0,y:0});setPostZoom(1);setPostCropPixels(null);setPostCropAspect(9/16);setPostCropError("");setPostCropOpen(true);}}><Crop size={21}/>Ajustar</button>}
-             {uploadType==="photo"&&<button type="button" onClick={()=>{setPostStickerId(null);setPostStickerClose(v=>v+1);setPhotoFilterOpen(v=>!v);}}><SlidersHorizontal size={21}/>Filtros</button>}
+             {uploadType==="photo"&&<button type="button" onClick={()=>{setPostStickerId(null);setPostStickerClose(v=>v+1);setPhotoFilterOpen(false);setPostCrop({x:0,y:0});setPostZoom(1);setPostCropPixels(null);setPostCropAspect(9/16);setPostCropError("");setPostCropOpen(true);}}><Crop size={21}/>{t("Ajustar")}</button>}
+             {uploadType==="photo"&&<button type="button" onClick={()=>{setPostStickerId(null);setPostStickerClose(v=>v+1);setPhotoFilterOpen(v=>!v);}}><SlidersHorizontal size={21}/>{t("Filtros")}</button>}
              <button type="button" onClick={()=>{setPostStickerId(null);setPostStickerClose(v=>v+1);setPhotoFilterOpen(false);setMusicPanel("library");}}><Music2 size={21}/>{appLanguage==="en"?"Music":"Música"}</button>
              <button type="button" onClick={()=>{setPostStickerId(null);setPostStickerClose(v=>v+1);setPhotoFilterOpen(false);setMusicPanel("audio");}}><Mic size={21}/>Audio</button>
              <button type="button" onClick={()=>{setVideoTextId(null);setPhotoFilterOpen(false);setPostStickerId(null);setPostStickerOpen(v=>v+1);}}><span style={{fontSize:21,color:"#c19aff"}}>✧</span>Stickers</button>
@@ -3903,7 +3911,7 @@ async function applyPostCrop(){
                <MediaStickers supabase={supabase} items={postStickers} onChange={setPostStickers} positionOnly hideLauncher openSignal={postStickerOpen} closeSignal={postStickerClose} selectedId={postStickerId} onSelect={id=>{setPostStickerId(id);if(id){setVideoTextId(null);setPhotoFilterOpen(false);}}}/>
                {uploadType==="video"&&<div style={{position:"absolute",inset:0,zIndex:8,pointerEvents:"none",containerType:"inline-size"}}>{videoTexts.map(item=><div key={item.id} style={{position:"absolute",left:item.x+"%",top:item.y+"%",transform:`translate(-50%,-50%) rotate(${item.rotation}deg)`,fontSize:item.size+"cqw",fontWeight:700,color:item.color,whiteSpace:"pre",lineHeight:1,textShadow:"0 0 2px black, 1px 1px 2px black",pointerEvents:"auto",touchAction:"none",outline:videoTextId===item.id?"1px dashed white":"none"}} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setVideoTextId(item.id);setPostStickerId(null);const r=e.currentTarget.parentElement.getBoundingClientRect();textDrag.current={id:item.id,x:item.x,y:item.y,cx:e.clientX,cy:e.clientY,w:r.width,h:r.height};}} onPointerMove={e=>{const d=textDrag.current;if(d?.id!==item.id)return;setVideoTexts(v=>v.map(t=>t.id===item.id?{...t,x:Math.max(0,Math.min(100,d.x+(e.clientX-d.cx)/d.w*100)),y:Math.max(0,Math.min(100,d.y+(e.clientY-d.cy)/d.h*100))}:t));}} onPointerUp={()=>textDrag.current=null} onPointerCancel={()=>textDrag.current=null}>{item.text||"Aa"}</div>)}</div>}
                {uploadType==="photo"
-                 ? <img src={uploadPreview} alt="Vista previa" onLoad={e=>setPostPhotoRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight)} style={{filter:photoFilterCss,transition:"filter .15s"}}/>
+                 ? <img src={uploadPreview} alt={t("Vista previa")} onLoad={e=>setPostPhotoRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight)} style={{filter:photoFilterCss,transition:"filter .15s"}}/>
                  : <video ref={editorVideoRef} src={uploadPreview} controls playsInline preload="auto" style={{width:"100%"}}
                      onLoadedMetadata={e=>{const v=e.currentTarget,d=v.duration;if(v.videoWidth&&v.videoHeight)setVideoRatio(v.videoWidth/v.videoHeight);if(Number.isFinite(d)&&d>0){setEditorVideoDuration(d);/* iOS: seek to a decoded frame so the editor does not open black. */try{v.currentTime=Math.min(0.18,Math.max(0,d-0.05));}catch(_){}}}}
                      onPlaying={()=>{const v=editorVideoRef.current,a=editorMusicRef.current;if(!v)return;const mixed=musicSelected&&prepareEditorMix();if(!mixed)v.volume=musicSelected?originalVolume/100:1;if(musicSelected&&a){a.currentTime=Math.min(musicStart+v.currentTime,Math.max(0,musicDuration-0.2));if(!mixed)a.volume=musicVolume/100;a.play().catch(()=>{});}}}
@@ -3930,16 +3938,16 @@ async function applyPostCrop(){
              <button type="button" style={{pointerEvents:"auto",touchAction:"manipulation",padding:"10px 18px",background:"#7839b9",color:"white",border:0,borderRadius:10}} onClick={e=>{e.stopPropagation();const v=editorVideoRef.current;if(!v)return;setTrimPreviewError("");trimPreviewActive.current=false;musicPreviewRef.current=false;const request=++trimPreviewRequest.current;const start=Math.max(0,Math.min(videoTrimStart,v.duration-0.05));v.pause();const fail=err=>{if(request!==trimPreviewRequest.current||editorVideoRef.current!==v)return;trimPreviewActive.current=false;setTrimPreviewError((appLanguage==="en"?"Could not play clip: ":"No se pudo reproducir el fragmento: ")+err.message);};const play=()=>{if(request!==trimPreviewRequest.current||editorVideoRef.current!==v)return;trimPreviewActive.current=true;v.play()?.catch(fail);};try{v.currentTime=start;play();}catch(err){fail(err);}}}>{appLanguage==="en"?"Preview clip":"Ver fragmento"}</button>{trimPreviewError&&<div role="alert">{trimPreviewError}</div>}
            </div>}
            {postStickers.some(s=>s.id===postStickerId)&&<div className="rv-sticker-adjust">
-             <label>{appLanguage==="en"?"Size":"Tamaño"}<input aria-label="Tamaño del sticker" type="range" min="8" max="100" value={postStickers.find(s=>s.id===postStickerId).size} onChange={e=>setPostStickers(v=>v.map(s=>s.id===postStickerId?{...s,size:Number(e.target.value)}:s))}/></label>
-             <label>Girar<input aria-label="Rotación del sticker" type="range" min="-180" max="180" value={((postStickers.find(s=>s.id===postStickerId).rotation||0)%360+540)%360-180} onChange={e=>setPostStickers(v=>v.map(s=>s.id===postStickerId?{...s,rotation:Number(e.target.value)}:s))}/></label>
-             <button type="button" aria-label="Voltear sticker" onClick={()=>setPostStickers(v=>v.map(s=>s.id===postStickerId?{...s,flipX:!s.flipX}:s))}>⇆</button>
-             <button type="button" aria-label="Eliminar sticker" onClick={()=>{setPostStickers(v=>v.filter(s=>s.id!==postStickerId));setPostStickerId(null);}}><Trash2 size={19}/></button>
-             <button type="button" aria-label="Cerrar ajustes" onClick={()=>setPostStickerId(null)}><Check size={19}/></button>
+             <label>{appLanguage==="en"?"Size":"Tamaño"}<input aria-label={t("Tamaño del sticker")} type="range" min="8" max="100" value={postStickers.find(s=>s.id===postStickerId).size} onChange={e=>setPostStickers(v=>v.map(s=>s.id===postStickerId?{...s,size:Number(e.target.value)}:s))}/></label>
+             <label>{t("Girar")}<input aria-label={t("Rotación del sticker")} type="range" min="-180" max="180" value={((postStickers.find(s=>s.id===postStickerId).rotation||0)%360+540)%360-180} onChange={e=>setPostStickers(v=>v.map(s=>s.id===postStickerId?{...s,rotation:Number(e.target.value)}:s))}/></label>
+             <button type="button" aria-label={t("Voltear sticker")} onClick={()=>setPostStickers(v=>v.map(s=>s.id===postStickerId?{...s,flipX:!s.flipX}:s))}>⇆</button>
+             <button type="button" aria-label={t("Eliminar sticker")} onClick={()=>{setPostStickers(v=>v.filter(s=>s.id!==postStickerId));setPostStickerId(null);}}><Trash2 size={19}/></button>
+             <button type="button" aria-label={t("Cerrar ajustes")} onClick={()=>setPostStickerId(null)}><Check size={19}/></button>
            </div>}
            {uploadType==="photo"&&photoFilterOpen&&<div style={{position:"relative",flex:"0 0 auto",margin:"0 10px",background:"rgba(15,15,20,.94)",backdropFilter:"blur(14px)",borderRadius:16,padding:12,color:"white"}}>
              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10,fontWeight:700,fontSize:13}}><span>{appLanguage==="en"?"EF · Photo filters":"EF · Filtros de fotografía"}</span><button type="button" onClick={()=>setPhotoFilterOpen(false)} style={{color:"white",background:"transparent",border:0,fontSize:20}}>×</button></div>
              <div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:8}}>{photoFilterPresets.map(p=><button key={p.id} type="button" onClick={()=>{setPhotoFilter(p.id);setPhotoFilterError("");}} style={{flex:"0 0 auto",fontSize:12,color:"white",border:photoFilter===p.id?"2px solid #ff37ad":"1px solid #777",borderRadius:12,background:photoFilter===p.id?"#642453":"#292930",padding:"9px 12px"}}>{p.name}</button>)}</div>
-             {photoFilter!=="original"&&<label style={{display:"flex",alignItems:"center",gap:9,fontSize:12,marginTop:8}}>Intensidad <input aria-label="Intensidad del filtro" type="range" min="0" max="100" value={photoFilterStrength} onChange={e=>setPhotoFilterStrength(Number(e.target.value))} style={{flex:1}}/>{photoFilterStrength}%</label>}
+             {photoFilter!=="original"&&<label style={{display:"flex",alignItems:"center",gap:9,fontSize:12,marginTop:8}}>{t("Intensidad")} <input aria-label={t("Intensidad del filtro")} type="range" min="0" max="100" value={photoFilterStrength} onChange={e=>setPhotoFilterStrength(Number(e.target.value))} style={{flex:1}}/>{photoFilterStrength}%</label>}
              {photoFilterError&&<small style={{color:"#ff9999"}}>{photoFilterError}</small>}
            </div>}
            <div className="rv-post-fields">
@@ -3948,7 +3956,7 @@ async function applyPostCrop(){
              <textarea
                value={uploadCaption}
                onChange={(e)=>{setUploadCaption(e.target.value.slice(0,220));setMentionContext("caption");}}
-               placeholder="Escribe algo sobre tu publicación…"
+               placeholder={t("Escribe algo sobre tu publicación…")}
                rows={3}
              />
              <small>{uploadCaption.length}/220</small>
@@ -3959,7 +3967,7 @@ async function applyPostCrop(){
              <span>{t("Privacidad")}</span>
              <select value={uploadVisibility} onChange={(e)=>setUploadVisibility(e.target.value)}>
                <option value="public">{appLanguage==="en"?"Public":"Público"}</option>
-               <option value="followers">Solo seguidores</option>
+               <option value="followers">{t("Solo seguidores")}</option>
                <option value="private">{t("Solo yo")}</option>
              </select>
            </label>
@@ -3973,14 +3981,14 @@ async function applyPostCrop(){
                onClick={publishPost}
                disabled={!uploadFile || uploadingPost}
              >
-               {uploadingPost ? (publishStage||"Publicando…") : "Publicar"}
+               {uploadingPost ? (publishStage||t("Publicando…")) : t("Publicar")}
              </button>
            </div>
            </div>
            {postCropOpen && uploadType==="photo" && <div style={{position:"fixed",inset:0,zIndex:100000,background:"#080808",display:"flex",flexDirection:"column",color:"white"}}>
-             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"calc(12px + env(safe-area-inset-top)) 16px 12px"}}><button onClick={()=>setPostCropOpen(false)} style={{color:"white",background:"none",border:0,fontSize:18}}>Cancelar</button><strong>{appLanguage==="en"?"Adjust photo":"Ajustar fotografía"}</strong><button onClick={applyPostCrop} disabled={postCropBusy||!postCropPixels} style={{background:"#ec29a9",color:"white",border:0,borderRadius:16,padding:"9px 13px",fontWeight:700}}>{postCropBusy?"Guardando…":"Aplicar"}</button></div>
+             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"calc(12px + env(safe-area-inset-top)) 16px 12px"}}><button onClick={()=>setPostCropOpen(false)} style={{color:"white",background:"none",border:0,fontSize:18}}>{t("Cancelar")}</button><strong>{appLanguage==="en"?"Adjust photo":"Ajustar fotografía"}</strong><button onClick={applyPostCrop} disabled={postCropBusy||!postCropPixels} style={{background:"#ec29a9",color:"white",border:0,borderRadius:16,padding:"9px 13px",fontWeight:700}}>{postCropBusy?t("Guardando…"):t("Aplicar")}</button></div>
              <div style={{position:"relative",flex:1,minHeight:150,background:"#151515"}}><Cropper image={uploadPreview} crop={postCrop} zoom={postZoom} aspect={postCropAspect} onCropChange={setPostCrop} onZoomChange={setPostZoom} onCropComplete={(_,pixels)=>setPostCropPixels(pixels)} showGrid={true}/></div>
-             <div style={{padding:"15px 20px calc(24px + env(safe-area-inset-bottom))",display:"flex",flexDirection:"column",gap:14}}><div style={{display:"flex",gap:8,justifyContent:"center"}}>{[[9/16,"Pantalla 9:16"],[3/4,"Foto 3:4"],[1,"Cuadrada"]].map(([aspect,label])=><button key={label} onClick={()=>{setPostCropAspect(aspect);setPostCrop({x:0,y:0});setPostZoom(1);setPostCropPixels(null);}} style={{padding:"9px",borderRadius:12,border:postCropAspect===aspect?"2px solid #ec29a9":"1px solid #777",background:"#252525",color:"white"}}>{label}</button>)}</div><label style={{display:"flex",alignItems:"center",gap:12}}>Zoom <input type="range" min="1" max="3" step="0.01" value={postZoom} onChange={e=>setPostZoom(Number(e.target.value))} style={{flex:1}}/></label><small style={{textAlign:"center",color:"#bbb"}}>Arrastra para mover la imagen. Usa dos dedos para acercar o alejar.</small>{postCropError&&<p style={{color:"#ff8888"}}>{postCropError}</p>}</div>
+             <div style={{padding:"15px 20px calc(24px + env(safe-area-inset-bottom))",display:"flex",flexDirection:"column",gap:14}}><div style={{display:"flex",gap:8,justifyContent:"center"}}>{[[9/16,"Pantalla 9:16"],[3/4,"Foto 3:4"],[1,"Cuadrada"]].map(([aspect,label])=><button key={label} onClick={()=>{setPostCropAspect(aspect);setPostCrop({x:0,y:0});setPostZoom(1);setPostCropPixels(null);}} style={{padding:"9px",borderRadius:12,border:postCropAspect===aspect?"2px solid #ec29a9":"1px solid #777",background:"#252525",color:"white"}}>{label}</button>)}</div><label style={{display:"flex",alignItems:"center",gap:12}}>Zoom <input type="range" min="1" max="3" step="0.01" value={postZoom} onChange={e=>setPostZoom(Number(e.target.value))} style={{flex:1}}/></label><small style={{textAlign:"center",color:"#bbb"}}>{t("Arrastra para mover la imagen. Usa dos dedos para acercar o alejar.")}</small>{postCropError&&<p style={{color:"#ff8888"}}>{postCropError}</p>}</div>
            </div>}
            {musicPanel&&renderMusicSheet(false)}
 
@@ -4004,12 +4012,12 @@ async function applyPostCrop(){
     const clean=profile?.username||norm(username);
 
     if(!profile && clean.length<3){
-      setMessage("El @usuario debe tener por lo menos 3 caracteres.");
+      setMessage(t("El @usuario debe tener por lo menos 3 caracteres."));
       return;
     }
 
     if(!displayName.trim()){
-      setMessage("Escribe tu nombre para mostrar.");
+      setMessage(t("Escribe tu nombre para mostrar."));
       return;
     }
 
@@ -4044,8 +4052,8 @@ async function applyPostCrop(){
     if(error){
       console.error("RIVYZA profile save error:",error);
       setMessage(error.code==="23505"
-        ? "El @usuario ya está ocupado o hay una restricción de nombres en Supabase. " + (error.message||"")
-        : "No se pudo guardar el perfil: " + (error.message||"Error desconocido"));
+        ? t("El @usuario ya está ocupado o hay una restricción de nombres en Supabase. ") + (error.message||"")
+        : t("No se pudo guardar el perfil: ") + (error.message||t("Error desconocido")));
     }else{
       setProfile(data);
       setUsername(data.username||"");
@@ -4061,10 +4069,10 @@ async function applyPostCrop(){
     const f=e.target.files?.[0];
     if(!f)return;
     if(!["image/jpeg","image/png","image/webp"].includes(f.type)){
-      setMessage("Usa JPG, PNG o WEBP.");return;
+      setMessage(t("Usa JPG, PNG o WEBP."));return;
     }
     if(f.size>5*1024*1024){
-      setMessage("La foto no puede pesar más de 5 MB.");return;
+      setMessage(t("La foto no puede pesar más de 5 MB."));return;
     }
     const r=new FileReader();
     r.onload=()=>{setCropSrc(r.result);setCrop({x:0,y:0});setZoom(1);setCroppedPixels(null);setCropOpen(true);};
@@ -4101,10 +4109,10 @@ async function applyPostCrop(){
 
       setAvatarUrl(url);
       setCropOpen(false);
-      setMessage(profile?"Foto de perfil actualizada.":"Foto lista. Completa tus datos y pulsa Crear mi perfil.");
+      setMessage(profile?t("Foto de perfil actualizada."):t("Foto lista. Completa tus datos y pulsa Crear mi perfil."));
     }catch(e){
       console.error(e);
-      setMessage("No se pudo cambiar la foto.");
+      setMessage(t("No se pudo cambiar la foto."));
     }finally{
       setUploadingAvatar(false);
     }
@@ -4123,7 +4131,7 @@ async function applyPostCrop(){
     const {error}=await supabase.from("rivyza_mention_notifications").update({read_at:new Date().toISOString()}).eq("id",notice.id).eq("recipient_id",user.id);
     if(!error)setMentionNotices(old=>old.map(n=>n.id===notice.id?{...n,read_at:new Date().toISOString()}:n));
     const {data:post}=await supabase.from("posts").select("*").eq("id",notice.post_id).maybeSingle();
-    if(!post){setSocialError("La publicación mencionada ya no está disponible.");return;}
+    if(!post){setSocialError(t("La publicación mencionada ya no está disponible."));return;}
     setPostOpenedFromAlert(true);setProfileTab("posts");setView("publicProfile");await openPost(post);
     if(notice.source_type==="comment")openComments(post);
   }
@@ -4134,19 +4142,19 @@ async function applyPostCrop(){
   }
   async function unlockPrivate(){
     setPrivateError("");
-    if(!/^\d{4}$/.test(privatePin)){setPrivateError("Introduce cuatro números.");return;}
+    if(!/^\d{4}$/.test(privatePin)){setPrivateError(t("Introduce cuatro números."));return;}
     if(privateMode==="create"){
-      if(privatePin!==privateConfirm){setPrivateError("Los PIN no coinciden.");return;}
+      if(privatePin!==privateConfirm){setPrivateError(t("Los PIN no coinciden."));return;}
       const {error}=await supabase.rpc("rivyza_private_create_pin",{p_pin:privatePin});
       if(error){
-        if(/Ya tienes un PIN configurado/i.test(error.message||"")){setPrivateMode("unlock");setPrivateConfirm("");await loadPrivateStatus();setPrivateError("Ya tienes un PIN. Introduce tus cuatro números para entrar.");return;}
+        if(/Ya tienes un PIN configurado/i.test(error.message||"")){setPrivateMode("unlock");setPrivateConfirm("");await loadPrivateStatus();setPrivateError(t("Ya tienes un PIN. Introduce tus cuatro números para entrar."));return;}
         setPrivateError(error.message);return;
       }
       const {data:createdUnlock,error:createdUnlockError}=await supabase.rpc("rivyza_private_unlock",{p_pin:privatePin});
-      if(createdUnlockError||!createdUnlock?.ok){setPrivateError("PIN creado, pero no se pudo desbloquear. Inténtalo de nuevo.");setPrivateMode("unlock");return;}
+      if(createdUnlockError||!createdUnlock?.ok){setPrivateError(t("PIN creado, pero no se pudo desbloquear. Inténtalo de nuevo."));setPrivateMode("unlock");return;}
     }else{
       const {data,error}=await supabase.rpc("rivyza_private_unlock",{p_pin:privatePin});
-      if(error||!data?.ok){setPrivateError(data?.message||error?.message||"PIN incorrecto");await loadPrivateStatus();setPrivatePin("");return;}
+      if(error||!data?.ok){setPrivateError(data?.message||error?.message||t("PIN incorrecto"));await loadPrivateStatus();setPrivatePin("");return;}
     }
     setPrivatePin("");setPrivateConfirm("");setPrivateUnlocked(true);await loadPrivatePeers();setView("privateInbox");
   }
@@ -4159,7 +4167,7 @@ async function applyPostCrop(){
     await loadPrivateStatus();setView("privateGate");
   }
   async function togglePrivatePeer(peerId,makePrivate){
-    if(!window.confirm(makePrivate?"¿Mover toda esta conversación a Mensajes privados?":"¿Devolver esta conversación a Mensajes normales?"))return;
+    if(!window.confirm(makePrivate?t("¿Mover toda esta conversación a Mensajes privados?"):t("¿Devolver esta conversación a Mensajes normales?")))return;
     const {error}=await supabase.rpc("rivyza_private_set_peer",{p_peer_id:peerId,p_private:makePrivate});
     if(error){setSocialError(error.message);return;}
     setPrivatePeers(old=>makePrivate?[...new Set([...old,peerId])]:old.filter(id=>id!==peerId));
@@ -4175,7 +4183,7 @@ async function applyPostCrop(){
         supabase.from("rivyza_hidden_messages").select("message_id").eq("user_id",user.id),
         supabase.from("rivyza_cleared_conversations").select("peer_id,cleared_at").eq("user_id",user.id)
       ]);
-      if(notices.error || messages.error){setSocialError("Primero configura RIVYZA_SOCIAL_V1.sql en Supabase.");return;}
+      if(notices.error || messages.error){setSocialError(t("Primero configura RIVYZA_SOCIAL_V1.sql en Supabase."));return;}
       const ids=[...new Set([...(notices.data||[]).map(n=>n.actor_id),...(messages.data||[]).flatMap(m=>[m.sender_id,m.recipient_id])])];
       const {data:people}=ids.length?await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};
       const byId=Object.fromEntries((people||[]).map(x=>[x.id,x]));
@@ -4264,7 +4272,7 @@ async function applyPostCrop(){
   }
   async function startVoice(){
     if(voiceStage!=="idle" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder==="undefined"){
-      setSocialError("Este navegador no permite grabar audio. Usa Safari o Chrome actualizado con HTTPS.");return;
+      setSocialError(t("Este navegador no permite grabar audio. Usa Safari o Chrome actualizado con HTTPS."));return;
     }
     try{
       setSocialError("");
@@ -4287,9 +4295,9 @@ async function applyPostCrop(){
         stream.getTracks().forEach(track=>track.stop());voiceStreamRef.current=null;cleanupVoiceVisualizer();
         const blob=new Blob(voiceChunksRef.current,{type:recorder.mimeType||"audio/webm"});
         if(blob.size){setVoiceBlob(blob);setVoiceUrl(URL.createObjectURL(blob));setVoiceStage("preview");}
-        else {setVoiceStage("idle");setSocialError("No se grabó audio. Inténtalo nuevamente.");}
+        else {setVoiceStage("idle");setSocialError(t("No se grabó audio. Inténtalo nuevamente."));}
       };
-      recorder.onerror=()=>{setSocialError("Error al grabar el audio.");resetVoice();};
+      recorder.onerror=()=>{setSocialError(t("Error al grabar el audio."));resetVoice();};
       recorder.start(250);voiceStartedRef.current=Date.now();setVoiceSeconds(0);setVoiceStage("recording");
       voiceTimerRef.current=setInterval(()=>{
         const analyser=voiceAnalyserRef.current;
@@ -4305,7 +4313,7 @@ async function applyPostCrop(){
         setVoiceSeconds(elapsed);
         if(elapsed>=60)stopVoice();
       },250);
-    }catch(e){setSocialError("No se pudo usar el micrófono. Revisa los permisos del navegador.");}
+    }catch(e){setSocialError(t("No se pudo usar el micrófono. Revisa los permisos del navegador."));}
   }
   function stopVoice(){
     if(voiceStoppingRef.current)return;
@@ -4330,7 +4338,7 @@ async function applyPostCrop(){
       const {error:insertError}=await supabase.from("rivyza_messages").insert({sender_id:user.id,recipient_id:socialPeer.id,body:"",audio_path:path,audio_duration:Math.min(60,voiceSeconds)});
       if(insertError){await supabase.storage.from("rivyza-voice").remove([path]);throw insertError;}
       resetVoice();await loadSocial();
-    }catch(e){setSocialError("No se pudo enviar el audio: "+(e?.message||"Error desconocido"));}
+    }catch(e){setSocialError(t("No se pudo enviar el audio: ")+(e?.message||t("Error desconocido")));}
     finally{setVoiceSending(false);}
   }
   async function playVoice(message){
@@ -4348,13 +4356,13 @@ async function applyPostCrop(){
       const audio=new Audio(url);voiceAudioRef.current=audio;
       audio.ontimeupdate=()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)setVoiceProgress(old=>({...old,[message.id]:Math.min(1,audio.currentTime/audio.duration)}));};
       audio.onended=()=>{setVoiceProgress(old=>({...old,[message.id]:0}));setVoicePlayingId(null);voiceAudioRef.current=null;};
-      audio.onerror=()=>{setVoicePlayingId(null);setSocialError("No se pudo reproducir el audio.");};
+      audio.onerror=()=>{setVoicePlayingId(null);setSocialError(t("No se pudo reproducir el audio."));};
       await audio.play();setVoicePlayingId(message.id);
       if(message.recipient_id===user.id && !message.audio_listened_at){
         const {error}=await supabase.rpc("rivyza_mark_voice_listened",{p_message_id:message.id});
         if(!error)setSocialMessages(old=>old.map(m=>m.id===message.id?{...m,audio_listened_at:new Date().toISOString()}:m));
       }
-    }catch(e){setVoicePlayingId(null);setSocialError("No se pudo abrir el audio: "+(e?.message||"Error"));}
+    }catch(e){setVoicePlayingId(null);setSocialError(t("No se pudo abrir el audio: ")+(e?.message||"Error"));}
   }
   async function seekVoice(message,fraction){
     const value=Math.max(0,Math.min(1,fraction));
@@ -4429,7 +4437,7 @@ async function applyPostCrop(){
     if(!socialPeer?.id || (!body && !sharedPostId) || socialBusy)return;
     setSocialBusy(true);
     const {error}=await supabase.from("rivyza_messages").insert({sender_id:user.id,recipient_id:socialPeer.id,body:body||(sharedPostId?"Te compartió una publicación":""),shared_post_id:sharedPostId});
-    if(error)setSocialError("No se pudo enviar el mensaje: "+error.message);
+    if(error)setSocialError(t("No se pudo enviar el mensaje: ")+error.message);
     else{setSocialDraft("");await loadSocial();}
     setSocialBusy(false);
   }
@@ -4437,7 +4445,7 @@ async function applyPostCrop(){
     if(!postId||!supabase)return;
     setSocialError("");
     const {data,error}=await supabase.from("posts").select("*").eq("id",postId).maybeSingle();
-    if(error||!data){setSocialError("La publicación no está disponible o no tienes permiso para verla.");return;}
+    if(error||!data){setSocialError(t("La publicación no está disponible o no tienes permiso para verla."));return;}
     setProfileReturnToChat(true);
     setView("publicProfile");
     await openPost(data);
@@ -4446,7 +4454,7 @@ async function applyPostCrop(){
     if(!notice?.post_id || !supabase)return;
     setSocialError("");
     const {data:post,error}=await supabase.from("posts").select("*").eq("id",notice.post_id).maybeSingle();
-    if(error || !post){setSocialError("Esta publicación ya no está disponible.");return;}
+    if(error || !post){setSocialError(t("Esta publicación ya no está disponible."));return;}
     // Las notificaciones de likes y comentarios pertenecen al dueño de la publicación.
     // Usamos su vista de perfil, que ya tiene el visor y el panel de comentarios.
     await markSocialRead([notice.id]);
@@ -4471,7 +4479,7 @@ async function applyPostCrop(){
     if(!supabase||!user?.id){setMessagePrivacy("everyone");return;}
     let active=true;
     supabase.from("rivyza_message_preferences").select("who_can_message").eq("user_id",user.id).maybeSingle()
-      .then(({data,error})=>{if(!active)return;if(error){setMessagePrivacyError("Configura primero el SQL de privacidad en Supabase.");return;}setMessagePrivacy(data?.who_can_message||"everyone");});
+      .then(({data,error})=>{if(!active)return;if(error){setMessagePrivacyError(t("Configura primero el SQL de privacidad en Supabase."));return;}setMessagePrivacy(data?.who_can_message||"everyone");});
     return ()=>{active=false;};
   },[supabase,user?.id]);
   async function saveMessagePrivacy(value){
@@ -4479,14 +4487,14 @@ async function applyPostCrop(){
     const previous=messagePrivacy;
     setMessagePrivacy(value);setMessagePrivacyBusy(true);setMessagePrivacyError("");
     const {error}=await supabase.from("rivyza_message_preferences").upsert({user_id:user.id,who_can_message:value,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-    if(error){setMessagePrivacy(previous);setMessagePrivacyError("No se pudo guardar. Ejecuta el archivo SQL en Supabase antes de usar esta opción.");}
+    if(error){setMessagePrivacy(previous);setMessagePrivacyError(t("No se pudo guardar. Ejecuta el archivo SQL en Supabase antes de usar esta opción."));}
     setMessagePrivacyBusy(false);
   }
   useEffect(()=>{
     if(!supabase||!user?.id){setCommentPrivacy("everyone");return;}
     let active=true;
     supabase.from("rivyza_comment_preferences").select("who_can_comment").eq("user_id",user.id).maybeSingle()
-      .then(({data,error})=>{if(!active)return;if(error){setCommentPrivacyError("Configura primero el SQL de comentarios en Supabase.");return;}setCommentPrivacy(data?.who_can_comment||"everyone");});
+      .then(({data,error})=>{if(!active)return;if(error){setCommentPrivacyError(t("Configura primero el SQL de comentarios en Supabase."));return;}setCommentPrivacy(data?.who_can_comment||"everyone");});
     return ()=>{active=false;};
   },[supabase,user?.id]);
   async function saveCommentPrivacy(value){
@@ -4494,7 +4502,7 @@ async function applyPostCrop(){
     const previous=commentPrivacy;
     setCommentPrivacy(value);setCommentPrivacyBusy(true);setCommentPrivacyError("");
     const {error}=await supabase.from("rivyza_comment_preferences").upsert({user_id:user.id,who_can_comment:value,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-    if(error){setCommentPrivacy(previous);setCommentPrivacyError("No se pudo guardar. Ejecuta el SQL de comentarios en Supabase.");}
+    if(error){setCommentPrivacy(previous);setCommentPrivacyError(t("No se pudo guardar. Ejecuta el SQL de comentarios en Supabase."));}
     setCommentPrivacyBusy(false);
   }
   useEffect(()=>{
@@ -4502,7 +4510,7 @@ async function applyPostCrop(){
     let active=true;
     supabase.from("rivyza_likes_preferences").select("who_can_see_likes").eq("user_id",user.id).maybeSingle().then(({data,error})=>{
       if(!active)return;
-      if(error){setLikesPrivacyError("Ejecuta primero el SQL de privacidad de Me gusta.");return;}
+      if(error){setLikesPrivacyError(t("Ejecuta primero el SQL de privacidad de Me gusta."));return;}
       setLikesPrivacy(data?.who_can_see_likes||"only_me");
     });
     return ()=>{active=false;};
@@ -4519,7 +4527,7 @@ async function applyPostCrop(){
     if(!supabase||!owner)return;
     supabase.from("rivyza_favorite_preferences").select("visibility").eq("user_id",owner).maybeSingle().then(({data,error})=>{
       if(!active)return;
-      if(error){setFavoritesPrivacyError("No se pudo cargar la privacidad de favoritos.");return;}
+      if(error){setFavoritesPrivacyError(t("No se pudo cargar la privacidad de favoritos."));return;}
       setFavoritesPrivacy({owner,value:data?.visibility||"only_me",ready:true});
     });
     return()=>{active=false;};
@@ -4532,7 +4540,7 @@ async function applyPostCrop(){
       const {error}=await supabase.from("rivyza_favorite_preferences").upsert({user_id:owner,visibility:value,updated_at:new Date().toISOString()},{onConflict:"user_id"});
       if(error)throw error;
       if(favoriteOwner.current===owner)setFavoritesPrivacy({owner,value,ready:true});
-    }catch(e){if(favoriteOwner.current===owner)setFavoritesPrivacyError("No se pudo guardar la privacidad de favoritos.");}
+    }catch(e){if(favoriteOwner.current===owner)setFavoritesPrivacyError(t("No se pudo guardar la privacidad de favoritos."));}
     finally{setFavoritesPrivacyBusy(false);}
   }
   useEffect(()=>{
@@ -4571,7 +4579,7 @@ async function applyPostCrop(){
     const previous=likesPrivacy;
     setLikesPrivacy(value);setLikesPrivacyBusy(true);setLikesPrivacyError("");
     const {error}=await supabase.from("rivyza_likes_preferences").upsert({user_id:user.id,who_can_see_likes:value,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-    if(error){setLikesPrivacy(previous);setLikesPrivacyError("No se pudo guardar. Ejecuta el SQL de esta versión en Supabase.");}
+    if(error){setLikesPrivacy(previous);setLikesPrivacyError(t("No se pudo guardar. Ejecuta el SQL de esta versión en Supabase."));}
     setLikesPrivacyBusy(false);
   }
   useEffect(()=>{
@@ -4633,7 +4641,7 @@ async function applyPostCrop(){
     <button onClick={()=>setView("publicProfile")}><User/><span>{t("Perfil")}</span></button>
   </nav>;}
   useCallBridge(supabase,user?.id,appLanguage,view);
-  if(loading)return <div className="center">Cargando RIVYZA…</div>;
+  if(loading)return <div className="center">{t("Cargando RIVYZA…")}</div>;
 
   if(recovering)return <main className="auth-shell"><section className="auth-card"><h1>RIVYZA</h1>{renderEmailAuth()}</section></main>;
   if(!user){
@@ -4641,11 +4649,11 @@ async function applyPostCrop(){
       <section className="auth-card">
         <div className="logo-mark">R</div>
         <h1>RIVYZA</h1>
-        <p className="tagline">Vive. Conecta. Transmite.</p>
+        <p className="tagline">{t("Vive. Conecta. Transmite.")}</p>
         {sessionNotice&&<p role="alert" style={{color:"#ffb4b4",padding:10}}>{sessionNotice} <button type="button" onClick={()=>setSessionNotice("")}>OK</button></p>}
         <button className="google-btn" onClick={signInWithGoogle}>{t("Continuar con Google")}</button>
         {renderEmailAuth()}
-        <div className="rivyza-phone-auth"><h3>{appLanguage==="en"?"Continue with phone":"Continuar con teléfono"}</h3><select value={phoneCountry} onChange={e=>setPhoneCountry(e.target.value)}>{countryOptions.map(c=><option key={c.code} value={c.code}>{c.flag} {c.name} {dialingCodes[c.code]?"(+"+dialingCodes[c.code]+")":""}</option>)}</select>{phoneStage==="number"?<><input type="tel" inputMode="tel" placeholder="Número de teléfono" value={phoneNumber} onChange={e=>setPhoneNumber(e.target.value)}/><button disabled={phoneBusy} onClick={requestPhoneOtp}>{appLanguage==="en"?"Send SMS code":"Enviar código SMS"}</button></>:<><input inputMode="numeric" placeholder="Código de verificación" value={phoneOtp} onChange={e=>setPhoneOtp(e.target.value)}/><button disabled={phoneBusy} onClick={verifyPhoneOtp}>Verificar y continuar</button><button onClick={()=>setPhoneStage("number")}>{appLanguage==="en"?"Change number":"Cambiar número"}</button></>}{phoneError&&<p role="alert">{phoneError}</p>}<small>{appLanguage==="en"?"Available in countries enabled for SMS in Supabase/Twilio.":"Disponible en países habilitados para SMS en Supabase/Twilio."}</small></div>
+        <div className="rivyza-phone-auth"><h3>{appLanguage==="en"?"Continue with phone":"Continuar con teléfono"}</h3><select value={phoneCountry} onChange={e=>setPhoneCountry(e.target.value)}>{countryOptions.map(c=><option key={c.code} value={c.code}>{c.flag} {c.name} {dialingCodes[c.code]?"(+"+dialingCodes[c.code]+")":""}</option>)}</select>{phoneStage==="number"?<><input type="tel" inputMode="tel" placeholder={t("Número de teléfono")} value={phoneNumber} onChange={e=>setPhoneNumber(e.target.value)}/><button disabled={phoneBusy} onClick={requestPhoneOtp}>{appLanguage==="en"?"Send SMS code":"Enviar código SMS"}</button></>:<><input inputMode="numeric" placeholder={t("Código de verificación")} value={phoneOtp} onChange={e=>setPhoneOtp(e.target.value)}/><button disabled={phoneBusy} onClick={verifyPhoneOtp}>{t("Verificar y continuar")}</button><button onClick={()=>setPhoneStage("number")}>{appLanguage==="en"?"Change number":"Cambiar número"}</button></>}{phoneError&&<p role="alert">{t(phoneError)}</p>}<small>{appLanguage==="en"?"Available in countries enabled for SMS in Supabase/Twilio.":"Disponible en países habilitados para SMS en Supabase/Twilio."}</small></div>
       </section>
     </main>;
   }
@@ -4674,11 +4682,11 @@ async function applyPostCrop(){
     async function openActivityNotice(n){
       if(n.kind==="like"||n.kind==="comment"||n.kind==="favorite"){await openNotificationPost(n);return;}
       await markSocialRead([n.id]);
-      if(n.actor){openUserProfile(n.actor);}else setSocialError("Este perfil no está disponible.");
+      if(n.actor){openUserProfile(n.actor);}else setSocialError(t("Este perfil no está disponible."));
     }
     const thread=socialMessages.filter(m=>!hiddenMessageIds.includes(m.id) && socialPeer && (!conversationCutoffs[socialPeer.id] || new Date(m.created_at)>new Date(conversationCutoffs[socialPeer.id])) && (m.sender_id===socialPeer.id&&m.recipient_id===user.id || m.recipient_id===socialPeer.id&&m.sender_id===user.id)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
     return <main className="social-screen">
-      <header className="social-top" style={view==="messages"?{display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}:undefined}><button style={view==="alerts"?{visibility:"hidden",pointerEvents:"none"}:undefined} disabled={view==="alerts"} aria-hidden={view==="alerts"?true:undefined} onClick={()=>setView(view==="messages"?socialChatReturnView:view==="activity"||view==="officialNotices"?"alerts":view==="inbox"?socialInboxReturnView:view==="privateInbox"||view==="privateGate"?"alerts":"publicProfile")}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button><h2 style={view==="messages"?{flex:"1 1 0",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",textAlign:"left",margin:0}:undefined}>{view==="alerts"?(appLanguage==="en"?"Alerts":"Alertas"):view==="activity"?(appLanguage==="en"?"Activity & followers":"Actividad y seguidores"):view==="officialNotices"?(appLanguage==="en"?"RIVYZA notifications":"Notificaciones de RIVYZA"):view==="inbox"?(appLanguage==="en"?"Messages":"Mensajes"):view==="privateInbox"||view==="privateGate"?(appLanguage==="en"?"Private messages":"Mensajes privados"):view==="messages"?(socialPeer?.display_name||socialPeer?.username||"Chat"):t("Configuración y privacidad")}</h2>{view==="messages"&&socialPeer?.id&&<CallButtons peer={socialPeer}/>}{view==="alerts"||view==="inbox"?<button type="button" onClick={()=>setStoryCreateSignal(v=>v+1)} aria-label={appLanguage==="en"?"Create story":"Crear historia"}><Plus size={24}/></button>:<button onClick={()=>openSocialInbox(view)} aria-label={(appLanguage==="en"?"Messages":"Mensajes")}><MessageCircle size={22}/></button>}</header>
+      <header className="social-top" style={view==="messages"?{display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}:undefined}><button style={view==="alerts"?{visibility:"hidden",pointerEvents:"none"}:undefined} disabled={view==="alerts"} aria-hidden={view==="alerts"?true:undefined} onClick={()=>setView(view==="messages"?socialChatReturnView:view==="activity"||view==="officialNotices"?"alerts":view==="inbox"?socialInboxReturnView:view==="privateInbox"||view==="privateGate"?"alerts":"publicProfile")}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button><h2 style={view==="messages"?{flex:"1 1 0",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",textAlign:"left",margin:0}:undefined}>{view==="alerts"?(appLanguage==="en"?"Alerts":"Alertas"):view==="activity"?(appLanguage==="en"?"Activity & followers":"Actividad y seguidores"):view==="officialNotices"?(appLanguage==="en"?"RIVYZA notifications":"Notificaciones de RIVYZA"):view==="inbox"?(appLanguage==="en"?"Messages":"Mensajes"):view==="privateInbox"||view==="privateGate"?(appLanguage==="en"?"Private messages":"Mensajes privados"):view==="messages"?(socialPeer?.display_name||socialPeer?.username||"Chat"):t("Configuración y privacidad")}</h2>{view==="messages"&&socialPeer?.id&&<CallButtons peer={socialPeer} lang={appLanguage}/>}{view==="alerts"||view==="inbox"?<button type="button" onClick={()=>setStoryCreateSignal(v=>v+1)} aria-label={appLanguage==="en"?"Create story":"Crear historia"}><Plus size={24}/></button>:<button onClick={()=>openSocialInbox(view)} aria-label={(appLanguage==="en"?"Messages":"Mensajes")}><MessageCircle size={22}/></button>}</header>
       {socialError&&<p className="social-error">{socialError}</p>}
       {(view==="alerts"||view==="inbox")&&<RivyzaStories key={view} supabase={supabase} user={user} profile={profile} language={appLanguage} onOpenProfile={openUserProfile} createSignal={storyCreateSignal} sharedFile={sharedStoryFile} onSharedFileConsumed={()=>setSharedStoryFile(null)}/>}
       {view==="alerts"&&<div className="social-list rivyza-alerts-organized">
@@ -4705,63 +4713,63 @@ async function applyPostCrop(){
         {recentConversations.length===0?<p className="social-empty">{(appLanguage==="en"?"You have no regular messages yet.":"Todavía no tienes mensajes normales.")}</p>:recentConversations.map(({peer,last})=><div key={"alert-message-"+peer.id} className={"rivyza-conversation-swipe"+(swipedConversationId===peer.id?" is-open":"")+(privateSwipeId===peer.id?" is-private-open":"")} {...conversationSwipeProps(peer.id)}><button type="button" className="rivyza-conversation-delete" onClick={()=>clearSocialConversation(peer.id)}>{t("Eliminar")}</button><button type="button" className="rivyza-conversation-make-private" onClick={()=>togglePrivatePeer(peer.id,true)}>{(appLanguage==="en"?"Private 🔒":"Privado 🔒")}</button><button type="button" className={"rivyza-alerts-message-row"+(unreadBySender.has(peer.id)?" is-unread":"")} onClick={()=>{if(swipedConversationId===peer.id||privateSwipeId===peer.id){setSwipedConversationId(null);setPrivateSwipeId(null);return;}openSocialPeer(peer);}}>
           <span className="rivyza-alerts-message-avatar">{peer.avatar_url?<img src={peer.avatar_url} alt="" loading="lazy" decoding="async"/>:<User size={22}/>}</span>
           <span className="rivyza-alerts-message-info"><strong>{peer.display_name||peer.username||(appLanguage==="en"?"User":"Usuario")}</strong><small>{last.audio_path?(appLanguage==="en"?"🎤 Voice message":"🎤 Mensaje de voz"):last.body?<span translate="no" className="notranslate">{last.body}</span>:(appLanguage==="en"?"Message":"Mensaje")}</small></span>
-          {unreadBySender.has(peer.id)?<b className="rivyza-message-count">{Math.min(unreadBySender.get(peer.id),99)}{unreadBySender.get(peer.id)>99?"+":""}</b>:<span className="rivyza-alerts-message-time">{formatPostDateTime(last.created_at)}</span>}
+          {unreadBySender.has(peer.id)?<b className="rivyza-message-count">{Math.min(unreadBySender.get(peer.id),99)}{unreadBySender.get(peer.id)>99?"+":""}</b>:<span className="rivyza-alerts-message-time">{formatPostDateTime(last.created_at,appLanguage)}</span>}
         </button></div>)}
       </div>}
       {view==="privateGate"&&<section className="rivyza-private-gate">
-        <Lock size={36}/><h3>{privateMode==="create"?"Crear PIN privado":"Introduce tu PIN"}</h3>
+        <Lock size={36}/><h3>{privateMode==="create"?t("Crear PIN privado"):t("Introduce tu PIN")}</h3>
         <p>{appLanguage==="en"?"Protect your conversations with four digits.":"Protege tus conversaciones con cuatro números."}</p>
-        {privateStatus.locked_until&&new Date(privateStatus.locked_until)>new Date()&&<p className="social-error">Acceso bloqueado hasta {new Date(privateStatus.locked_until).toLocaleString()}.</p>}
-        <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder="PIN de 4 números" value={privatePin} onChange={e=>setPrivatePin(e.target.value.replace(/\D/g,"").slice(0,4))}/>
-        {privateMode==="create"&&<input type="password" inputMode="numeric" maxLength={4} placeholder="Confirma el PIN" value={privateConfirm} onChange={e=>setPrivateConfirm(e.target.value.replace(/\D/g,"").slice(0,4))}/>}
-        {privateError&&<p className="social-error">{privateError}</p>}
-        <button type="button" disabled={privatePin.length!==4||(privateMode==="create"&&privateConfirm.length!==4)||(privateStatus.locked_until&&new Date(privateStatus.locked_until)>new Date())} onClick={unlockPrivate}> {privateMode==="create"?"Crear y entrar":"Desbloquear"}</button>
+        {privateStatus.locked_until&&new Date(privateStatus.locked_until)>new Date()&&<p className="social-error">{t("Acceso bloqueado hasta")} {new Date(privateStatus.locked_until).toLocaleString()}.</p>}
+        <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder={t("PIN de 4 números")} value={privatePin} onChange={e=>setPrivatePin(e.target.value.replace(/\D/g,"").slice(0,4))}/>
+        {privateMode==="create"&&<input type="password" inputMode="numeric" maxLength={4} placeholder={t("Confirma el PIN")} value={privateConfirm} onChange={e=>setPrivateConfirm(e.target.value.replace(/\D/g,"").slice(0,4))}/>}
+        {privateError&&<p className="social-error">{t(privateError)}</p>}
+        <button type="button" disabled={privatePin.length!==4||(privateMode==="create"&&privateConfirm.length!==4)||(privateStatus.locked_until&&new Date(privateStatus.locked_until)>new Date())} onClick={unlockPrivate}> {privateMode==="create"?t("Crear y entrar"):t("Desbloquear")}</button>
         <p className="rivyza-private-hint">{appLanguage==="en"?"Forgot your PIN? Request verified recovery from RIVYZA support. Never share your password or PIN.":"¿Olvidaste tu PIN? Por ahora solicita recuperación verificada al soporte de RIVYZA. No compartas tu contraseña ni tu PIN."}</p>
       </section>}
       {view==="privateInbox"&&privateUnlocked&&<div className="social-list">
         {privateConversations.map(({peer,last})=><div className="rivyza-conversation-swipe" key={peer.id}>
-          <button className="social-item" onClick={()=>openSocialPeer(peer)}><span className="social-icon"><Lock size={19}/></span><span><strong>{peer.display_name||peer.username||"Usuario"}</strong><small>{last.audio_path?"🎤 Mensaje de voz":<span translate="no" className="notranslate">{last.body}</span>}</small></span>{unreadBySender.has(peer.id)&&<b className="rivyza-message-count">{unreadBySender.get(peer.id)>99?"99+":unreadBySender.get(peer.id)}</b>}</button>
-          <button type="button" className="rivyza-private-restore" onClick={()=>togglePrivatePeer(peer.id,false)}>Devolver a normales</button>
+          <button className="social-item" onClick={()=>openSocialPeer(peer)}><span className="social-icon"><Lock size={19}/></span><span><strong>{peer.display_name||peer.username||t("Usuario")}</strong><small>{last.audio_path?t("🎤 Mensaje de voz"):<span translate="no" className="notranslate">{last.body}</span>}</small></span>{unreadBySender.has(peer.id)&&<b className="rivyza-message-count">{unreadBySender.get(peer.id)>99?"99+":unreadBySender.get(peer.id)}</b>}</button>
+          <button type="button" className="rivyza-private-restore" onClick={()=>togglePrivatePeer(peer.id,false)}>{t("Devolver a normales")}</button>
         </div>)}
         {!privateConversations.length&&<p className="social-empty">{appLanguage==="en"?"You have no private conversations yet.":"Todavía no tienes conversaciones privadas."}</p>}
       </div>}
       {view==="officialNotices"&&<div className="social-list rivyza-activity-list">
-        {adminNotice.length===0&&(!welcomeNotice||welcomeNotice.hidden_at)&&<p className="social-empty">No tienes notificaciones oficiales de RIVYZA.</p>}
+        {adminNotice.length===0&&(!welcomeNotice||welcomeNotice.hidden_at)&&<p className="social-empty">{t("No tienes notificaciones oficiales de RIVYZA.")}</p>}
         {welcomeNotice&&!welcomeNotice.hidden_at&&<div className="rivyza-official-row">
           <div className={"rivyza-activity-notice"+(!welcomeNotice.read_at?" is-unread":"")}>
             <span className="rivyza-welcome-logo">R</span>
             <span className="rivyza-notice-copy"><strong>RIVYZA <ShieldCheck size={16} color="#168cff"/> · {appLanguage==="en"?"Official account":"Cuenta oficial"}</strong>
               <strong>{appLanguage==="en"?"Welcome to the RIVYZA family! 🎉":"¡Bienvenido a la familia RIVYZA! 🎉"}</strong>
-              <span className="rivyza-welcome-body">{appLanguage==="en"?`Hello, ${profile?.display_name||profile?.username||"friend"}.\n\nThank you for joining our community. Connect with friends, share your best moments, discover new talent and enjoy live streams.\n\nBe yourself, create and share unforgettable experiences. Your story begins today!\n\nRIVYZA — A new era of connection.\nThe RIVYZA team. 💙💜🩷`:`Hola, ${profile?.display_name||profile?.username||"amigo"}.\n\nGracias por formar parte de esta nueva comunidad. Aquí podrás conectar con amigos, compartir tus mejores momentos, descubrir nuevos talentos y disfrutar de transmisiones en vivo.\n\nQueremos que seas tú mismo, que disfrutes, crees y compartas experiencias inolvidables.\n\nTu historia comienza hoy. ¡Nos alegra tenerte aquí!\n\nRIVYZA — Una nueva era de conexión.\nCon cariño, el equipo de RIVYZA. 💙💜🩷`}</span><small>{formatPostDateTime(welcomeNotice.created_at)}</small></span>
+              <span className="rivyza-welcome-body">{appLanguage==="en"?`Hello, ${profile?.display_name||profile?.username||"friend"}.\n\nThank you for joining our community. Connect with friends, share your best moments, discover new talent and enjoy live streams.\n\nBe yourself, create and share unforgettable experiences. Your story begins today!\n\nRIVYZA — A new era of connection.\nThe RIVYZA team. 💙💜🩷`:`Hola, ${profile?.display_name||profile?.username||"amigo"}.\n\nGracias por formar parte de esta nueva comunidad. Aquí podrás conectar con amigos, compartir tus mejores momentos, descubrir nuevos talentos y disfrutar de transmisiones en vivo.\n\nQueremos que seas tú mismo, que disfrutes, crees y compartas experiencias inolvidables.\n\nTu historia comienza hoy. ¡Nos alegra tenerte aquí!\n\nRIVYZA — Una nueva era de conexión.\nCon cariño, el equipo de RIVYZA. 💙💜🩷`}</span><small>{formatPostDateTime(welcomeNotice.created_at,appLanguage)}</small></span>
           </div><div className="rivyza-official-actions">{!welcomeNotice.read_at&&<button onClick={()=>updateWelcomeNotice()}>{appLanguage==="en"?"Mark as read":"Marcar como leído"}</button>}<button onClick={()=>{if(window.confirm(appLanguage==="en"?"Delete this notice?":"¿Eliminar este aviso?"))updateWelcomeNotice(true);}}>{t("Eliminar")}</button></div>
         </div>}
         {[...adminNotice].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(n=><div key={"official-"+n.id} className="rivyza-official-row">
           <div className={"rivyza-activity-notice"+(!n.read_at?" is-unread":"")}>
             <span className="rivyza-notice-avatar">🛡️</span>
-            <span className="rivyza-notice-copy"><strong>{n.read_at?"RIVYZA · Aviso oficial":"🔴 RIVYZA · Nuevo aviso"}</strong><span>{n.body}</span><small>{formatPostDateTime(n.created_at)}</small></span>
+            <span className="rivyza-notice-copy"><strong>{n.read_at?t("RIVYZA · Aviso oficial"):t("🔴 RIVYZA · Nuevo aviso")}</strong><span>{n.body}</span><small>{formatPostDateTime(n.created_at,appLanguage)}</small></span>
           </div>
           <div className="rivyza-official-actions">
             {!n.read_at&&<button type="button" onClick={()=>readOfficialNotice(n.id)}>{appLanguage==="en"?"Mark as read":"Marcar como leído"}</button>}
-            {n.strike_id&&<button type="button" onClick={()=>{readOfficialNotice(n.id);setSettingsSheet("Estado de cuenta");setView("settings");}}>Ver estado de cuenta</button>}
-            <button type="button" onClick={()=>hideModerationNotice(n.id)}>Eliminar</button>
+            {n.strike_id&&<button type="button" onClick={()=>{readOfficialNotice(n.id);setSettingsSheet("Estado de cuenta");setView("settings");}}>{t("Ver estado de cuenta")}</button>}
+            <button type="button" onClick={()=>hideModerationNotice(n.id)}>{t("Eliminar")}</button>
           </div>
         </div>)}
       </div>}
       {view==="activity"&&<div className="social-list rivyza-activity-list">
         {activityAlerts.length===0&&mentionNotices.length===0&&<p className="social-empty">{appLanguage==="en"?"No activity yet.":"Todavía no tienes actividad."}</p>}
-        {[...mentionNotices].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(n=><button key={"mention-"+n.id} type="button" className={"rivyza-activity-notice"+(!n.read_at?" is-unread":"")} onClick={()=>openMentionNotice(n)}><span className="rivyza-notice-avatar">{n.actor?.avatar_url?<img src={n.actor.avatar_url} alt="" decoding="async"/>:<AtSign size={23}/>}</span><span className="rivyza-notice-copy"><strong>{n.actor?.display_name||n.actor?.username||"Usuario"}</strong><span>Te mencionó en {n.source_type==="comment"?"un comentario":"una publicación"}.</span><small>{formatPostDateTime(n.created_at)}</small></span><AtSign size={21}/></button>)}
+        {[...mentionNotices].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(n=><button key={"mention-"+n.id} type="button" className={"rivyza-activity-notice"+(!n.read_at?" is-unread":"")} onClick={()=>openMentionNotice(n)}><span className="rivyza-notice-avatar">{n.actor?.avatar_url?<img src={n.actor.avatar_url} alt="" decoding="async"/>:<AtSign size={23}/>}</span><span className="rivyza-notice-copy"><strong>{n.actor?.display_name||n.actor?.username||t("Usuario")}</strong><span>{t("Te mencionó en")} {n.source_type==="comment"?t("un comentario"):t("una publicación")}.</span><small>{formatPostDateTime(n.created_at,appLanguage)}</small></span><AtSign size={21}/></button>)}
         {activityAlerts.map(n=><button key={n.id} type="button" className={"rivyza-activity-notice"+(!n.read_at?" is-unread":"")} onClick={()=>openActivityNotice(n)}>
           <span className="rivyza-notice-avatar rivyza-presence-anchor" onClick={e=>{if(n.kind==="favorite"&&n.actor){e.stopPropagation();markSocialRead([n.id]);openUserProfile(n.actor);}}}>{n.actor?.avatar_url?<img src={n.actor.avatar_url} alt="" loading="lazy" decoding="async"/>:<User size={24}/>}{onlineDot(n.actor?.id)}</span>
-          <span className="rivyza-notice-copy"><strong>{n.actor?.display_name||n.actor?.username||"Usuario"}</strong><span>{n.kind==="favorite"?(appLanguage==="en"?(n.relatedPost?.media_type==="photo"?"Saved your photo to favorites.":"Saved your video to favorites."):(n.relatedPost?.media_type==="photo"?"Guardó tu foto en favoritos.":"Guardó tu video en favoritos.")):n.kind==="like"?"Le dio like a tu publicación.":n.kind==="comment"?"Comentó tu publicación.":n.kind==="follow"?"Comenzó a seguirte.":n.kind==="unfollow"?"Dejó de seguirte.":"Nueva actividad."}</span><small>{formatPostDateTime(n.created_at)}</small></span>
-          <span className="rivyza-notice-end">{(n.kind==="like"||n.kind==="comment"||n.kind==="favorite")&&n.relatedPost?.media_path?<span className="rivyza-notice-thumb">{n.relatedPost.media_type==="photo"?<img src={n.relatedPost.media_path} alt="Publicación" loading="lazy"/>:<video src={`${n.relatedPost.media_path}#t=0.1`} muted playsInline preload="metadata"/>}</span>:null}<span className={"rivyza-notice-type rivyza-notice-type-"+n.kind}>{n.kind==="favorite"?<Bookmark size={20} color="#b47aff"/>:n.kind==="like"?<Heart size={20}/>:n.kind==="comment"?<MessageCircle size={20}/>:n.kind==="follow"?<UserRoundPlus size={21}/>:n.kind==="unfollow"?<UserRoundMinus size={21}/>:<Bell size={20}/>}</span>{!n.read_at&&<i className="rivyza-notice-unread"/>}</span>
+          <span className="rivyza-notice-copy"><strong>{n.actor?.display_name||n.actor?.username||t("Usuario")}</strong><span>{n.kind==="favorite"?(appLanguage==="en"?(n.relatedPost?.media_type==="photo"?"Saved your photo to favorites.":"Saved your video to favorites."):(n.relatedPost?.media_type==="photo"?"Guardó tu foto en favoritos.":"Guardó tu video en favoritos.")):n.kind==="like"?t("Le dio like a tu publicación."):n.kind==="comment"?t("Comentó tu publicación."):n.kind==="follow"?t("Comenzó a seguirte."):n.kind==="unfollow"?t("Dejó de seguirte."):t("Nueva actividad.")}</span><small>{formatPostDateTime(n.created_at,appLanguage)}</small></span>
+          <span className="rivyza-notice-end">{(n.kind==="like"||n.kind==="comment"||n.kind==="favorite")&&n.relatedPost?.media_path?<span className="rivyza-notice-thumb">{n.relatedPost.media_type==="photo"?<img src={n.relatedPost.media_path} alt={t("Publicación")} loading="lazy"/>:<video src={`${n.relatedPost.media_path}#t=0.1`} muted playsInline preload="metadata"/>}</span>:null}<span className={"rivyza-notice-type rivyza-notice-type-"+n.kind}>{n.kind==="favorite"?<Bookmark size={20} color="#b47aff"/>:n.kind==="like"?<Heart size={20}/>:n.kind==="comment"?<MessageCircle size={20}/>:n.kind==="follow"?<UserRoundPlus size={21}/>:n.kind==="unfollow"?<UserRoundMinus size={21}/>:<Bell size={20}/>}</span>{!n.read_at&&<i className="rivyza-notice-unread"/>}</span>
         </button>)}
       </div>}
       {view==="inbox"&&<div className="social-list">
-        <button className="social-quick" onClick={()=>{setView("home");setPeopleSearchOpen(true);}}>+ Buscar personas para enviar un mensaje</button>
-        {recentConversations.map(({peer,last})=><div className={"rivyza-conversation-swipe"+(swipedConversationId===peer.id?" is-open":"")+(privateSwipeId===peer.id?" is-private-open":"")} key={peer.id} {...conversationSwipeProps(peer.id)}><button type="button" className="rivyza-conversation-delete" onClick={()=>clearSocialConversation(peer.id)}>{t("Eliminar")}</button><button type="button" className="rivyza-conversation-make-private" onClick={()=>togglePrivatePeer(peer.id,true)}>Privado 🔒</button><button className="social-item" onClick={()=>{if(swipedConversationId===peer.id||privateSwipeId===peer.id){setSwipedConversationId(null);setPrivateSwipeId(null);return;}openSocialPeer(peer);}}><span className="social-icon rivyza-presence-anchor">{peer.avatar_url?<img className="rivyza-inbox-photo" src={peer.avatar_url} alt="" decoding="async"/>:<User size={21}/>} {onlineDot(peer.id)}</span><span><strong>{peer.display_name||peer.username||"Usuario"}</strong><small>{last.audio_path?"🎤 Mensaje de voz":<span translate="no" className="notranslate">{last.body}</span>}</small></span>{unreadBySender.has(peer.id)&&<b className="rivyza-message-count">{unreadBySender.get(peer.id)>99?"99+":unreadBySender.get(peer.id)}</b>}</button></div>)}
+        <button className="social-quick" onClick={()=>{setView("home");setPeopleSearchOpen(true);}}>{t("+ Buscar personas para enviar un mensaje")}</button>
+        {recentConversations.map(({peer,last})=><div className={"rivyza-conversation-swipe"+(swipedConversationId===peer.id?" is-open":"")+(privateSwipeId===peer.id?" is-private-open":"")} key={peer.id} {...conversationSwipeProps(peer.id)}><button type="button" className="rivyza-conversation-delete" onClick={()=>clearSocialConversation(peer.id)}>{t("Eliminar")}</button><button type="button" className="rivyza-conversation-make-private" onClick={()=>togglePrivatePeer(peer.id,true)}>{t("Privado 🔒")}</button><button className="social-item" onClick={()=>{if(swipedConversationId===peer.id||privateSwipeId===peer.id){setSwipedConversationId(null);setPrivateSwipeId(null);return;}openSocialPeer(peer);}}><span className="social-icon rivyza-presence-anchor">{peer.avatar_url?<img className="rivyza-inbox-photo" src={peer.avatar_url} alt="" decoding="async"/>:<User size={21}/>} {onlineDot(peer.id)}</span><span><strong>{peer.display_name||peer.username||t("Usuario")}</strong><small>{last.audio_path?t("🎤 Mensaje de voz"):<span translate="no" className="notranslate">{last.body}</span>}</small></span>{unreadBySender.has(peer.id)&&<b className="rivyza-message-count">{unreadBySender.get(peer.id)>99?"99+":unreadBySender.get(peer.id)}</b>}</button></div>)}
         {recentConversations.length===0&&<p className="social-empty">{appLanguage==="en"?"No conversations yet. Visit a profile and tap Send message.":"Aún no tienes conversaciones. Visita el perfil de una persona y toca «Enviar mensaje»."}</p>}
       </div>}
-      {view==="messages"&&<section className="social-chat-layout"><button type="button" className="rivyza-chat-peer rivyza-chat-peer-link" onClick={()=>{if(socialPeer?.id){setProfileReturnToChat(true);openUserProfile(socialPeer);}}} aria-label={t("Ver perfil")}><span className="rivyza-chat-peer-avatar rivyza-presence-anchor">{socialPeer?.avatar_url?<img src={socialPeer.avatar_url} alt="" decoding="async"/>:<User size={21}/>} {onlineDot(socialPeer?.id)}</span><strong>{socialPeer?.display_name||socialPeer?.username||"Usuario"}</strong><span className="rivyza-chat-chevron">›</span></button><div className="social-thread" ref={socialThreadRef}>
+      {view==="messages"&&<section className="social-chat-layout"><button type="button" className="rivyza-chat-peer rivyza-chat-peer-link" onClick={()=>{if(socialPeer?.id){setProfileReturnToChat(true);openUserProfile(socialPeer);}}} aria-label={t("Ver perfil")}><span className="rivyza-chat-peer-avatar rivyza-presence-anchor">{socialPeer?.avatar_url?<img src={socialPeer.avatar_url} alt="" decoding="async"/>:<User size={21}/>} {onlineDot(socialPeer?.id)}</span><strong>{socialPeer?.display_name||socialPeer?.username||t("Usuario")}</strong><span className="rivyza-chat-chevron">›</span></button><div className="social-thread" ref={socialThreadRef}>
         {thread.map(m=><div key={m.id} className={"rivyza-swipe-row "+(m.sender_id===user.id?"mine":"theirs")+ (swipedMessageId===m.id?" is-open":"")}
           onTouchStart={e=>{swipeStartRef.current={id:m.id,x:e.touches[0].clientX,y:e.touches[0].clientY};}}
           onTouchEnd={e=>{const start=swipeStartRef.current;swipeStartRef.current=null;if(!start||start.id!==m.id)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dy)>Math.abs(dx))return;if(dx< -55)setSwipedMessageId(m.id);else if(dx>35)setSwipedMessageId(null);}}>
@@ -4770,11 +4778,11 @@ async function applyPostCrop(){
             {m.story_id&&<div className="rivyza-story-reply-context" style={{display:'flex',alignItems:'center',gap:10,padding:'8px',marginBottom:8,borderRadius:12,background:'rgba(255,255,255,.1)',borderLeft:'3px solid #38bdf8'}}>
               {storyReplyMedia[m.story_id] ? <>
                 <div style={{width:55,height:72,flexShrink:0,overflow:'hidden',borderRadius:8,background:'#141925'}}>
-                  {storyReplyMedia[m.story_id].media_type==='video'?<video src={storyReplyMedia[m.story_id].url+'#t=0.1'} muted playsInline preload="metadata" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<img src={storyReplyMedia[m.story_id].url} alt="Historia respondida" loading="lazy" style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
+                  {storyReplyMedia[m.story_id].media_type==='video'?<video src={storyReplyMedia[m.story_id].url+'#t=0.1'} muted playsInline preload="metadata" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<img src={storyReplyMedia[m.story_id].url} alt={t("Historia respondida")} loading="lazy" style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
                 </div><span style={{fontSize:12,lineHeight:1.35}}>{appLanguage==='en'?'Reply to this story':'Respuesta a esta historia'}{storyReplyMedia[m.story_id].media_type==='video'?' ▶':''}</span>
               </>:<span style={{fontSize:12,opacity:.8}}>{appLanguage==='en'?'Story expired or deleted':'Historia caducada o eliminada'}</span>}
             </div>}
-            {m.audio_path?<div className="rivyza-voice-bubble"><button type="button" onClick={()=>playVoice(m)} aria-label={voicePlayingId===m.id?"Pausar audio":"Reproducir audio"}>{voicePlayingId===m.id?<Pause size={20}/>:<Play size={20}/>}</button><div className="rivyza-voice-seek" role="slider" tabIndex={0} aria-label="Adelantar o retroceder mensaje de voz" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((voiceProgress[m.id]||0)*100)} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();seekVoice(m,(e.clientX-r.left)/r.width);}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();seekVoice(m,(voiceProgress[m.id]||0)+(e.key==="ArrowRight"?.05:-.05));}}}>
+            {m.audio_path?<div className="rivyza-voice-bubble"><button type="button" onClick={()=>playVoice(m)} aria-label={voicePlayingId===m.id?t("Pausar audio"):t("Reproducir audio")}>{voicePlayingId===m.id?<Pause size={20}/>:<Play size={20}/>}</button><div className="rivyza-voice-seek" role="slider" tabIndex={0} aria-label={t("Adelantar o retroceder mensaje de voz")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((voiceProgress[m.id]||0)*100)} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();seekVoice(m,(e.clientX-r.left)/r.width);}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();seekVoice(m,(voiceProgress[m.id]||0)+(e.key==="ArrowRight"?.05:-.05));}}}>
             {Array.from({length:30},(_,i)=><span key={i} className={i/30<=(voiceProgress[m.id]||0)?"played":""} style={{height:(6+Math.round(Math.abs(Math.sin((i+1)*1.71)*Math.cos((i+2)*.49))*18))+"px"}}/>)}
           </div><small>{Math.min(60,m.audio_duration||0)}s</small></div> : /[?&]story=([a-f0-9-]{36})/i.test(m.body||'') ? (()=>{
             const id=m.body.match(/[?&]story=([a-f0-9-]{36})/i)[1], st=storyReplyMedia[id];
@@ -4789,16 +4797,16 @@ async function applyPostCrop(){
             const owner=body.match(/👑\s*(.+?)\s+te invita a su LIVE/i)?.[1]?.trim() || 'RIVYZA';
             const sender=m.sender_id===user?.id ? (profile?.display_name||profile?.username||displayName||username||'Tú') : (socialPeer?.display_name||socialPeer?.username||'Un usuario');
             return <div className="rivyza-v337-live-invite" style={{border:'1px solid rgba(218,139,255,.35)',borderRadius:17,background:'linear-gradient(145deg,#25172f,#3a214b 58%,#231a36)',padding:15,color:'#fff',display:'flex',flexDirection:'column',gap:12,boxShadow:'0 8px 24px rgba(0,0,0,.18)',maxWidth:'100%',overflow:'hidden'}}>
-              <div style={{display:'flex',alignItems:'center',gap:9}}><span style={{display:'grid',placeItems:'center',width:36,height:36,borderRadius:11,background:'rgba(242,81,170,.17)',fontSize:21}}>📡</span><div style={{flex:1,minWidth:0}}><strong style={{display:'block',fontSize:13,letterSpacing:'.08em',color:'#f5c3ff'}}>RIVYZA LIVE</strong><small style={{color:'#d9c4e8'}}>{appLanguage==="en"?"Special invitation":"Invitación especial"}</small></div><span style={{fontSize:10,color:'#ff9abf',background:'rgba(255,65,124,.14)',borderRadius:99,padding:'5px 8px',whiteSpace:'nowrap'}}>● EN VIVO</span></div>
-              <div style={{borderTop:'1px solid rgba(255,255,255,.12)',paddingTop:12}}><small style={{display:'block',color:'#d9c4e8',marginBottom:4}}>Te invitan a entrar al LIVE de</small><strong style={{display:'block',fontSize:21,lineHeight:1.2,overflowWrap:'anywhere'}}>👑 {owner}</strong><small style={{color:'#cbb7dc'}}>{appLanguage==="en"?"Stream host":"Anfitrión de la transmisión"}</small></div>
-              <div style={{background:'rgba(255,255,255,.07)',borderRadius:11,padding:'10px 12px',lineHeight:1.45,fontSize:13}}><strong style={{display:'block',marginBottom:4,overflowWrap:'anywhere'}}>{sender} te ha enviado una invitación</strong><span style={{color:'#dfd3e8'}}>{appLanguage==="en"?"Join to enjoy the stream as a viewer.":"Entra para disfrutar de la transmisión como espectador."}</span></div>
-              <button type="button" className="rivyza-shared-post-open" style={{display:'flex',justifyContent:'center',alignItems:'center',gap:8,width:'100%',padding:'13px 14px',borderRadius:11,background:'linear-gradient(100deg,#a23cce,#d341a0)',color:'#fff',fontWeight:700,cursor:'pointer',border:0}} onClick={()=>{const id=body.match(/[?&]live=([a-zA-Z0-9_-]{1,100})/)?.[1];if(id){enterLiveById(id);setSocialPeer(null);}}}><Radio size={17}/> Entrar al LIVE</button>
+              <div style={{display:'flex',alignItems:'center',gap:9}}><span style={{display:'grid',placeItems:'center',width:36,height:36,borderRadius:11,background:'rgba(242,81,170,.17)',fontSize:21}}>📡</span><div style={{flex:1,minWidth:0}}><strong style={{display:'block',fontSize:13,letterSpacing:'.08em',color:'#f5c3ff'}}>RIVYZA LIVE</strong><small style={{color:'#d9c4e8'}}>{appLanguage==="en"?"Special invitation":"Invitación especial"}</small></div><span style={{fontSize:10,color:'#ff9abf',background:'rgba(255,65,124,.14)',borderRadius:99,padding:'5px 8px',whiteSpace:'nowrap'}}>{t("● EN VIVO")}</span></div>
+              <div style={{borderTop:'1px solid rgba(255,255,255,.12)',paddingTop:12}}><small style={{display:'block',color:'#d9c4e8',marginBottom:4}}>{t("Te invitan a entrar al LIVE de")}</small><strong style={{display:'block',fontSize:21,lineHeight:1.2,overflowWrap:'anywhere'}}>👑 {owner}</strong><small style={{color:'#cbb7dc'}}>{appLanguage==="en"?"Stream host":"Anfitrión de la transmisión"}</small></div>
+              <div style={{background:'rgba(255,255,255,.07)',borderRadius:11,padding:'10px 12px',lineHeight:1.45,fontSize:13}}><strong style={{display:'block',marginBottom:4,overflowWrap:'anywhere'}}>{sender} {t("te ha enviado una invitación")}</strong><span style={{color:'#dfd3e8'}}>{appLanguage==="en"?"Join to enjoy the stream as a viewer.":"Entra para disfrutar de la transmisión como espectador."}</span></div>
+              <button type="button" className="rivyza-shared-post-open" style={{display:'flex',justifyContent:'center',alignItems:'center',gap:8,width:'100%',padding:'13px 14px',borderRadius:11,background:'linear-gradient(100deg,#a23cce,#d341a0)',color:'#fff',fontWeight:700,cursor:'pointer',border:0}} onClick={()=>{const id=body.match(/[?&]live=([a-zA-Z0-9_-]{1,100})/)?.[1];if(id){enterLiveById(id);setSocialPeer(null);}}}><Radio size={17}/> {t("Entrar al LIVE")}</button>
               <small style={{color:'#d3c5dd',textAlign:'center',lineHeight:1.4}}>{appLanguage==="en"?"You will join as a viewer without enabling your camera.":"Entrarás como espectador, sin activar tu cámara."}</small>
             </div>;
-          })() : <p translate="no" className="notranslate">{m.body}</p>}{m.shared_post_id&&<button type="button" className="rivyza-shared-post-open" onClick={()=>openSharedPostFromChat(m.shared_post_id)}><Share2 size={16}/> Ver publicación compartida</button>}<small>{formatPostDateTime(m.created_at)}</small></div>
+          })() : <p translate="no" className="notranslate">{m.body}</p>}{m.shared_post_id&&<button type="button" className="rivyza-shared-post-open" onClick={()=>openSharedPostFromChat(m.shared_post_id)}><Share2 size={16}/> {t("Ver publicación compartida")}</button>}<small>{formatPostDateTime(m.created_at,appLanguage)}</small></div>
         </div>)}
         {thread.length===0&&<p className="social-empty">{appLanguage==="en"?"Start a conversation.":"Inicia una conversación."}</p>}
-      </div><div className="rivyza-voice-composer">{voiceStage==="idle"?<form className="social-compose" onSubmit={e=>{e.preventDefault();sendSocialMessage();}}><div className="rivyza-voice-input"><input value={socialDraft} onChange={e=>setSocialDraft(e.target.value)} placeholder={t("Escribe un mensaje…")} maxLength={2000}/><button type="button" className="rivyza-mic-button" onClick={startVoice} aria-label="Grabar mensaje de voz"><Mic size={22}/></button></div><button type="submit" disabled={!socialDraft.trim()||socialBusy}>{t("Enviar")}</button></form>:<div className="rivyza-record-panel"><div className="rivyza-record-wave"><span className={voiceStage==="recording"?"rivyza-record-dot":""}>{voiceStage==="recording"?"●":"🎤"}</span><span className="rivyza-record-levels" aria-label="Nivel de voz">{voiceLevels.map((height,i)=><span key={i} style={{height:(voiceStage==="recording"?height:6+Math.round(Math.abs(Math.sin(i*1.73))*17))+"px"}}/>)}</span><strong>{String(Math.floor(voiceSeconds/60)).padStart(2,"0")}:{String(voiceSeconds%60).padStart(2,"0")}</strong><small>/ 1:00</small></div>{voiceStage==="preview"&&voiceUrl&&<div className="rivyza-voice-preview-custom"><audio ref={voicePreviewRef} preload="metadata" src={voiceUrl} onLoadedMetadata={e=>setVoicePreviewDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:voiceSeconds)} onDurationChange={e=>{if(Number.isFinite(e.currentTarget.duration))setVoicePreviewDuration(e.currentTarget.duration);}} onTimeUpdate={e=>setVoicePreviewTime(e.currentTarget.currentTime)} onPlay={()=>setVoicePreviewPlaying(true)} onPause={()=>setVoicePreviewPlaying(false)} onEnded={()=>{setVoicePreviewPlaying(false);setVoicePreviewTime(0);}}/><button type="button" className="rivyza-preview-play" aria-label={voicePreviewPlaying?"Pausar audio":"Reproducir audio"} onClick={()=>{const a=voicePreviewRef.current;if(!a)return;if(a.paused){a.play().catch(()=>setVoicePreviewPlaying(false));}else a.pause();}}>{voicePreviewPlaying?<Pause size={19}/>:<Play size={19}/>}</button><span className="rivyza-preview-time">{String(Math.floor(voicePreviewTime/60)).padStart(2,"0")}:{String(Math.floor(voicePreviewTime%60)).padStart(2,"0")}</span><input type="range" min="0" max={Math.max(.1,voicePreviewDuration||voiceSeconds)} step="0.1" value={Math.min(voicePreviewTime,Math.max(.1,voicePreviewDuration||voiceSeconds))} aria-label="Adelantar o retroceder audio" onChange={e=>{const a=voicePreviewRef.current;if(a){a.currentTime=Number(e.target.value);setVoicePreviewTime(a.currentTime);}}}/><span className="rivyza-preview-time">{String(Math.floor((voicePreviewDuration||voiceSeconds)/60)).padStart(2,"0")}:{String(Math.floor((voicePreviewDuration||voiceSeconds)%60)).padStart(2,"0")}</span></div>}<div className="rivyza-record-actions"><button type="button" onClick={resetVoice} disabled={voiceSending}><Trash2 size={17}/> {t("Cancelar")}</button>{voiceStage==="recording"?<><button type="button" onClick={stopVoice}><Square size={16}/> Stop</button></>:<button type="button" onClick={sendVoice} disabled={voiceSending}><Send size={17}/> {voiceSending?"Enviando…":t("Enviar")}</button>}</div></div>}</div></section>}
+      </div><div className="rivyza-voice-composer">{voiceStage==="idle"?<form className="social-compose" onSubmit={e=>{e.preventDefault();sendSocialMessage();}}><div className="rivyza-voice-input"><input value={socialDraft} onChange={e=>setSocialDraft(e.target.value)} placeholder={t("Escribe un mensaje…")} maxLength={2000}/><button type="button" className="rivyza-mic-button" onClick={startVoice} aria-label={t("Grabar mensaje de voz")}><Mic size={22}/></button></div><button type="submit" disabled={!socialDraft.trim()||socialBusy}>{t("Enviar")}</button></form>:<div className="rivyza-record-panel"><div className="rivyza-record-wave"><span className={voiceStage==="recording"?"rivyza-record-dot":""}>{voiceStage==="recording"?"●":"🎤"}</span><span className="rivyza-record-levels" aria-label={t("Nivel de voz")}>{voiceLevels.map((height,i)=><span key={i} style={{height:(voiceStage==="recording"?height:6+Math.round(Math.abs(Math.sin(i*1.73))*17))+"px"}}/>)}</span><strong>{String(Math.floor(voiceSeconds/60)).padStart(2,"0")}:{String(voiceSeconds%60).padStart(2,"0")}</strong><small>/ 1:00</small></div>{voiceStage==="preview"&&voiceUrl&&<div className="rivyza-voice-preview-custom"><audio ref={voicePreviewRef} preload="metadata" src={voiceUrl} onLoadedMetadata={e=>setVoicePreviewDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:voiceSeconds)} onDurationChange={e=>{if(Number.isFinite(e.currentTarget.duration))setVoicePreviewDuration(e.currentTarget.duration);}} onTimeUpdate={e=>setVoicePreviewTime(e.currentTarget.currentTime)} onPlay={()=>setVoicePreviewPlaying(true)} onPause={()=>setVoicePreviewPlaying(false)} onEnded={()=>{setVoicePreviewPlaying(false);setVoicePreviewTime(0);}}/><button type="button" className="rivyza-preview-play" aria-label={voicePreviewPlaying?t("Pausar audio"):t("Reproducir audio")} onClick={()=>{const a=voicePreviewRef.current;if(!a)return;if(a.paused){a.play().catch(()=>setVoicePreviewPlaying(false));}else a.pause();}}>{voicePreviewPlaying?<Pause size={19}/>:<Play size={19}/>}</button><span className="rivyza-preview-time">{String(Math.floor(voicePreviewTime/60)).padStart(2,"0")}:{String(Math.floor(voicePreviewTime%60)).padStart(2,"0")}</span><input type="range" min="0" max={Math.max(.1,voicePreviewDuration||voiceSeconds)} step="0.1" value={Math.min(voicePreviewTime,Math.max(.1,voicePreviewDuration||voiceSeconds))} aria-label={t("Adelantar o retroceder audio")} onChange={e=>{const a=voicePreviewRef.current;if(a){a.currentTime=Number(e.target.value);setVoicePreviewTime(a.currentTime);}}}/><span className="rivyza-preview-time">{String(Math.floor((voicePreviewDuration||voiceSeconds)/60)).padStart(2,"0")}:{String(Math.floor((voicePreviewDuration||voiceSeconds)%60)).padStart(2,"0")}</span></div>}<div className="rivyza-record-actions"><button type="button" onClick={resetVoice} disabled={voiceSending}><Trash2 size={17}/> {t("Cancelar")}</button>{voiceStage==="recording"?<><button type="button" onClick={stopVoice}><Square size={16}/> Stop</button></>:<button type="button" onClick={sendVoice} disabled={voiceSending}><Send size={17}/> {voiceSending?t("Enviando…"):t("Enviar")}</button>}</div></div>}</div></section>}
       {view==="socialSettings"&&<section className="social-settings rivyza-settings-page">
         {["17c0e628-7ec1-4d2d-89b5-9c7b83f7f525","0281f14b-3f59-4db1-87a9-da5f4b437b43"].includes(user?.id)&&<div className="rivyza-settings-group"><button type="button" onClick={()=>{setProfileFromControl(false);setView("control");}}><ShieldCheck size={21}/><span>{appLanguage==="en"?"RIVYZA Control Center":"Centro de control RIVYZA"}</span><b>›</b></button></div>}
         <div className="rivyza-settings-section-title">{t("Cuenta")}</div>
@@ -4827,40 +4835,40 @@ async function applyPostCrop(){
         </div>
         <p className="rivyza-settings-version">RIVYZA v13.19.37 (base)</p>
 
-      {adminPanel&&<div className="rivyza-admin-overlay" role="presentation" onClick={()=>setAdminPanel(false)}><div className="rivyza-admin-card" role="dialog" aria-modal="true" aria-label="Panel de administración" onClick={e=>e.stopPropagation()}>
-        <div className="rivyza-admin-head"><strong>{adminInbox?"Bandeja administrativa":`Administrar ${adminTarget?.display_name||adminTarget?.username||"usuario"}`}</strong><button type="button" onClick={()=>setAdminPanel(false)}>✕</button></div>
-        {adminError&&<p role="alert" className="rivyza-admin-error">{adminError}</p>}
-        {!adminInbox&&<><h3>Infracciones X ({adminStrikes.filter(x=>x.status==="active").length}/3)</h3>
-          <p>Las sanciones se registran con motivo y fecha. Tres X activas restringen LIVE.</p>
-          <textarea placeholder="Motivo obligatorio para poner una X (mínimo 10 caracteres)" value={adminReason} onChange={e=>setAdminReason(e.target.value)} />
-          <button disabled={adminBusy||adminReason.trim().length<10||adminStrikes.filter(x=>x.status==="active").length>=3} onClick={()=>{if(window.confirm("¿Asignar una X y notificar oficialmente al usuario?"))adminDo("rivyza_admin_add_strike",{p_target:adminTarget.id,p_reason:adminReason.trim()});}}>Poner X y enviar aviso RIVYZA</button>
-          <div className="rivyza-admin-actions"><button type="button" disabled={adminBusy||!adminStrikes.some(x=>x.status==="active")} onClick={()=>{const active=adminStrikes.filter(x=>x.status==="active");if(active.length===1){const reason=window.prompt("Motivo para quitar la X (mínimo 5 caracteres):");if(reason?.trim().length>=5&&window.confirm("¿Retirar esta X y avisar al usuario?"))adminDo("rivyza_admin_remove_strike",{p_strike:active[0].id,p_reason:reason.trim()});}else if(active.length>1){document.getElementById("rivyza-active-strikes")?.scrollIntoView({behavior:"smooth",block:"center"});}}}>Quitar X{adminStrikes.filter(x=>x.status==="active").length>1?" (elige cuál abajo)":""}</button></div>
-          {adminStrikes.every(x=>x.status!=="active")&&<p>No hay X activas para retirar en esta cuenta.</p>}
-          <div id="rivyza-active-strikes"><strong>Historial de infracciones</strong></div>
-          {adminStrikes.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?"❌ X activa":"X retirada"} · {x.appeal_status==="in_review"?"En revisión":x.appeal_status||"Sin apelación"}</strong><p>{x.reason}</p><small>{new Date(x.created_at).toLocaleString()}</small>{x.status==="active"&&<button disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para retirar esta X:");if(reason?.trim().length>=5)adminDo("rivyza_admin_remove_strike",{p_strike:x.id,p_reason:reason.trim()});}}>Quitar X</button>}</div>)}
-          <div className="rivyza-admin-item"><h3>Control de LIVE</h3>
-            {adminLiveStatus?<><p><strong>Estado: {adminLiveStatus.allowed?"Permitido":"Suspendido"}</strong></p>
-            <p>{adminLiveStatus.manual_suspended?"Suspensión manual activa":adminLiveStatus.active_strikes>=3?"Suspensión por 3 X activas":"Sin suspensión"}</p>
-            {adminLiveStatus.manual_suspended?<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para restaurar LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm("¿Restaurar permiso manual de LIVE? Las 3 X activas siguen aplicando."))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:false,p_reason:reason.trim()});}}>Restaurar LIVE</button>
-            :<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo de suspensión LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm("¿Suspender LIVE y notificar oficialmente a esta cuenta?"))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:true,p_reason:reason.trim()});}}>Suspender LIVE</button>}</>
+      {adminPanel&&<div className="rivyza-admin-overlay" role="presentation" onClick={()=>setAdminPanel(false)}><div className="rivyza-admin-card" role="dialog" aria-modal="true" aria-label={t("Panel de administración")} onClick={e=>e.stopPropagation()}>
+        <div className="rivyza-admin-head"><strong>{adminInbox?t("Bandeja administrativa"):`Administrar ${adminTarget?.display_name||adminTarget?.username||"usuario"}`}</strong><button type="button" onClick={()=>setAdminPanel(false)}>✕</button></div>
+        {adminError&&<p role="alert" className="rivyza-admin-error">{t(adminError)}</p>}
+        {!adminInbox&&<><h3>{t("Infracciones X (")}{adminStrikes.filter(x=>x.status==="active").length}/3)</h3>
+          <p>{t("Las sanciones se registran con motivo y fecha. Tres X activas restringen LIVE.")}</p>
+          <textarea placeholder={t("Motivo obligatorio para poner una X (mínimo 10 caracteres)")} value={adminReason} onChange={e=>setAdminReason(e.target.value)} />
+          <button disabled={adminBusy||adminReason.trim().length<10||adminStrikes.filter(x=>x.status==="active").length>=3} onClick={()=>{if(window.confirm(t("¿Asignar una X y notificar oficialmente al usuario?")))adminDo("rivyza_admin_add_strike",{p_target:adminTarget.id,p_reason:adminReason.trim()});}}>{t("Poner X y enviar aviso RIVYZA")}</button>
+          <div className="rivyza-admin-actions"><button type="button" disabled={adminBusy||!adminStrikes.some(x=>x.status==="active")} onClick={()=>{const active=adminStrikes.filter(x=>x.status==="active");if(active.length===1){const reason=window.prompt("Motivo para quitar la X (mínimo 5 caracteres):");if(reason?.trim().length>=5&&window.confirm(t("¿Retirar esta X y avisar al usuario?")))adminDo("rivyza_admin_remove_strike",{p_strike:active[0].id,p_reason:reason.trim()});}else if(active.length>1){document.getElementById("rivyza-active-strikes")?.scrollIntoView({behavior:"smooth",block:"center"});}}}>{t("Quitar X")}{adminStrikes.filter(x=>x.status==="active").length>1?t(" (elige cuál abajo)"):""}</button></div>
+          {adminStrikes.every(x=>x.status!=="active")&&<p>{t("No hay X activas para retirar en esta cuenta.")}</p>}
+          <div id="rivyza-active-strikes"><strong>{t("Historial de infracciones")}</strong></div>
+          {adminStrikes.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?t("❌ X activa"):t("X retirada")} · {x.appeal_status==="in_review"?t("En revisión"):x.appeal_status||t("Sin apelación")}</strong><p>{x.reason}</p><small>{new Date(x.created_at).toLocaleString()}</small>{x.status==="active"&&<button disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para retirar esta X:");if(reason?.trim().length>=5)adminDo("rivyza_admin_remove_strike",{p_strike:x.id,p_reason:reason.trim()});}}>{t("Quitar X")}</button>}</div>)}
+          <div className="rivyza-admin-item"><h3>{t("Control de LIVE")}</h3>
+            {adminLiveStatus?<><p><strong>{t("Estado:")} {adminLiveStatus.allowed?t("Permitido"):t("Suspendido")}</strong></p>
+            <p>{adminLiveStatus.manual_suspended?t("Suspensión manual activa"):adminLiveStatus.active_strikes>=3?t("Suspensión por 3 X activas"):t("Sin suspensión")}</p>
+            {adminLiveStatus.manual_suspended?<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para restaurar LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm(t("¿Restaurar permiso manual de LIVE? Las 3 X activas siguen aplicando.")))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:false,p_reason:reason.trim()});}}>{t("Restaurar LIVE")}</button>
+            :<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo de suspensión LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm(t("¿Suspender LIVE y notificar oficialmente a esta cuenta?")))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:true,p_reason:reason.trim()});}}>{t("Suspender LIVE")}</button>}</>
             :<p>{appLanguage==="en"?"Status unavailable. Run this version's SQL before using these controls.":"Consulta de estado no disponible. Ejecuta el SQL de esta versión antes de utilizar estos controles."}</p>}
             <small>{appLanguage==="en"?"This suspension must also be checked by the server authorizing LIVE access and guests.":"Esta suspensión debe verificarse también en el servidor que autoriza la entrada a LIVE y a invitados."}</small></div>
-          <h3>Enviar mensaje oficial</h3><textarea value={adminReply} onChange={e=>setAdminReply(e.target.value)} placeholder="Mensaje de RIVYZA para este usuario"/><button disabled={adminBusy||adminReply.trim().length<2} onClick={()=>adminDo("rivyza_admin_send_notice",{p_target:adminTarget.id,p_body:adminReply.trim()})}>Enviar como RIVYZA</button>
+          <h3>{t("Enviar mensaje oficial")}</h3><textarea value={adminReply} onChange={e=>setAdminReply(e.target.value)} placeholder={t("Mensaje de RIVYZA para este usuario")}/><button disabled={adminBusy||adminReply.trim().length<2} onClick={()=>adminDo("rivyza_admin_send_notice",{p_target:adminTarget.id,p_body:adminReply.trim()})}>{t("Enviar como RIVYZA")}</button>
         </>}
-        {adminInbox&&<div className="rivyza-admin-item"><h3>Usuarios suspendidos de LIVE</h3>{adminSuspended.length===0?<p>No hay suspensiones registradas o no se pudo cargar la lista.</p>:adminSuspended.map(u=><div key={u.user_id}><strong>{u.username||u.user_id}</strong> · {u.reason||"3 X activas"} · {u.manual_suspended?"Manual":"Por infracciones"}</div>)}</div>}<h3>{adminInbox?"Reportes y apelaciones":"Apelaciones de esta cuenta"}</h3>
-        {adminCases.length===0&&<p>No hay casos pendientes.</p>}
-        {adminCases.map(c=><div className="rivyza-admin-item" key={c.id}><strong>{c.kind==="appeal"?"Apelación":"Reporte"} · {c.status==="in_review"?"En revisión":c.status}</strong><p>{c.body}</p><small>{new Date(c.created_at).toLocaleString()}</small>{adminInbox&&<p>Usuario: {c.user_id}</p>}{c.status==="in_review"&&<div className="rivyza-admin-actions"><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Respuesta oficial (motivo):");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:true,p_reply:note.trim()});}}>{appLanguage==="en"?"Accept appeal / remove strike":"Aceptar apelación / quitar X"}</button><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Motivo de la decisión:");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:false,p_reply:note.trim()});}}>Mantener X</button></div>}</div>)}
+        {adminInbox&&<div className="rivyza-admin-item"><h3>{t("Usuarios suspendidos de LIVE")}</h3>{adminSuspended.length===0?<p>{t("No hay suspensiones registradas o no se pudo cargar la lista.")}</p>:adminSuspended.map(u=><div key={u.user_id}><strong>{u.username||u.user_id}</strong> · {u.reason||t("3 X activas")} · {u.manual_suspended?"Manual":t("Por infracciones")}</div>)}</div>}<h3>{adminInbox?t("Reportes y apelaciones"):t("Apelaciones de esta cuenta")}</h3>
+        {adminCases.length===0&&<p>{t("No hay casos pendientes.")}</p>}
+        {adminCases.map(c=><div className="rivyza-admin-item" key={c.id}><strong>{c.kind==="appeal"?t("Apelación"):t("Reporte")} · {c.status==="in_review"?t("En revisión"):c.status}</strong><p>{c.body}</p><small>{new Date(c.created_at).toLocaleString()}</small>{adminInbox&&<p>{t("Usuario:")} {c.user_id}</p>}{c.status==="in_review"&&<div className="rivyza-admin-actions"><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Respuesta oficial (motivo):");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:true,p_reply:note.trim()});}}>{appLanguage==="en"?"Accept appeal / remove strike":"Aceptar apelación / quitar X"}</button><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Motivo de la decisión:");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:false,p_reply:note.trim()});}}>{t("Mantener X")}</button></div>}</div>)}
       </div></div>}
 
         {settingsSheet&&<div className="rivyza-sheet-overlay" onClick={()=>setSettingsSheet("")} role="presentation"><div className="rivyza-sheet-panel" role="dialog" aria-modal="true" aria-label={settingsSheet==="language"?t("Idioma"):t(settingsSheet)} onClick={e=>e.stopPropagation()}>
           <div className="rivyza-sheet-handle"/>
           <div className="rivyza-sheet-heading"><strong>{settingsSheet==="language"?t("Idioma"):t(settingsSheet)}</strong><button type="button" onClick={()=>setSettingsSheet("")} aria-label={t("Cerrar")}>×</button></div>
-          {settingsSheet==="language"?<div className="rivyza-sheet-options">{[["es","Español"],["en","English"]].map(([code,label])=><button type="button" key={code} onClick={()=>{changeAppLanguage(code);setSettingsSheet("");}}>{label}<span>{appLanguage===code?"✓":""}</span></button>)}</div>  :settingsSheet==="Quién puede enviarme mensajes"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can send you private messages.":"Elige quién puede enviarte mensajes privados."}</p>{[["everyone","Todos","Cualquier usuario puede enviarte mensajes."],["friends","Amigos","Solo personas que se siguen mutuamente."],["nobody","Nadie","Nadie puede enviarte mensajes nuevos."]].map(([value,label,description])=><button type="button" key={value} className={"rivyza-privacy-choice"+(messagePrivacy===value?" selected":"")} disabled={messagePrivacyBusy} onClick={()=>saveMessagePrivacy(value)}><span><strong>{t(label)}</strong><small>{t(description)}</small></span><span aria-hidden="true">{messagePrivacy===value?"✓":""}</span></button>)}{messagePrivacyError&&<p role="alert" className="rivyza-privacy-error">{messagePrivacyError}</p>}</div>
-          :settingsSheet==="Preferencias de notificaciones"?<PushSetup key={user?.id} db={supabase} userId={user?.id} lang={appLanguage}/>:settingsSheet==="Quién puede comentar"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can comment on your photos and videos.":"Elige quién puede comentar tus fotos y videos."}</p>{[["everyone","Todos","Cualquiera puede comentar tus publicaciones."],["friends","Amigos","Solo tus amigos pueden comentar."],["nobody","Nadie","Nadie puede comentar tus publicaciones."]].map(([value,label,description])=><button type="button" key={value} className={"rivyza-privacy-choice"+(commentPrivacy===value?" selected":"")} disabled={commentPrivacyBusy} onClick={()=>saveCommentPrivacy(value)}><span><strong>{t(label)}</strong><small>{t(description)}</small></span><span aria-hidden="true">{commentPrivacy===value?"✓":""}</span></button>)}{commentPrivacyError&&<p role="alert" className="rivyza-privacy-error">{commentPrivacyError}</p>}</div>
-          :settingsSheet==="Quién puede ver mis favoritos"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can see your favorites. Authors may receive a notification when your visibility allows it.":"Elige quién puede ver tus publicaciones guardadas. Los autores pueden recibir una notificación si tu privacidad lo permite."}</p>{[["only_me","Solo yo","Only me"],["friends","Mis amigos","My friends"],["everyone","Todos","Everyone"]].map(([value,es,en])=><button type="button" key={value} className={"rivyza-privacy-choice"+(favoritesPrivacy.value===value?" selected":"")} disabled={favoritesPrivacyBusy||!favoritesPrivacy.ready||favoritesPrivacy.owner!==user?.id} onClick={()=>saveFavoritesPrivacy(value)}><span><strong>{appLanguage==="en"?en:es}</strong></span><span aria-hidden="true">{favoritesPrivacy.value===value?"✓":""}</span></button>)}{favoritesPrivacyError&&<p role="alert" className="rivyza-privacy-error">{favoritesPrivacyError}</p>}</div>
-          :settingsSheet==="Quién puede ver mis Me gusta"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can see the likes tab on your profile.":"Elige quién puede ver la pestaña del corazón de tu perfil."}</p>{[["only_me","Solo yo","Nadie más puede ver las publicaciones que me gustan."],["everyone","Todos","Cualquier usuario puede ver las publicaciones que me gustan."],["friends","Amigos","Solo mis amigos pueden ver las publicaciones que me gustan."]].map(([value,label,description])=><button type="button" key={value} className={"rivyza-privacy-choice"+(likesPrivacy===value?" selected":"")} disabled={likesPrivacyBusy} onClick={()=>saveLikesPrivacy(value)}><span><strong>{t(label)}</strong><small>{t(description)}</small></span><span aria-hidden="true">{likesPrivacy===value?"✓":""}</span></button>)}{likesPrivacyError&&<p role="alert" className="rivyza-privacy-error">{likesPrivacyError}</p>}</div>
-          :["Quién puede ver quién me sigue","Quién puede ver a quién sigo","Quién puede mencionarme"].includes(settingsSheet)?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can access this information.":"Configura quién puede acceder a esta información."}</p>{[...(["Quién puede mencionarme"].includes(settingsSheet)?[["everyone","Todos"],["friends","Amigos"],["nobody","Nadie"]]:[["everyone","Todos"],["friends","Amigos"],["only_me","Solo yo"]])].map(([value,label])=>{const key=settingsSheet==="Quién puede mencionarme"?"mentions":settingsSheet==="Quién puede ver quién me sigue"?"followers":"following";return <button type="button" className={"rivyza-privacy-choice"+(communityPrivacy[key]===value?" selected":"")} key={value} onClick={()=>saveCommunityPrivacy(key,value)}><span><strong>{t(label)}</strong></span><span>{communityPrivacy[key]===value?"✓":""}</span></button>})}{communityPrivacyError&&<p role="alert">{communityPrivacyError}</p>}</div>
-          :settingsSheet==="Centro de Ayuda"?<div className="rivyza-feature-settings rivyza-help"><input aria-label="Buscar ayuda" placeholder="Buscar en Ayuda..." value={helpQuery} onChange={e=>setHelpQuery(e.target.value)}/>{[
+          {settingsSheet==="language"?<div className="rivyza-sheet-options">{[["es","Español"],["en","English"]].map(([code,label])=><button type="button" key={code} onClick={()=>{changeAppLanguage(code);setSettingsSheet("");}}>{label}<span>{appLanguage===code?"✓":""}</span></button>)}</div>  :settingsSheet==="Quién puede enviarme mensajes"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can send you private messages.":"Elige quién puede enviarte mensajes privados."}</p>{[["everyone","Todos","Cualquier usuario puede enviarte mensajes."],["friends","Amigos","Solo personas que se siguen mutuamente."],["nobody","Nadie","Nadie puede enviarte mensajes nuevos."]].map(([value,label,description])=><button type="button" key={value} className={"rivyza-privacy-choice"+(messagePrivacy===value?" selected":"")} disabled={messagePrivacyBusy} onClick={()=>saveMessagePrivacy(value)}><span><strong>{t(label)}</strong><small>{t(description)}</small></span><span aria-hidden="true">{messagePrivacy===value?"✓":""}</span></button>)}{messagePrivacyError&&<p role="alert" className="rivyza-privacy-error">{t(messagePrivacyError)}</p>}</div>
+          :settingsSheet==="Preferencias de notificaciones"?<PushSetup key={user?.id} db={supabase} userId={user?.id} lang={appLanguage}/>:settingsSheet==="Quién puede comentar"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can comment on your photos and videos.":"Elige quién puede comentar tus fotos y videos."}</p>{[["everyone","Todos","Cualquiera puede comentar tus publicaciones."],["friends","Amigos","Solo tus amigos pueden comentar."],["nobody","Nadie","Nadie puede comentar tus publicaciones."]].map(([value,label,description])=><button type="button" key={value} className={"rivyza-privacy-choice"+(commentPrivacy===value?" selected":"")} disabled={commentPrivacyBusy} onClick={()=>saveCommentPrivacy(value)}><span><strong>{t(label)}</strong><small>{t(description)}</small></span><span aria-hidden="true">{commentPrivacy===value?"✓":""}</span></button>)}{commentPrivacyError&&<p role="alert" className="rivyza-privacy-error">{t(commentPrivacyError)}</p>}</div>
+          :settingsSheet==="Quién puede ver mis favoritos"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can see your favorites. Authors may receive a notification when your visibility allows it.":"Elige quién puede ver tus publicaciones guardadas. Los autores pueden recibir una notificación si tu privacidad lo permite."}</p>{[["only_me","Solo yo","Only me"],["friends","Mis amigos","My friends"],["everyone","Todos","Everyone"]].map(([value,es,en])=><button type="button" key={value} className={"rivyza-privacy-choice"+(favoritesPrivacy.value===value?" selected":"")} disabled={favoritesPrivacyBusy||!favoritesPrivacy.ready||favoritesPrivacy.owner!==user?.id} onClick={()=>saveFavoritesPrivacy(value)}><span><strong>{appLanguage==="en"?en:es}</strong></span><span aria-hidden="true">{favoritesPrivacy.value===value?"✓":""}</span></button>)}{favoritesPrivacyError&&<p role="alert" className="rivyza-privacy-error">{t(favoritesPrivacyError)}</p>}</div>
+          :settingsSheet==="Quién puede ver mis Me gusta"?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can see the likes tab on your profile.":"Elige quién puede ver la pestaña del corazón de tu perfil."}</p>{[["only_me","Solo yo","Nadie más puede ver las publicaciones que me gustan."],["everyone","Todos","Cualquier usuario puede ver las publicaciones que me gustan."],["friends","Amigos","Solo mis amigos pueden ver las publicaciones que me gustan."]].map(([value,label,description])=><button type="button" key={value} className={"rivyza-privacy-choice"+(likesPrivacy===value?" selected":"")} disabled={likesPrivacyBusy} onClick={()=>saveLikesPrivacy(value)}><span><strong>{t(label)}</strong><small>{t(description)}</small></span><span aria-hidden="true">{likesPrivacy===value?"✓":""}</span></button>)}{likesPrivacyError&&<p role="alert" className="rivyza-privacy-error">{t(likesPrivacyError)}</p>}</div>
+          :["Quién puede ver quién me sigue","Quién puede ver a quién sigo","Quién puede mencionarme"].includes(settingsSheet)?<div className="rivyza-feature-settings rivyza-message-privacy"><p>{appLanguage==="en"?"Choose who can access this information.":"Configura quién puede acceder a esta información."}</p>{[...(["Quién puede mencionarme"].includes(settingsSheet)?[["everyone","Todos"],["friends","Amigos"],["nobody","Nadie"]]:[["everyone","Todos"],["friends","Amigos"],["only_me","Solo yo"]])].map(([value,label])=>{const key=settingsSheet==="Quién puede mencionarme"?"mentions":settingsSheet==="Quién puede ver quién me sigue"?"followers":"following";return <button type="button" className={"rivyza-privacy-choice"+(communityPrivacy[key]===value?" selected":"")} key={value} onClick={()=>saveCommunityPrivacy(key,value)}><span><strong>{t(label)}</strong></span><span>{communityPrivacy[key]===value?"✓":""}</span></button>})}{communityPrivacyError&&<p role="alert">{t(communityPrivacyError)}</p>}</div>
+          :settingsSheet==="Centro de Ayuda"?<div className="rivyza-feature-settings rivyza-help"><input aria-label={t("Buscar ayuda")} placeholder={t("Buscar en Ayuda...")} value={helpQuery} onChange={e=>setHelpQuery(e.target.value)}/>{[
             ["¿Qué es RIVYZA?","RIVYZA es una comunidad para compartir fotos, videos, mensajes y conectar con otras personas."],
             ["Privacidad","En Configuración puedes gestionar quién te envía mensajes, comenta, ve tus Me gusta y consulta tus listas de seguidores y seguidos."],
             ["Reportes","Puedes reportar contenido inapropiado desde las opciones de una publicación. Un reporte no supone automáticamente una sanción."],
@@ -4871,35 +4879,35 @@ async function applyPostCrop(){
             ["LIVE y creadores","El anfitrión puede activar modo lento y filtros literales de comentarios para su LIVE. Un comentario filtrado no genera una infracción. La revisión de sanciones debe considerar el contexto de música, DJ, baile, efectos y actuaciones artísticas."],
             ["Moderación por IA","La moderación automática es una función planificada, no activa en esta versión. La IA no debe sancionar únicamente por palabras aisladas."],
             ["Privacidad y términos","Los textos legales completos y el canal de soporte oficial se publicarán antes del lanzamiento público."]
-          ].filter(([a,b])=>(a+" "+b).toLowerCase().includes(helpQuery.toLowerCase())).map(([a,b])=><div key={a} className="rivyza-help-article"><strong>{a}</strong><p>{b}</p></div>)}</div>
-          :settingsSheet==="Estado de cuenta"?<div className="rivyza-feature-settings"><h3>Estado de cuenta</h3>{moderationLoadError&&<p role="alert" className="social-error">No se pudo consultar el estado de cuenta: {moderationLoadError}</p>}<p>{appLanguage==="en"?"Recorded active strikes: ":"Infracciones activas registradas: "}{myInfractions.filter(x=>x.status==="active").length}{appLanguage==="en"?". Each sanction is subject to review. A rejected chat comment or report alone does not add a strike.":". Las sanciones están sujetas a revisión. Un comentario filtrado o un reporte por sí solo no añade una X."}</p>{myInfractions.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?"X activa":"X retirada"} · {x.appeal_status==="in_review"?"En revisión":x.appeal_status||"Sin apelación"}</strong><p>{x.reason}</p>{x.status==="active"&&!x.appeal_status&&<><textarea maxLength={1000} aria-label={appLanguage==="en"?"Explain your appeal":"Explica tu apelación"} placeholder={appLanguage==="en"?"Explain why you want to appeal":"Explica por qué deseas apelar"} value={appealDrafts[x.id]||""} onChange={e=>setAppealDrafts(v=>({...v,[x.id]:e.target.value}))}/><button onClick={()=>submitAppeal(x.id)}>{appLanguage==="en"?"Appeal strike":"Apelar infracción"}</button></>}</div>)}<h3>Mensajes oficiales de RIVYZA</h3>{adminNotice.map(n=><div className="rivyza-admin-item" key={n.id}><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString()}</small>{n.strike_id&&<button onClick={()=>{setSettingsSheet("Estado de cuenta");}}>{appLanguage==="en"?"View and appeal strike":"Ver infracción y apelar"}</button>}</div>)}<p>{appLanguage==="en"?"Serious violations involving minors may result in full suspension with urgent review and a limited appeal process.":"Para sanciones graves contra menores se prevé suspensión total con revisión urgente y un proceso de apelación limitado."}</p></div>
+          ].filter(([a,b])=>(t(a)+" "+t(b)).toLowerCase().includes(helpQuery.toLowerCase())).map(([a,b])=><div key={a} className="rivyza-help-article"><strong>{t(a)}</strong><p>{t(b)}</p></div>)}</div>
+          :settingsSheet==="Estado de cuenta"?<div className="rivyza-feature-settings"><h3>{t("Estado de cuenta")}</h3>{moderationLoadError&&<p role="alert" className="social-error">{t("No se pudo consultar el estado de cuenta:")} {t(moderationLoadError)}</p>}<p>{appLanguage==="en"?"Recorded active strikes: ":"Infracciones activas registradas: "}{myInfractions.filter(x=>x.status==="active").length}{appLanguage==="en"?". Each sanction is subject to review. A rejected chat comment or report alone does not add a strike.":". Las sanciones están sujetas a revisión. Un comentario filtrado o un reporte por sí solo no añade una X."}</p>{myInfractions.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?t("X activa"):t("X retirada")} · {x.appeal_status==="in_review"?t("En revisión"):x.appeal_status||t("Sin apelación")}</strong><p>{x.reason}</p>{x.status==="active"&&!x.appeal_status&&<><textarea maxLength={1000} aria-label={appLanguage==="en"?"Explain your appeal":"Explica tu apelación"} placeholder={appLanguage==="en"?"Explain why you want to appeal":"Explica por qué deseas apelar"} value={appealDrafts[x.id]||""} onChange={e=>setAppealDrafts(v=>({...v,[x.id]:e.target.value}))}/><button onClick={()=>submitAppeal(x.id)}>{appLanguage==="en"?"Appeal strike":"Apelar infracción"}</button></>}</div>)}<h3>{t("Mensajes oficiales de RIVYZA")}</h3>{adminNotice.map(n=><div className="rivyza-admin-item" key={n.id}><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString()}</small>{n.strike_id&&<button onClick={()=>{setSettingsSheet("Estado de cuenta");}}>{appLanguage==="en"?"View and appeal strike":"Ver infracción y apelar"}</button>}</div>)}<p>{appLanguage==="en"?"Serious violations involving minors may result in full suspension with urgent review and a limited appeal process.":"Para sanciones graves contra menores se prevé suspensión total con revisión urgente y un proceso de apelación limitado."}</p></div>
           :settingsSheet==="Cuenta privada"?<div className="rivyza-feature-settings"><label className="rivyza-feature-toggle">{t("Cuenta privada")} <input type="checkbox" checked={privateAccount} onChange={e=>togglePrivateAccount(e.target.checked)}/></label><p>{appLanguage==="en"?"Hide your online status. In LIVE, only the host should be able to identify you; this rule also requires LIVE service integration.":"Oculta tu estado en línea. En los LIVE, solo el anfitrión debe poder identificarte; esta regla también requiere integración en el servicio LIVE."}</p></div>
-          :settingsSheet==="Cuentas bloqueadas"?<div className="rivyza-feature-settings rivyza-blocked-list">{blockedProfilesLoading?<p>Cargando cuentas bloqueadas…</p>:blockedUsers.length?blockedUsers.map(id=>{const person=blockedProfiles[id];const name=person?.display_name||person?.username||"Cuenta bloqueada";return <div className="rivyza-blocked-person" key={id}><span className="rivyza-blocked-avatar">{person?.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:<User size={21}/>}</span><span className="rivyza-blocked-details"><strong>{name}</strong><small>{person?.username?"@"+person.username:"Perfil no disponible"}</small></span><button type="button" className="rivyza-blocked-unblock" onClick={()=>{if(window.confirm(`¿Desbloquear a ${name}?`))setBlocked(id,false);}}>Desbloquear</button></div>}):<p>No tienes cuentas bloqueadas.</p>}</div>
+          :settingsSheet==="Cuentas bloqueadas"?<div className="rivyza-feature-settings rivyza-blocked-list">{blockedProfilesLoading?<p>{t("Cargando cuentas bloqueadas…")}</p>:blockedUsers.length?blockedUsers.map(id=>{const person=blockedProfiles[id];const name=person?.display_name||person?.username||"Cuenta bloqueada";return <div className="rivyza-blocked-person" key={id}><span className="rivyza-blocked-avatar">{person?.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:<User size={21}/>}</span><span className="rivyza-blocked-details"><strong>{name}</strong><small>{person?.username?"@"+person.username:t("Perfil no disponible")}</small></span><button type="button" className="rivyza-blocked-unblock" onClick={()=>{if(window.confirm(`¿Desbloquear a ${name}?`))setBlocked(id,false);}}>{t("Desbloquear")}</button></div>}):<p>{t("No tienes cuentas bloqueadas.")}</p>}</div>
            :settingsSheet==="Eliminar cuenta"?<div className="rivyza-feature-settings" style={{display:"grid",gap:16,textAlign:"center",padding:"24px 18px"}}>
             <Trash2 size={40} color="#ff4568" style={{margin:"0 auto"}}/>
             <h3 style={{margin:0}}>{deleteAccountStep===0?t("¿Quieres eliminar tu cuenta?"):t("¿Estás completamente seguro?")}</h3>
             <p style={{lineHeight:1.5,color:"#bbb"}}>{deleteAccountStep===0?t("Al eliminar tu cuenta, perderás acceso a tu perfil y a tu contenido."):t("Esta acción eliminará tu cuenta de RIVYZA y no podrás recuperarla una vez completada la eliminación definitiva.")}</p>
-            {deleteAccountError&&<p role="alert" style={{color:"#ff6b83"}}>{deleteAccountError}</p>}
+            {deleteAccountError&&<p role="alert" style={{color:"#ff6b83"}}>{t(deleteAccountError)}</p>}
             <button type="button" disabled={deleteAccountBusy} onClick={()=>deleteAccountStep===0?setDeleteAccountStep(1):permanentlyDeleteAccount()} style={{background:"#d92f50",color:"white",padding:14,border:0,borderRadius:12,fontWeight:800}}>{deleteAccountBusy?t("Eliminando cuenta…"):deleteAccountStep===0?t("Eliminar cuenta"):t("Sí, eliminar definitivamente")}</button>
             <button type="button" disabled={deleteAccountBusy} onClick={()=>{setDeleteAccountStep(0);setDeleteAccountError("");setSettingsSheet("");}} style={{background:"#25252b",color:"white",padding:14,border:0,borderRadius:12,fontWeight:700}}>{deleteAccountStep===0?t("Cancelar"):t("No, conservar mi cuenta")}</button>
           </div>
-          :settingsSheet==="Información de cuenta"?<div className="rivyza-feature-settings"><div className="rivyza-account-logo">R</div><h3>RIVYZA</h3><div className="rivyza-feature-row"><span>Usuario</span><strong>@{profile?.username||"usuario"}</strong></div><div className="rivyza-feature-row"><span>Registro</span><strong>{formatPostDateTime(user?.created_at||profile?.created_at)||"Sin fecha"}</strong></div><div className="rivyza-feature-row"><span>Estado</span><strong>Activa</strong></div><div className="rivyza-feature-row"><span>Infracciones</span><div className="rivyza-strikes">{[0,1,2].map(i=><span key={i} style={{color:i<myInfractions.filter(x=>x.status==="active").length?"#ff405c":"#777"}}>×</span>)}</div></div><p>{appLanguage==="en"?"Strikes require administrative review. Red X marks indicate active strikes recorded in RIVYZA.":"Las infracciones requieren revisión administrativa. Las X rojas reflejan infracciones activas registradas en RIVYZA."}</p></div>
+          :settingsSheet==="Información de cuenta"?<div className="rivyza-feature-settings"><div className="rivyza-account-logo">R</div><h3>RIVYZA</h3><div className="rivyza-feature-row"><span>{t("Usuario")}</span><strong>@{profile?.username||t("usuario")}</strong></div><div className="rivyza-feature-row"><span>{t("Registro")}</span><strong>{formatPostDateTime(user?.created_at||profile?.created_at,appLanguage)||t("Sin fecha")}</strong></div><div className="rivyza-feature-row"><span>{t("Estado")}</span><strong>{t("Activa")}</strong></div><div className="rivyza-feature-row"><span>{t("Infracciones")}</span><div className="rivyza-strikes">{[0,1,2].map(i=><span key={i} style={{color:i<myInfractions.filter(x=>x.status==="active").length?"#ff405c":"#777"}}>×</span>)}</div></div><p>{appLanguage==="en"?"Strikes require administrative review. Red X marks indicate active strikes recorded in RIVYZA.":"Las infracciones requieren revisión administrativa. Las X rojas reflejan infracciones activas registradas en RIVYZA."}</p></div>
           :settingsSheet==="Apariencia"?<div className="rivyza-feature-settings rivyza-appearance-panel"><p className="rivyza-appearance-intro">{appLanguage==="en"?"Customize RIVYZA colors. Videos and the camera retain their dark background for proper viewing.":"Personaliza los colores de RIVYZA. Los videos y la cámara conservarán su fondo oscuro para que el contenido se vea correctamente."}</p>{[["dark","Oscuro","Fondo oscuro"],["light","Claro","Fondo claro"],["auto","Automático","Según el teléfono"]].map(([value,label,description])=><button type="button" className={"rivyza-appearance-choice"+(appearance===value?" selected":"")} key={value} aria-pressed={appearance===value} onClick={()=>changeAppearance(value)}><span className={"rivyza-appearance-icon "+value}>{value==="dark"?<Moon size={19}/>:value==="light"?<span aria-hidden="true">☀</span>:<span aria-hidden="true">◐</span>}</span><span className="rivyza-appearance-description"><strong>{label}</strong><small>{description}</small></span><span className="rivyza-appearance-check">{appearance===value?"✓":""}</span></button>)}<p className="rivyza-appearance-saved">{appLanguage==="en"?"Your selection is automatically saved on this device.":"La selección se guarda automáticamente en este dispositivo."}</p></div>
-          :settingsSheet==="Seguridad y contraseña"?<div className="rivyza-feature-settings"><h3>{appLanguage==="en"?"Recover or change password":"Recuperar o cambiar contraseña"}</h3><p>{appLanguage==="en"?"We will send you a recovery link. If you use Google, change your password through Google.":"Te enviaremos un enlace de recuperación. Si usas Google, cambia la contraseña desde Google."}</p><input type="email" value={passwordEmail} onChange={e=>setPasswordEmail(e.target.value)} placeholder={user?.email||"Correo electrónico"}/><button onClick={sendPasswordReset}>Enviar enlace</button><p>{appLanguage==="en"?"Two-step verification and device management require additional Supabase Auth configuration.":"La verificación en dos pasos y la gestión de dispositivos requieren configuración adicional en Supabase Auth."}</p></div>
+          :settingsSheet==="Seguridad y contraseña"?<div className="rivyza-feature-settings"><h3>{appLanguage==="en"?"Recover or change password":"Recuperar o cambiar contraseña"}</h3><p>{appLanguage==="en"?"We will send you a recovery link. If you use Google, change your password through Google.":"Te enviaremos un enlace de recuperación. Si usas Google, cambia la contraseña desde Google."}</p><input type="email" value={passwordEmail} onChange={e=>setPasswordEmail(e.target.value)} placeholder={user?.email||t("Correo electrónico")}/><button onClick={sendPasswordReset}>{t("Enviar enlace")}</button><p>{appLanguage==="en"?"Two-step verification and device management require additional Supabase Auth configuration.":"La verificación en dos pasos y la gestión de dispositivos requieren configuración adicional en Supabase Auth."}</p></div>
            :settingsSheet==="Cambiar de cuenta"?<div className="rivyza-feature-settings rivyza-account-switcher">
-            <p className="rivyza-account-hint">Toca la foto para cambiar de cuenta.</p>
+            <p className="rivyza-account-hint">{t("Toca la foto para cambiar de cuenta.")}</p>
             <div className="rivyza-account-gallery">
               {savedAccounts.map(a=><div key={a.id} className="rivyza-account-tile">
-                <button type="button" disabled={accountBusy} onClick={()=>a.id===user?.id?setSettingsSheet(""):switchSavedAccount(a)} className={"rivyza-account-avatar-button"+(a.id===user?.id?" active":"")} aria-label={"Cambiar a "+a.name}>
+                <button type="button" disabled={accountBusy} onClick={()=>a.id===user?.id?setSettingsSheet(""):switchSavedAccount(a)} className={"rivyza-account-avatar-button"+(a.id===user?.id?" active":"")} aria-label={t("Cambiar a ")+a.name}>
                   {(a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar)?<img src={a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar} alt=""/>:<User size={31}/>}
                 </button>
                 <span className="rivyza-account-name">{a.id===user?.id?(profile?.display_name||profile?.username||a.name):a.name}</span>
-                {a.id===user?.id?<small className="rivyza-account-active">✓ Activa</small>:<button className="rivyza-account-remove" type="button" onClick={()=>{if(window.confirm("¿Quitar esta cuenta guardada del dispositivo?"))removeSavedAccount(a);}}>Quitar</button>}
+                {a.id===user?.id?<small className="rivyza-account-active">{t("✓ Activa")}</small>:<button className="rivyza-account-remove" type="button" onClick={()=>{if(window.confirm(t("¿Quitar esta cuenta guardada del dispositivo?")))removeSavedAccount(a);}}>{t("Quitar")}</button>}
               </div>)}
-              <div className="rivyza-account-tile"><button type="button" className="rivyza-account-avatar-button rivyza-account-add" onClick={addSavedAccount} disabled={accountBusy||savedAccounts.length>=5} aria-label="Agregar otra cuenta"><Plus size={32}/></button><span className="rivyza-account-name">Agregar cuenta</span></div>
+              <div className="rivyza-account-tile"><button type="button" className="rivyza-account-avatar-button rivyza-account-add" onClick={addSavedAccount} disabled={accountBusy||savedAccounts.length>=5} aria-label={t("Agregar otra cuenta")}><Plus size={32}/></button><span className="rivyza-account-name">{t("Agregar cuenta")}</span></div>
             </div>
             <p className="rivyza-account-hint">{appLanguage==="en"?"Up to 5 accounts on this device. If a session expires, sign in again.":"Hasta 5 cuentas en este dispositivo. Si una sesión caduca, tendrás que iniciar sesión de nuevo."}</p>
-            {accountError&&<p role="alert" className="rivyza-privacy-error">{accountError}</p>}
+            {accountError&&<p role="alert" className="rivyza-privacy-error">{t(accountError)}</p>}
           </div>
           :<p className="rivyza-sheet-soon">{t("Próximamente")}</p>}
         </div></div>}
@@ -4911,33 +4919,33 @@ async function applyPostCrop(){
       <header className={"profile-topbar compact rv-visitor-topbar"+(!coverPencilVisible?" rv-profile-scrolled":"")}>
         <button className={profileReturnToActivity?"rv-activity-profile-back":"profile-back"} aria-label={appLanguage==="en"?"Back":"Volver"} style={profileReturnToActivity?{display:"inline-flex",visibility:"visible",opacity:1,pointerEvents:"auto",position:"relative",zIndex:10,background:"transparent",border:0,padding:0,alignItems:"center",justifyContent:"center"}:undefined} onClick={()=>{if(profileReturnToActivity){setProfileReturnToActivity(false);setSelectedPost(null);setPostMenuOpen(false);setView("activity");return;}if(profileFromControl){setProfileFromControl(false);setSelectedPost(null);setView("control");return;}if(profileFromLive){returnToLive();return;}setSelectedPost(null);if(profileReturnToChat){setProfileReturnToChat(false);setView("messages");}else setView("home");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
         <span/>
-        {adminOwner&&coverPencilVisible&&<button type="button" className="rivyza-admin-dots" style={{marginLeft:"auto"}} aria-label="Administrar este perfil" onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
+        {adminOwner&&coverPencilVisible&&<button type="button" className="rivyza-admin-dots" style={{marginLeft:"auto"}} aria-label={t("Administrar este perfil")} onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
       </header>
 
 
-      {adminPanel&&<div className="rivyza-admin-overlay" role="presentation" onClick={()=>setAdminPanel(false)}><div className="rivyza-admin-card" role="dialog" aria-modal="true" aria-label="Panel de administración" onClick={e=>e.stopPropagation()}>
-        <div className="rivyza-admin-head"><strong>{adminInbox?"Bandeja administrativa":`Administrar ${adminTarget?.display_name||adminTarget?.username||"usuario"}`}</strong><button type="button" onClick={()=>setAdminPanel(false)}>✕</button></div>
-        {adminError&&<p role="alert" className="rivyza-admin-error">{adminError}</p>}
-        {!adminInbox&&<><h3>Infracciones X ({adminStrikes.filter(x=>x.status==="active").length}/3)</h3>
-          <p>Las sanciones se registran con motivo y fecha. Tres X activas restringen LIVE.</p>
-          <textarea placeholder="Motivo obligatorio para poner una X (mínimo 10 caracteres)" value={adminReason} onChange={e=>setAdminReason(e.target.value)} />
-          <button disabled={adminBusy||adminReason.trim().length<10||adminStrikes.filter(x=>x.status==="active").length>=3} onClick={()=>{if(window.confirm("¿Asignar una X y notificar oficialmente al usuario?"))adminDo("rivyza_admin_add_strike",{p_target:adminTarget.id,p_reason:adminReason.trim()});}}>Poner X y enviar aviso RIVYZA</button>
-          <div className="rivyza-admin-actions"><button type="button" disabled={adminBusy||!adminStrikes.some(x=>x.status==="active")} onClick={()=>{const active=adminStrikes.filter(x=>x.status==="active");if(active.length===1){const reason=window.prompt("Motivo para quitar la X (mínimo 5 caracteres):");if(reason?.trim().length>=5&&window.confirm("¿Retirar esta X y avisar al usuario?"))adminDo("rivyza_admin_remove_strike",{p_strike:active[0].id,p_reason:reason.trim()});}else if(active.length>1){document.getElementById("rivyza-active-strikes")?.scrollIntoView({behavior:"smooth",block:"center"});}}}>Quitar X{adminStrikes.filter(x=>x.status==="active").length>1?" (elige cuál abajo)":""}</button></div>
-          {adminStrikes.every(x=>x.status!=="active")&&<p>No hay X activas para retirar en esta cuenta.</p>}
-          <div id="rivyza-active-strikes"><strong>Historial de infracciones</strong></div>
-          {adminStrikes.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?"❌ X activa":"X retirada"} · {x.appeal_status==="in_review"?"En revisión":x.appeal_status||"Sin apelación"}</strong><p>{x.reason}</p><small>{new Date(x.created_at).toLocaleString()}</small>{x.status==="active"&&<button disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para retirar esta X:");if(reason?.trim().length>=5)adminDo("rivyza_admin_remove_strike",{p_strike:x.id,p_reason:reason.trim()});}}>Quitar X</button>}</div>)}
-          <div className="rivyza-admin-item"><h3>Control de LIVE</h3>
-            {adminLiveStatus?<><p><strong>Estado: {adminLiveStatus.allowed?"Permitido":"Suspendido"}</strong></p>
-            <p>{adminLiveStatus.manual_suspended?"Suspensión manual activa":adminLiveStatus.active_strikes>=3?"Suspensión por 3 X activas":"Sin suspensión"}</p>
-            {adminLiveStatus.manual_suspended?<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para restaurar LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm("¿Restaurar permiso manual de LIVE? Las 3 X activas siguen aplicando."))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:false,p_reason:reason.trim()});}}>Restaurar LIVE</button>
-            :<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo de suspensión LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm("¿Suspender LIVE y notificar oficialmente a esta cuenta?"))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:true,p_reason:reason.trim()});}}>Suspender LIVE</button>}</>
+      {adminPanel&&<div className="rivyza-admin-overlay" role="presentation" onClick={()=>setAdminPanel(false)}><div className="rivyza-admin-card" role="dialog" aria-modal="true" aria-label={t("Panel de administración")} onClick={e=>e.stopPropagation()}>
+        <div className="rivyza-admin-head"><strong>{adminInbox?t("Bandeja administrativa"):`Administrar ${adminTarget?.display_name||adminTarget?.username||"usuario"}`}</strong><button type="button" onClick={()=>setAdminPanel(false)}>✕</button></div>
+        {adminError&&<p role="alert" className="rivyza-admin-error">{t(adminError)}</p>}
+        {!adminInbox&&<><h3>{t("Infracciones X (")}{adminStrikes.filter(x=>x.status==="active").length}/3)</h3>
+          <p>{t("Las sanciones se registran con motivo y fecha. Tres X activas restringen LIVE.")}</p>
+          <textarea placeholder={t("Motivo obligatorio para poner una X (mínimo 10 caracteres)")} value={adminReason} onChange={e=>setAdminReason(e.target.value)} />
+          <button disabled={adminBusy||adminReason.trim().length<10||adminStrikes.filter(x=>x.status==="active").length>=3} onClick={()=>{if(window.confirm(t("¿Asignar una X y notificar oficialmente al usuario?")))adminDo("rivyza_admin_add_strike",{p_target:adminTarget.id,p_reason:adminReason.trim()});}}>{t("Poner X y enviar aviso RIVYZA")}</button>
+          <div className="rivyza-admin-actions"><button type="button" disabled={adminBusy||!adminStrikes.some(x=>x.status==="active")} onClick={()=>{const active=adminStrikes.filter(x=>x.status==="active");if(active.length===1){const reason=window.prompt("Motivo para quitar la X (mínimo 5 caracteres):");if(reason?.trim().length>=5&&window.confirm(t("¿Retirar esta X y avisar al usuario?")))adminDo("rivyza_admin_remove_strike",{p_strike:active[0].id,p_reason:reason.trim()});}else if(active.length>1){document.getElementById("rivyza-active-strikes")?.scrollIntoView({behavior:"smooth",block:"center"});}}}>{t("Quitar X")}{adminStrikes.filter(x=>x.status==="active").length>1?t(" (elige cuál abajo)"):""}</button></div>
+          {adminStrikes.every(x=>x.status!=="active")&&<p>{t("No hay X activas para retirar en esta cuenta.")}</p>}
+          <div id="rivyza-active-strikes"><strong>{t("Historial de infracciones")}</strong></div>
+          {adminStrikes.map(x=><div className="rivyza-admin-item" key={x.id}><strong>{x.status==="active"?t("❌ X activa"):t("X retirada")} · {x.appeal_status==="in_review"?t("En revisión"):x.appeal_status||t("Sin apelación")}</strong><p>{x.reason}</p><small>{new Date(x.created_at).toLocaleString()}</small>{x.status==="active"&&<button disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para retirar esta X:");if(reason?.trim().length>=5)adminDo("rivyza_admin_remove_strike",{p_strike:x.id,p_reason:reason.trim()});}}>{t("Quitar X")}</button>}</div>)}
+          <div className="rivyza-admin-item"><h3>{t("Control de LIVE")}</h3>
+            {adminLiveStatus?<><p><strong>{t("Estado:")} {adminLiveStatus.allowed?t("Permitido"):t("Suspendido")}</strong></p>
+            <p>{adminLiveStatus.manual_suspended?t("Suspensión manual activa"):adminLiveStatus.active_strikes>=3?t("Suspensión por 3 X activas"):t("Sin suspensión")}</p>
+            {adminLiveStatus.manual_suspended?<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo para restaurar LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm(t("¿Restaurar permiso manual de LIVE? Las 3 X activas siguen aplicando.")))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:false,p_reason:reason.trim()});}}>{t("Restaurar LIVE")}</button>
+            :<button type="button" disabled={adminBusy} onClick={()=>{const reason=window.prompt("Motivo de suspensión LIVE (mínimo 10 caracteres):");if(reason?.trim().length>=10&&window.confirm(t("¿Suspender LIVE y notificar oficialmente a esta cuenta?")))adminDo("rivyza_admin_set_live_suspension",{p_target:adminTarget.id,p_suspend:true,p_reason:reason.trim()});}}>{t("Suspender LIVE")}</button>}</>
             :<p>{appLanguage==="en"?"Status unavailable. Run this version's SQL before using these controls.":"Consulta de estado no disponible. Ejecuta el SQL de esta versión antes de utilizar estos controles."}</p>}
             <small>{appLanguage==="en"?"This suspension must also be checked by the server authorizing LIVE access and guests.":"Esta suspensión debe verificarse también en el servidor que autoriza la entrada a LIVE y a invitados."}</small></div>
-          <h3>Enviar mensaje oficial</h3><textarea value={adminReply} onChange={e=>setAdminReply(e.target.value)} placeholder="Mensaje de RIVYZA para este usuario"/><button disabled={adminBusy||adminReply.trim().length<2} onClick={()=>adminDo("rivyza_admin_send_notice",{p_target:adminTarget.id,p_body:adminReply.trim()})}>Enviar como RIVYZA</button>
+          <h3>{t("Enviar mensaje oficial")}</h3><textarea value={adminReply} onChange={e=>setAdminReply(e.target.value)} placeholder={t("Mensaje de RIVYZA para este usuario")}/><button disabled={adminBusy||adminReply.trim().length<2} onClick={()=>adminDo("rivyza_admin_send_notice",{p_target:adminTarget.id,p_body:adminReply.trim()})}>{t("Enviar como RIVYZA")}</button>
         </>}
-        {adminInbox&&<div className="rivyza-admin-item"><h3>Usuarios suspendidos de LIVE</h3>{adminSuspended.length===0?<p>No hay suspensiones registradas o no se pudo cargar la lista.</p>:adminSuspended.map(u=><div key={u.user_id}><strong>{u.username||u.user_id}</strong> · {u.reason||"3 X activas"} · {u.manual_suspended?"Manual":"Por infracciones"}</div>)}</div>}<h3>{adminInbox?"Reportes y apelaciones":"Apelaciones de esta cuenta"}</h3>
-        {adminCases.length===0&&<p>No hay casos pendientes.</p>}
-        {adminCases.map(c=><div className="rivyza-admin-item" key={c.id}><strong>{c.kind==="appeal"?"Apelación":"Reporte"} · {c.status==="in_review"?"En revisión":c.status}</strong><p>{c.body}</p><small>{new Date(c.created_at).toLocaleString()}</small>{adminInbox&&<p>Usuario: {c.user_id}</p>}{c.status==="in_review"&&<div className="rivyza-admin-actions"><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Respuesta oficial (motivo):");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:true,p_reply:note.trim()});}}>{appLanguage==="en"?"Accept appeal / remove strike":"Aceptar apelación / quitar X"}</button><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Motivo de la decisión:");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:false,p_reply:note.trim()});}}>Mantener X</button></div>}</div>)}
+        {adminInbox&&<div className="rivyza-admin-item"><h3>{t("Usuarios suspendidos de LIVE")}</h3>{adminSuspended.length===0?<p>{t("No hay suspensiones registradas o no se pudo cargar la lista.")}</p>:adminSuspended.map(u=><div key={u.user_id}><strong>{u.username||u.user_id}</strong> · {u.reason||t("3 X activas")} · {u.manual_suspended?"Manual":t("Por infracciones")}</div>)}</div>}<h3>{adminInbox?t("Reportes y apelaciones"):t("Apelaciones de esta cuenta")}</h3>
+        {adminCases.length===0&&<p>{t("No hay casos pendientes.")}</p>}
+        {adminCases.map(c=><div className="rivyza-admin-item" key={c.id}><strong>{c.kind==="appeal"?t("Apelación"):t("Reporte")} · {c.status==="in_review"?t("En revisión"):c.status}</strong><p>{c.body}</p><small>{new Date(c.created_at).toLocaleString()}</small>{adminInbox&&<p>{t("Usuario:")} {c.user_id}</p>}{c.status==="in_review"&&<div className="rivyza-admin-actions"><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Respuesta oficial (motivo):");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:true,p_reply:note.trim()});}}>{appLanguage==="en"?"Accept appeal / remove strike":"Aceptar apelación / quitar X"}</button><button disabled={adminBusy} onClick={()=>{const note=window.prompt("Motivo de la decisión:");if(note?.trim().length>=5)adminDo("rivyza_admin_resolve_case",{p_case:c.id,p_approve:false,p_reply:note.trim()});}}>{t("Mantener X")}</button></div>}</div>)}
       </div></div>}
 
       
@@ -4945,8 +4953,8 @@ async function applyPostCrop(){
 <RivyzaProfileCover supabase={supabase} userId={viewedProfile.id} own={false} lang={appLanguage}/>
         <div className="profile-heading-row">
           <div className="profile-heading-copy">
-            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{viewedProfile.display_name||viewedProfile.username||"Usuario"}</h1>
-            <div className="public-handle">@{viewedProfile.username||"usuario"}</div>{adminOwner&&publicStrikeCount>0&&<div className="rivyza-public-strikes" title="Infracciones activas de las normas de RIVYZA">{Array.from({length:Math.min(3,publicStrikeCount)},(_,i)=><span key={i}>✖</span>)} <small>{publicStrikeCount} infracción{publicStrikeCount===1?"":"es"} activa{publicStrikeCount===1?"":"s"} de RIVYZA</small></div>}
+            <h1 style={{textAlign:"left",alignSelf:"flex-start",marginLeft:0,marginRight:0,width:"100%",position:"static",transform:"none",inset:"auto",padding:0,boxSizing:"border-box"}}>{viewedProfile.display_name||viewedProfile.username||t("Usuario")}</h1>
+            <div className="public-handle">@{viewedProfile.username||t("usuario")}</div>{adminOwner&&publicStrikeCount>0&&<div className="rivyza-public-strikes" title={t("Infracciones activas de las normas de RIVYZA")}>{Array.from({length:Math.min(3,publicStrikeCount)},(_,i)=><span key={i}>✖</span>)} <small>{publicStrikeCount} {t("infracción")}{publicStrikeCount===1?"":"es"} {t("activa")}{publicStrikeCount===1?"":"s"} {t("de RIVYZA")}</small></div>}
             {viewedProfile.show_country && viewedProfile.country_code && (
               <div className="profile-country">
                 <img
@@ -4956,14 +4964,14 @@ async function applyPostCrop(){
                   width="28" height="21" alt="" loading="lazy"
                 />
                 <span className="profile-country-name">
-                  {viewedProfile.country_name || regionNames.of(viewedProfile.country_code) || viewedProfile.country_code}
+                  {regionNames.of(viewedProfile.country_code) || viewedProfile.country_name || viewedProfile.country_code}
                 </span>
               </div>
             )}
           </div>
           <div className="profile-photo-edit-wrap visitor-avatar-wrap rivyza-presence-anchor">
             {liveHostIds.includes(viewedProfile.id)?
-              <button type="button" className="rivyza-profile-live-avatar" onClick={()=>enterProfileLive(viewedProfile.id)} aria-label={`Entrar como espectador al LIVE de ${viewedProfile.display_name||viewedProfile.username||"usuario"}`} title="Entrar al LIVE como espectador">
+              <button type="button" className="rivyza-profile-live-avatar" onClick={()=>enterProfileLive(viewedProfile.id)} aria-label={`Entrar como espectador al LIVE de ${viewedProfile.display_name||viewedProfile.username||"usuario"}`} title={t("Entrar al LIVE como espectador")}>
                 {viewedProfile.avatar_url?<img className="public-profile-photo" src={viewedProfile.avatar_url} alt="" decoding="async"/>:<div className="public-profile-photo fallback">{(viewedProfile.display_name?.[0]||viewedProfile.username?.[0]||"R").toUpperCase()}</div>}
               </button>
               :viewedProfile.avatar_url?<img className="public-profile-photo" src={viewedProfile.avatar_url} alt={viewedProfile.display_name||viewedProfile.username} decoding="async"/>:<div className="public-profile-photo fallback">{(viewedProfile.display_name?.[0]||viewedProfile.username?.[0]||"R").toUpperCase()}</div>
@@ -4973,23 +4981,23 @@ async function applyPostCrop(){
         </div>
 
         <div className="profile-stats compact-stats">
-          <button onClick={()=>openSocialList(viewedProfile.id,"following")}><strong>{viewedFollowingCount}</strong><span>Following</span></button>
-          <button onClick={()=>openSocialList(viewedProfile.id,"followers")}><strong>{viewedFollowersCount}</strong><span>Followers</span></button>
+          <button onClick={()=>openSocialList(viewedProfile.id,"following")}><strong>{viewedFollowingCount}</strong><span>{t("Siguiendo")}</span></button>
+          <button onClick={()=>openSocialList(viewedProfile.id,"followers")}><strong>{viewedFollowersCount}</strong><span>{t("Seguidores")}</span></button>
           <button><strong>{viewedLikesCount}</strong><span>Likes</span></button>
         </div>
         <div className="visitor-follow-row rivyza-visitor-actions"><div className="social-profile-message"><button onClick={()=>openSocialPeer(viewedProfile)}><MessageCircle size={18}/> {t("Enviar mensaje")}</button></div>
           <button type="button" className={`visitor-follow-btn ${isFollowingViewed?"following":""}`}
             disabled={followBusy||blockedUsers.includes(viewedProfile.id)} onClick={toggleFollowViewed}>
-            <UserRoundPlus size={17}/>{followBusy?"...":isFollowingViewed?"Siguiendo":"Seguir"}
+            <UserRoundPlus size={17}/>{followBusy?"...":isFollowingViewed?t("Siguiendo"):t("Seguir")}
           </button>
-          <button type="button" className={`rivyza-mini-action ${liveBellIds.includes(viewedProfile.id)?"active":""}`} title="Avisarme cuando inicie LIVE" aria-label="Avisos de LIVE" onClick={()=>toggleLiveBell(viewedProfile.id)}><Bell size={19}/></button>
-          <button type="button" className="rivyza-mini-action block" title="Bloquear cuenta" aria-label="Bloquear cuenta" onClick={()=>{if(window.confirm("¿Bloquear a esta persona?"))setBlocked(viewedProfile.id,true);}}><Ban size={19}/></button>
+          <button type="button" className={`rivyza-mini-action ${liveBellIds.includes(viewedProfile.id)?"active":""}`} title={t("Avisarme cuando inicie LIVE")} aria-label={t("Avisos de LIVE")} onClick={()=>toggleLiveBell(viewedProfile.id)}><Bell size={19}/></button>
+          <button type="button" className="rivyza-mini-action block" title={t("Bloquear cuenta")} aria-label={t("Bloquear cuenta")} onClick={()=>{if(window.confirm(t("¿Bloquear a esta persona?")))setBlocked(viewedProfile.id,true);}}><Ban size={19}/></button>
         </div>
 
         {viewedProfile.bio && <p className="public-bio">{viewedProfile.bio}</p>}
         <FanClub supabase={supabase} userId={user?.id} creatorId={viewedProfile?.id} lang={appLanguage} blocked={blockedUsers.includes(viewedProfile?.id)}/>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div style={{flex:1,minWidth:0}}><div className="profile-links-stack" style={{display:"flex",flexDirection:"column",gap:9,alignItems:"flex-start",width:"100%",maxWidth:140}}>
-          {viewedProfile.website_url && <a href={viewedProfile.website_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #61caff55",background:"linear-gradient(115deg,#61caff18,#11101d 72%)",color:"#61caff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #61caff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><LinkIcon size={16}/><span>Website</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
+          {viewedProfile.website_url && <a href={viewedProfile.website_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #61caff55",background:"linear-gradient(115deg,#61caff18,#11101d 72%)",color:"#61caff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #61caff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><LinkIcon size={16}/><span>{t("Sitio web")}</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
           {viewedProfile.youtube_url && <a href={viewedProfile.youtube_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #ff597a55",background:"linear-gradient(115deg,#ff597a18,#11101d 72%)",color:"#ff597a",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #ff597a0d",textDecoration:"none",fontSize:12,fontWeight:600}}><Youtube size={16}/><span>YouTube</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
           {viewedProfile.instagram_url && <a href={viewedProfile.instagram_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #e88bff55",background:"linear-gradient(115deg,#e88bff18,#11101d 72%)",color:"#e88bff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #e88bff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><Instagram size={16}/><span>Instagram</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
           {viewedProfile.facebook_url && <a href={viewedProfile.facebook_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #80aaff55",background:"linear-gradient(115deg,#80aaff18,#11101d 72%)",color:"#80aaff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #80aaff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><Facebook size={16}/><span>Facebook</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
@@ -4998,16 +5006,16 @@ async function applyPostCrop(){
 
       <section className="profile-content-section">
         <div className="profile-content-tabs visitor-tabs">
-          {adminOwner&&!coverPencilVisible&&<button type="button" className="rivyza-admin-dots" style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",width:40,height:40,padding:7,margin:0,color:"inherit",display:"flex",alignItems:"center",justifyContent:"center"}} aria-label="Administrar este perfil" onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
+          {adminOwner&&!coverPencilVisible&&<button type="button" className="rivyza-admin-dots" style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",width:40,height:40,padding:7,margin:0,color:"inherit",display:"flex",alignItems:"center",justifyContent:"center"}} aria-label={t("Administrar este perfil")} onClick={()=>adminOpen(viewedProfile)}><MoreHorizontal size={25}/></button>}
           <button className={viewedProfileTab==="posts"?"active":""} onClick={()=>setViewedProfileTab("posts")}><Grid3X3 size={20}/></button>
-          {viewedLikesAllowed&&<button className={viewedProfileTab==="likes"?"active":""} onClick={()=>setViewedProfileTab("likes")} aria-label="Me gusta"><Heart size={20}/></button>}
-          {visitorFavoritesAllowed&&<button type="button" className={viewedProfileTab==="favorites"?"active":""} onClick={()=>setViewedProfileTab("favorites")} aria-label="Favoritos"><Bookmark size={20}/></button>}
+          {viewedLikesAllowed&&<button className={viewedProfileTab==="likes"?"active":""} onClick={()=>setViewedProfileTab("likes")} aria-label={t("Me gusta")}><Heart size={20}/></button>}
+          {visitorFavoritesAllowed&&<button type="button" className={viewedProfileTab==="favorites"?"active":""} onClick={()=>setViewedProfileTab("favorites")} aria-label={t("Favoritos")}><Bookmark size={20}/></button>}
         </div>
-        {viewedProfileTab==="favorites"&&visitorFavoritesAllowed?<div className="posts-grid">{visitorFavorites.posts.length?visitorFavorites.posts.map(post=><button type="button" className="profile-post-card" key={post.id} onClick={()=>openPost(post)}>{post.media_type==="photo"?<img src={post.media_path} alt={post.caption||"Publicación"}/>:<video src={post.media_path+"#t=0.1"} muted playsInline preload="metadata"/>}</button>):<p>{appLanguage==="en"?"No saved posts to show.":"No hay favoritos para mostrar."}</p>}</div>:viewedProfileTab==="likes"&&viewedLikesAllowed?<div className="posts-grid">{viewedLikesLoading?<p>Cargando Me gusta…</p>:viewedLikedPosts.length?viewedLikedPosts.map(post=><button type="button" className="profile-post-card" key={post.id} onClick={()=>openPost(post)}>{post.media_type==="photo"?<img src={post.media_path} alt={post.caption||"Publicación"}/>:<video src={`${post.media_path}#t=0.1`} muted playsInline preload="metadata"/>}</button>):<p>No hay publicaciones que mostrar.</p>}</div>:<div className="posts-grid">
+        {viewedProfileTab==="favorites"&&visitorFavoritesAllowed?<div className="posts-grid">{visitorFavorites.posts.length?visitorFavorites.posts.map(post=><button type="button" className="profile-post-card" key={post.id} onClick={()=>openPost(post)}>{post.media_type==="photo"?<img src={post.media_path} alt={post.caption||t("Publicación")}/>:<video src={post.media_path+"#t=0.1"} muted playsInline preload="metadata"/>}</button>):<p>{appLanguage==="en"?"No saved posts to show.":"No hay favoritos para mostrar."}</p>}</div>:viewedProfileTab==="likes"&&viewedLikesAllowed?<div className="posts-grid">{viewedLikesLoading?<p>{t("Cargando Me gusta…")}</p>:viewedLikedPosts.length?viewedLikedPosts.map(post=><button type="button" className="profile-post-card" key={post.id} onClick={()=>openPost(post)}>{post.media_type==="photo"?<img src={post.media_path} alt={post.caption||t("Publicación")}/>:<video src={`${post.media_path}#t=0.1`} muted playsInline preload="metadata"/>}</button>):<p>{t("No hay publicaciones que mostrar.")}</p>}</div>:<div className="posts-grid">
           {viewedProfilePosts.length > 0 ? viewedProfilePosts.map(post=>(
             <div className="profile-post-card" style={{position:"relative"}} key={post.id} onClick={()=>openPost(post)}>
               {post.media_type==="photo"
-                ? <img src={post.media_path} alt={post.caption||"Publicación"}/>
+                ? <img src={post.media_path} alt={post.caption||t("Publicación")}/>
                 : <ProfileBoomerang src={post.media_path}/>
               }
               {profileLikeBadge(post)}
@@ -5025,16 +5033,16 @@ async function applyPostCrop(){
               <strong>{socialListTitle}</strong><span></span>
             </header>
             <div className="social-list-body">
-              {socialListLoading && <p className="social-list-empty">Cargando...</p>}
+              {socialListLoading && <p className="social-list-empty">{t("Cargando...")}</p>}
               {!socialListLoading && !socialListRows.length && <p className="social-list-empty">{appLanguage==="en"?"No users here yet.":"Todavía no hay usuarios aquí."}</p>}
               {socialListRows.map(person=>(
                 <div className="social-person-row" key={person.id}>
                   <button className="people-result social-person-open" onClick={()=>{setSocialListOpen(false);openUserProfile(person);}}>
                     <span className="rivyza-list-avatar rivyza-presence-anchor">{person.avatar_url?<img src={person.avatar_url} alt={person.display_name||person.username} decoding="async"/>:<span className="people-result-fallback">{(person.display_name?.[0]||person.username?.[0]||"R").toUpperCase()}</span>}{onlineDot(person.id)}</span>
                     <span className="people-result-copy">
-                      <strong>{person.display_name||person.username||"Usuario"}</strong>
-                      <small>@{person.username||"usuario"}</small>
-                      {person.id!==user?.id && <em className={`follow-back-label ${person.follows_me?"follows-me":""}`}>{person.follows_me?"Te sigue":"No te sigue"}</em>}
+                      <strong>{person.display_name||person.username||t("Usuario")}</strong>
+                      <small>@{person.username||t("usuario")}</small>
+                      {person.id!==user?.id && <em className={`follow-back-label ${person.follows_me?"follows-me":""}`}>{person.follows_me?t("Te sigue"):t("No te sigue")}</em>}
                     </span>
                   </button>
                   {person.id!==user?.id && person.i_follow && (
@@ -5050,9 +5058,9 @@ async function applyPostCrop(){
       {selectedPost && (
         <div className="post-detail-overlay">
           <header className="post-detail-topbar">
-            <button type="button" onClick={()=>{if(postOpenedFromAlert)closeNotificationPost();else{setSelectedPost(null);setPostMenuOpen(false);}}} aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
+            <button type="button" onClick={()=>{if(postOpenedFromAlert)closeNotificationPost();else{setSelectedPost(null);setPostMenuOpen(false);}}} aria-label={t("Volver")}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
             <strong>{t("Publicación")}</strong>
-            <button type="button" onClick={()=>setPostMenuOpen(v=>!v)} aria-label="Opciones"><MoreHorizontal size={25}/></button>
+            <button type="button" onClick={()=>setPostMenuOpen(v=>!v)} aria-label={t("Opciones")}><MoreHorizontal size={25}/></button>
           </header>
           <div className="post-detail-media post-swipe-viewer" onTouchStart={handlePostTouchStart} onTouchEnd={handlePostTouchEnd} onWheel={handlePostWheel}>
 
@@ -5081,7 +5089,7 @@ async function applyPostCrop(){
           <div className="post-detail-info">
             {selectedPost.caption && <p className="post-detail-caption">{renderMentionText(selectedPost.caption)}</p>}
             <ReactionSourceLink supabase={supabase} userId={user?.id} post={selectedPost} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
-            <div className="post-public-stamp">Publicado · {formatPostDate(selectedPost.created_at)}</div>
+            <div className="post-public-stamp">{t("Publicado ·")} {formatPostDate(selectedPost.created_at)}</div>
             <div className="post-detail-actions">
               <button type="button" className={postLiked?"liked":""} onClick={togglePostLike}><Heart size={23} fill={postLiked?"currentColor":"none"}/><span>{Number(postLikeCount||0).toLocaleString("en-US")}</span></button>
               {selectedPost.user_id===user?.id && postLikeCount>0 && <button type="button" className="who-liked-btn" onClick={openPostLikers}>{appLanguage==="en"?"See who liked":"Ver quién dio like"}</button>}
@@ -5089,19 +5097,19 @@ async function applyPostCrop(){
               {favoriteButton(selectedPost,true)}
               <button type="button" onClick={()=>openShare(selectedPost)}><Share2 size={23}/><span>{t("Compartir")}</span></button>
             </div>
-            {postActionMessage && <div className="post-action-message">{postActionMessage}</div>}
+            {postActionMessage && <div className="post-action-message">{t(postActionMessage)}</div>}
           </div>
           {postMenuOpen && (
             <div className="post-menu-backdrop" onClick={()=>setPostMenuOpen(false)}>
               <div className="post-menu-sheet" onClick={e=>e.stopPropagation()}>
-                <button type="button" onClick={()=>openShare(selectedPost)}><Share2 size={20}/>Compartir en RIVYZA</button>
-                <button type="button" onClick={copyPostLink}><LinkIcon size={20}/>Copiar enlace</button>
+                <button type="button" onClick={()=>openShare(selectedPost)}><Share2 size={20}/>{t("Compartir en RIVYZA")}</button>
+                <button type="button" onClick={copyPostLink}><LinkIcon size={20}/>{t("Copiar enlace")}</button>
                 {selectedPost?.user_id!==user?.id&&<button type="button" onClick={()=>startReport("post",selectedPost.id)}><ShieldCheck size={20}/>{appLanguage==="en"?"Report post":"Reportar publicación"}</button>}
                 <button type="button" onClick={()=>setPostMenuOpen(false)}>{t("Cancelar")}</button>
               </div>
             </div>
           )}
-      {reportTarget&&<div className="post-menu-backdrop" style={{zIndex:10000}} onClick={()=>setReportTarget(null)}><div className="post-menu-sheet rivyza-report-sheet" onClick={e=>e.stopPropagation()}><h3>Reportar contenido</h3><p>{appLanguage==="en"?"Choose a reason. Your identity will not be shown to the reported user.":"Elige el motivo. Tu identidad no se mostrará al usuario reportado."}</p><select aria-label="Motivo del reporte" value={reportReason} onChange={e=>setReportReason(e.target.value)}>{[["harassment","Acoso o insultos"],["threats","Amenazas"],["child_safety","Explotación o riesgo sexual de menores"],["sexual","Contenido sexual inapropiado"],["violence","Violencia"],["hate","Discriminación u odio"],["spam","Spam o estafa"],["privacy","Violación de privacidad"],["other","Otro"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><textarea aria-label="Detalles opcionales" placeholder="Detalles (opcional)" maxLength={1000} value={reportDetails} onChange={e=>setReportDetails(e.target.value)}/>{reportFeedback&&<p role="alert">{reportFeedback}</p>}<button type="button" disabled={reportBusy} onClick={submitReport}>{reportBusy?"Enviando...":"Enviar reporte"}</button><button type="button" onClick={()=>setReportTarget(null)}>Cancelar</button></div></div>}
+      {reportTarget&&<div className="post-menu-backdrop" style={{zIndex:10000}} onClick={()=>setReportTarget(null)}><div className="post-menu-sheet rivyza-report-sheet" onClick={e=>e.stopPropagation()}><h3>{t("Reportar contenido")}</h3><p>{appLanguage==="en"?"Choose a reason. Your identity will not be shown to the reported user.":"Elige el motivo. Tu identidad no se mostrará al usuario reportado."}</p><select aria-label={t("Motivo del reporte")} value={reportReason} onChange={e=>setReportReason(e.target.value)}>{[["harassment","Acoso o insultos"],["threats","Amenazas"],["child_safety","Explotación o riesgo sexual de menores"],["sexual","Contenido sexual inapropiado"],["violence","Violencia"],["hate","Discriminación u odio"],["spam","Spam o estafa"],["privacy","Violación de privacidad"],["other","Otro"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><textarea aria-label={t("Detalles opcionales")} placeholder={t("Detalles (opcional)")} maxLength={1000} value={reportDetails} onChange={e=>setReportDetails(e.target.value)}/>{reportFeedback&&<p role="alert">{reportFeedback}</p>}<button type="button" disabled={reportBusy} onClick={submitReport}>{reportBusy?t("Enviando..."):t("Enviar reporte")}</button><button type="button" onClick={()=>setReportTarget(null)}>{t("Cancelar")}</button></div></div>}
           {commentsOpen && renderCommentsSheet()}
         </div>
       )}
@@ -5119,19 +5127,19 @@ async function applyPostCrop(){
 
   const renderOwnOriginalProfile = () => <main className="public-profile-shell">
       {settingsSheet==="Cambiar de cuenta"&&<div className="rivyza-sheet-overlay" style={{position:"fixed",inset:0,zIndex:2147483002}} onClick={()=>setSettingsSheet("")}><div className="rivyza-sheet-panel" role="dialog" aria-modal="true" aria-label={t("Cambiar de cuenta")} onClick={e=>e.stopPropagation()}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:12}}><strong>{t("Cambiar de cuenta")}</strong><button type="button" onClick={()=>setSettingsSheet("")} aria-label={appLanguage==="en"?"Close":"Cerrar"} style={{background:"transparent",border:0,color:"inherit",fontSize:24}}>×</button></div><div className="rivyza-feature-settings rivyza-account-switcher">
-            <p className="rivyza-account-hint">Toca la foto para cambiar de cuenta.</p>
+            <p className="rivyza-account-hint">{t("Toca la foto para cambiar de cuenta.")}</p>
             <div className="rivyza-account-gallery">
               {savedAccounts.map(a=><div key={a.id} className="rivyza-account-tile">
-                <button type="button" disabled={accountBusy} onClick={()=>a.id===user?.id?setSettingsSheet(""):switchSavedAccount(a)} className={"rivyza-account-avatar-button"+(a.id===user?.id?" active":"")} aria-label={"Cambiar a "+a.name}>
+                <button type="button" disabled={accountBusy} onClick={()=>a.id===user?.id?setSettingsSheet(""):switchSavedAccount(a)} className={"rivyza-account-avatar-button"+(a.id===user?.id?" active":"")} aria-label={t("Cambiar a ")+a.name}>
                   {(a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar)?<img src={a.id===user?.id?profile?.avatar_url||a.avatar:a.avatar} alt=""/>:<User size={31}/>}
                 </button>
                 <span className="rivyza-account-name">{a.id===user?.id?(profile?.display_name||profile?.username||a.name):a.name}</span>
-                {a.id===user?.id?<small className="rivyza-account-active">✓ Activa</small>:<button className="rivyza-account-remove" type="button" onClick={()=>{if(window.confirm("¿Quitar esta cuenta guardada del dispositivo?"))removeSavedAccount(a);}}>Quitar</button>}
+                {a.id===user?.id?<small className="rivyza-account-active">{t("✓ Activa")}</small>:<button className="rivyza-account-remove" type="button" onClick={()=>{if(window.confirm(t("¿Quitar esta cuenta guardada del dispositivo?")))removeSavedAccount(a);}}>{t("Quitar")}</button>}
               </div>)}
-              <div className="rivyza-account-tile"><button type="button" className="rivyza-account-avatar-button rivyza-account-add" onClick={addSavedAccount} disabled={accountBusy||savedAccounts.length>=5} aria-label="Agregar otra cuenta"><Plus size={32}/></button><span className="rivyza-account-name">Agregar cuenta</span></div>
+              <div className="rivyza-account-tile"><button type="button" className="rivyza-account-avatar-button rivyza-account-add" onClick={addSavedAccount} disabled={accountBusy||savedAccounts.length>=5} aria-label={t("Agregar otra cuenta")}><Plus size={32}/></button><span className="rivyza-account-name">{t("Agregar cuenta")}</span></div>
             </div>
             <p className="rivyza-account-hint">{appLanguage==="en"?"Up to 5 accounts on this device. If a session expires, sign in again.":"Hasta 5 cuentas en este dispositivo. Si una sesión caduca, tendrás que iniciar sesión de nuevo."}</p>
-            {accountError&&<p role="alert" className="rivyza-privacy-error">{accountError}</p>}
+            {accountError&&<p role="alert" className="rivyza-privacy-error">{t(accountError)}</p>}
           </div></div></div>}
 
       <header className={"profile-topbar compact rv-own-topbar"+(profileCoverEnabled?" rv-cover-topbar":"")+(!coverPencilVisible?" rv-profile-scrolled":"")}>
@@ -5159,7 +5167,7 @@ async function applyPostCrop(){
                   loading="lazy"
                 />
                 <span className="profile-country-name">
-                  {profile.country_name || regionNames.of(profile.country_code) || profile.country_code}
+                  {regionNames.of(profile.country_code) || profile.country_name || profile.country_code}
                 </span>
               </div>
             )}
@@ -5178,8 +5186,8 @@ async function applyPostCrop(){
         </div>
 
         <div className="profile-stats compact-stats" style={{gridColumn:1,margin:0,alignSelf:"end",minWidth:0}}> 
-          <button onClick={()=>openSocialList(user.id,"following")}><strong>{ownFollowingCount}</strong><span>Following</span></button>
-          <button onClick={()=>openSocialList(user.id,"followers")}><strong>{ownFollowersCount}</strong><span>Followers</span></button>
+          <button onClick={()=>openSocialList(user.id,"following")}><strong>{ownFollowingCount}</strong><span>{t("Siguiendo")}</span></button>
+          <button onClick={()=>openSocialList(user.id,"followers")}><strong>{ownFollowersCount}</strong><span>{t("Seguidores")}</span></button>
           <button><strong>{ownLikesCount}</strong><span>Likes</span></button>
         </div>
           {!profileFromLive&&<button type="button" onClick={()=>openLiveCreator(false,true)} aria-label={appLanguage==="en"?"Go LIVE":"Crear LIVE"} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:3,gridColumn:2,justifySelf:"center",alignSelf:"end",minWidth:0,padding:0,background:"transparent",border:0,color:"#ff397c"}}><span style={{display:"grid",placeItems:"center",width:30,height:26,borderRadius:9,background:"linear-gradient(135deg,#ff397c,#ed174c)",color:"white"}}><Radio size={19}/></span><span style={{fontSize:"inherit",fontWeight:600,whiteSpace:"nowrap",color:"#ff397c"}}>{appLanguage==="en"?"Go LIVE":"Crear LIVE"}</span></button>}
@@ -5189,7 +5197,7 @@ async function applyPostCrop(){
         <FanClub supabase={supabase} userId={user?.id} creatorId={user?.id} lang={appLanguage} privateAccount={privateAccount}/>
 
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div style={{flex:1,minWidth:0}}><div className="profile-links-stack" style={{display:"flex",flexDirection:"column",gap:9,alignItems:"flex-start",width:"100%",maxWidth:140}}>
-          {profile?.website_url && <a href={profile.website_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #61caff55",background:"linear-gradient(115deg,#61caff18,#11101d 72%)",color:"#61caff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #61caff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><LinkIcon size={16}/><span>Website</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
+          {profile?.website_url && <a href={profile.website_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #61caff55",background:"linear-gradient(115deg,#61caff18,#11101d 72%)",color:"#61caff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #61caff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><LinkIcon size={16}/><span>{t("Sitio web")}</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
           {profile?.youtube_url && <a href={profile.youtube_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #ff597a55",background:"linear-gradient(115deg,#ff597a18,#11101d 72%)",color:"#ff597a",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #ff597a0d",textDecoration:"none",fontSize:12,fontWeight:600}}><Youtube size={16}/><span>YouTube</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
           {profile?.instagram_url && <a href={profile.instagram_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #e88bff55",background:"linear-gradient(115deg,#e88bff18,#11101d 72%)",color:"#e88bff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #e88bff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><Instagram size={16}/><span>Instagram</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
           {profile?.facebook_url && <a href={profile.facebook_url} target="_blank" rel="noreferrer" style={{display:"flex",alignItems:"center",gap:6,width:"100%",minWidth:0,maxWidth:"100%",boxSizing:"border-box",height:32,minHeight:32,padding:"4px 7px",borderRadius:8,border:"1px solid #80aaff55",background:"linear-gradient(115deg,#80aaff18,#11101d 72%)",color:"#80aaff",boxShadow:"inset 0 1px 0 #ffffff0c,0 2px 9px #80aaff0d",textDecoration:"none",fontSize:12,fontWeight:600}}><Facebook size={16}/><span>Facebook</span><span aria-hidden="true" style={{marginLeft:"auto",fontSize:15,opacity:.75}}>↗</span></a>}
@@ -5221,7 +5229,7 @@ async function applyPostCrop(){
                   onClick={()=>openPost(post)}
                 >
                   {post.media_type==="photo" ? (
-                    <img src={post.media_path} alt={post.caption||"Publicación"}/>
+                    <img src={post.media_path} alt={post.caption||t("Publicación")}/>
                   ) : (
                     <ProfileBoomerang src={post.media_path}/>
                   )}
@@ -5250,9 +5258,9 @@ async function applyPostCrop(){
       {selectedPost && (
         <div className="post-detail-overlay">
           <header className="post-detail-topbar">
-            <button type="button" onClick={()=>{if(postOpenedFromAlert)closeNotificationPost();else{setSelectedPost(null);setPostMenuOpen(false);}}} aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
+            <button type="button" onClick={()=>{if(postOpenedFromAlert)closeNotificationPost();else{setSelectedPost(null);setPostMenuOpen(false);}}} aria-label={t("Volver")}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
             <strong>{t("Publicación")}</strong>
-            <button type="button" onClick={()=>setPostMenuOpen(v=>!v)} aria-label="Opciones"><MoreHorizontal size={25}/></button>
+            <button type="button" onClick={()=>setPostMenuOpen(v=>!v)} aria-label={t("Opciones")}><MoreHorizontal size={25}/></button>
           </header>
 
           <div
@@ -5289,7 +5297,7 @@ async function applyPostCrop(){
             {selectedPost.caption && <p className="post-detail-caption">{renderMentionText(selectedPost.caption)}</p>}
             <ReactionSourceLink supabase={supabase} userId={user?.id} post={selectedPost} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
             <div className="post-public-stamp" data-rivyza-stamp="v13.6">
-              Publicado · {formatPostDate(selectedPost.created_at)}
+              {t("Publicado ·")} {formatPostDate(selectedPost.created_at)}
             </div>
             <div className="post-detail-actions">
               <button type="button" className={postLiked?"liked":""} onClick={togglePostLike}><Heart size={23} fill={postLiked?"currentColor":"none"}/><span>{Number(postLikeCount||0).toLocaleString("en-US")}</span></button>
@@ -5298,7 +5306,7 @@ async function applyPostCrop(){
               {favoriteButton(selectedPost,true)}
               <button type="button" onClick={()=>openShare(selectedPost)}><Share2 size={23}/><span>{t("Compartir")}</span></button>
             </div>
-            {postActionMessage && <div className="post-action-message">{postActionMessage}</div>}
+            {postActionMessage && <div className="post-action-message">{t(postActionMessage)}</div>}
           </div>
 
           {postMenuOpen && (
@@ -5318,7 +5326,7 @@ async function applyPostCrop(){
             </div>
           )}
 
-      {reportTarget&&<div className="post-menu-backdrop" style={{zIndex:10000}} onClick={()=>setReportTarget(null)}><div className="post-menu-sheet rivyza-report-sheet" onClick={e=>e.stopPropagation()}><h3>Reportar contenido</h3><p>{appLanguage==="en"?"Choose a reason. Your identity will not be shown to the reported user.":"Elige el motivo. Tu identidad no se mostrará al usuario reportado."}</p><select aria-label="Motivo del reporte" value={reportReason} onChange={e=>setReportReason(e.target.value)}>{[["harassment","Acoso o insultos"],["threats","Amenazas"],["child_safety","Explotación o riesgo sexual de menores"],["sexual","Contenido sexual inapropiado"],["violence","Violencia"],["hate","Discriminación u odio"],["spam","Spam o estafa"],["privacy","Violación de privacidad"],["other","Otro"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><textarea aria-label="Detalles opcionales" placeholder="Detalles (opcional)" maxLength={1000} value={reportDetails} onChange={e=>setReportDetails(e.target.value)}/>{reportFeedback&&<p role="alert">{reportFeedback}</p>}<button type="button" disabled={reportBusy} onClick={submitReport}>{reportBusy?"Enviando...":"Enviar reporte"}</button><button type="button" onClick={()=>setReportTarget(null)}>Cancelar</button></div></div>}
+      {reportTarget&&<div className="post-menu-backdrop" style={{zIndex:10000}} onClick={()=>setReportTarget(null)}><div className="post-menu-sheet rivyza-report-sheet" onClick={e=>e.stopPropagation()}><h3>{t("Reportar contenido")}</h3><p>{appLanguage==="en"?"Choose a reason. Your identity will not be shown to the reported user.":"Elige el motivo. Tu identidad no se mostrará al usuario reportado."}</p><select aria-label={t("Motivo del reporte")} value={reportReason} onChange={e=>setReportReason(e.target.value)}>{[["harassment","Acoso o insultos"],["threats","Amenazas"],["child_safety","Explotación o riesgo sexual de menores"],["sexual","Contenido sexual inapropiado"],["violence","Violencia"],["hate","Discriminación u odio"],["spam","Spam o estafa"],["privacy","Violación de privacidad"],["other","Otro"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><textarea aria-label={t("Detalles opcionales")} placeholder={t("Detalles (opcional)")} maxLength={1000} value={reportDetails} onChange={e=>setReportDetails(e.target.value)}/>{reportFeedback&&<p role="alert">{reportFeedback}</p>}<button type="button" disabled={reportBusy} onClick={submitReport}>{reportBusy?t("Enviando..."):t("Enviar reporte")}</button><button type="button" onClick={()=>setReportTarget(null)}>{t("Cancelar")}</button></div></div>}
           {deleteConfirmOpen && (
             <div className="post-menu-backdrop delete-confirm-backdrop" onClick={()=>setDeleteConfirmOpen(false)}>
               <div className="delete-confirm-card" onClick={e=>e.stopPropagation()}>
@@ -5344,16 +5352,16 @@ async function applyPostCrop(){
               <strong>{socialListTitle}</strong><span></span>
             </header>
             <div className="social-list-body">
-              {socialListLoading && <p className="social-list-empty">Cargando...</p>}
+              {socialListLoading && <p className="social-list-empty">{t("Cargando...")}</p>}
               {!socialListLoading && !socialListRows.length && <p className="social-list-empty">{appLanguage==="en"?"No users here yet.":"Todavía no hay usuarios aquí."}</p>}
               {socialListRows.map(person=>(
                 <div className="social-person-row" key={person.id}>
                   <button className="people-result social-person-open" onClick={()=>{setSocialListOpen(false);openUserProfile(person);}}>
                     <span className="rivyza-list-avatar rivyza-presence-anchor">{person.avatar_url?<img src={person.avatar_url} alt={person.display_name||person.username} decoding="async"/>:<span className="people-result-fallback">{(person.display_name?.[0]||person.username?.[0]||"R").toUpperCase()}</span>}{onlineDot(person.id)}</span>
                     <span className="people-result-copy">
-                      <strong>{person.display_name||person.username||"Usuario"}</strong>
-                      <small>@{person.username||"usuario"}</small>
-                      {person.id!==user?.id && <em className={`follow-back-label ${person.follows_me?"follows-me":""}`}>{person.follows_me?"Te sigue":"No te sigue"}</em>}
+                      <strong>{person.display_name||person.username||t("Usuario")}</strong>
+                      <small>@{person.username||t("usuario")}</small>
+                      {person.id!==user?.id && <em className={`follow-back-label ${person.follows_me?"follows-me":""}`}>{person.follows_me?t("Te sigue"):t("No te sigue")}</em>}
                     </span>
                   </button>
                   {person.id!==user?.id && person.i_follow && (
@@ -5374,12 +5382,12 @@ async function applyPostCrop(){
               <strong>{appLanguage==="en"?"Post likes":"Likes de esta publicación"}</strong><span></span>
             </header>
             <div className="social-list-body">
-              {likersLoading && <p className="social-list-empty">Cargando...</p>}
+              {likersLoading && <p className="social-list-empty">{t("Cargando...")}</p>}
               {!likersLoading && !likersRows.length && <p className="social-list-empty">{appLanguage==="en"?"No likes yet.":"Todavía nadie ha dado like."}</p>}
               {likersRows.map(person=>(
                 <button className="people-result liker-person" key={person.id} onClick={()=>{setLikersOpen(false);openUserProfile(person);}}>
                   <span className="rivyza-list-avatar rivyza-presence-anchor">{person.avatar_url?<img src={person.avatar_url} alt={person.display_name||person.username} decoding="async"/>:<span className="people-result-fallback">{(person.display_name?.[0]||person.username?.[0]||"R").toUpperCase()}</span>}{onlineDot(person.id)}</span>
-                  <span className="people-result-copy"><strong>{person.display_name||person.username||"Usuario"}</strong><small>@{person.username||"usuario"}</small></span>
+                  <span className="people-result-copy"><strong>{person.display_name||person.username||t("Usuario")}</strong><small>@{person.username||t("usuario")}</small></span>
                 </button>
               ))}
             </div>
@@ -5401,7 +5409,7 @@ async function applyPostCrop(){
       {cropOpen&&<div className="crop-modal">
         <div className="crop-card">
           <div className="crop-header">
-            <strong>Ajusta tu foto</strong>
+            <strong>{t("Ajusta tu foto")}</strong>
             <button onClick={()=>setCropOpen(false)}><X/></button>
           </div>
           <div className="crop-area">
@@ -5423,7 +5431,7 @@ async function applyPostCrop(){
           </div>
           <button className="save-profile-btn" onClick={uploadAvatar} disabled={uploadingAvatar}>
             <Check size={18}/>
-            {uploadingAvatar?"Guardando foto…":"Usar esta foto"}
+            {uploadingAvatar?t("Guardando foto…"):t("Usar esta foto")}
           </button>
         </div>
       </div>}
@@ -5437,19 +5445,19 @@ async function applyPostCrop(){
     const showingProfile=profileFromLive && (view==="publicProfile" || (view==="otherProfile" && viewedProfile));
     return <>
       <div style={showingProfile?{position:'fixed',inset:0,visibility:'hidden',pointerEvents:'none'}:undefined}>
-        <LiveRoom key={selectedLiveRoom || 'lobby'} initialRoomId={selectedLiveRoom} supabase={supabase} user={user}
+        <LiveRoom language={appLanguage} launchCategory={liveLaunchCategory} key={selectedLiveRoom || (liveLaunchCategory==='dj'?'dj-lobby':'lobby')} initialRoomId={selectedLiveRoom} supabase={supabase} user={user}
           onViewProfile={openProfileFromLive}
-          onExit={()=>{if(liveExitHandledRef.current)return;liveExitHandledRef.current=true;const backToProfile=liveReturnToProfileRef.current;setProfileFromLive(false);setSelectedLiveRoom(null);if(backToProfile){setView('publicProfile');}else{setView('home');changeFeedTab('forYou');}}} />
+          onExit={()=>{if(liveExitHandledRef.current)return;liveExitHandledRef.current=true;const backToProfile=liveReturnToProfileRef.current,backToDj=liveReturnToDjRef.current;liveReturnToDjRef.current=false;setLiveLaunchCategory(null);setProfileFromLive(false);setSelectedLiveRoom(null);if(backToDj){setConnectionsTab('dj');setConnectionsSearch('');setView('connections');}else if(backToProfile){setView('publicProfile');}else{setView('home');changeFeedTab('forYou');}}} />
       </div>
       {showingProfile && <div style={{position:'fixed',inset:0,zIndex:2147483001,overflowY:'auto',background:'#000'}}>{view==="publicProfile" ? renderOwnOriginalProfile() : renderExistingProfile()}</div>}
     </>;
   }
-  if(view==="control")return <Control onExit={()=>{setProfileFromControl(false);setView("publicProfile");}} onOpenProfile={async id=>{const {data,error}=await supabase.from("profiles").select("*").eq("id",id).maybeSingle();if(!error&&data){setProfileFromControl(true);await openUserProfile(data);}}}/>;
+  if(view==="control")return <Control language={appLanguage} onExit={()=>{setProfileFromControl(false);setView("publicProfile");}} onOpenProfile={async id=>{const {data,error}=await supabase.from("profiles").select("*").eq("id",id).maybeSingle();if(!error&&data){setProfileFromControl(true);await openUserProfile(data);}}}/>;
   if(view==="otherProfile" && viewedProfile){return renderExistingProfile();}
   if(view==="livePreview"){
     return <main className="live-preview-shell">
       <header className="live-preview-header" style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto minmax(0,1fr)",alignItems:"center",gap:6,boxSizing:"border-box"}}>
-        <button className="live-preview-back" style={{position:"static",justifySelf:"start"}} onClick={()=>{setView("home");changeFeedTab("forYou");}} aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
+        <button className="live-preview-back" style={{position:"static",justifySelf:"start"}} onClick={()=>{setView("home");changeFeedTab("forYou");}} aria-label={t("Volver")}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button>
         <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,minWidth:0}}><strong style={{position:"static",transform:"none"}}>LIVE</strong><LiveEvents db={supabase} userId={user?.id} lang={appLanguage}/></div>
         <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6,minWidth:0}}>
           <button type="button" aria-label="OBS" onClick={()=>setView("obsPilot")} style={{position:"static",flexShrink:0,background:"#111827",color:"#8edcff",border:"1px solid #38bdf8",borderRadius:8,padding:"7px 8px",fontSize:12,fontWeight:700,lineHeight:1,whiteSpace:"nowrap"}}>OBS</button>
@@ -5457,27 +5465,27 @@ async function applyPostCrop(){
         </div>
       </header>
 
-      <div className="live-following-strip" aria-label="Amigos en vivo">
+      <div className="live-following-strip" aria-label={t("Amigos en vivo")}>
         {discoverLiveRooms.filter(room=>liveFriendIds.includes(room.host_id)).map(room=><button type="button" key={room.id} className="rivyza-live-friend" onClick={()=>{enterLiveById(room.id);}} aria-label={`Entrar al LIVE de ${room.host_name}`}>
           <span className="rivyza-live-friend-ring">{room.host_avatar?<img src={room.host_avatar} alt=""/>:<span>{(room.host_name||'U').slice(0,1).toUpperCase()}</span>}</span>
-          <span className="rivyza-live-friend-name">{room.host_name||'Usuario'}</span>
+          <span className="rivyza-live-friend-name">{room.host_name||t("Usuario")}</span>
         </button>)}
         {!discoverLiveRooms.some(room=>liveFriendIds.includes(room.host_id))&&<span className="live-following-empty">{appLanguage==="en"?"Your friends are not live right now":"Tus amigos no están en vivo ahora"}</span>}
       </div>
-      <section className="live-discovery-feed" aria-label="Vistas previas de LIVE" onScroll={e=>{
+      <section className="live-discovery-feed" aria-label={t("Vistas previas de LIVE")} onScroll={e=>{
         const h=e.currentTarget.clientHeight||1;
         const next=Math.round(e.currentTarget.scrollTop/h);
         if(next!==activeLivePreview)setActiveLivePreview(next);
       }}>
         {discoverLiveError&&<div className="live-preview-card live-preview-empty-card"><p role="alert">{discoverLiveError}</p></div>}
-        {!discoverLiveError&&discoverLiveRooms.length===0&&<div className="live-preview-card live-preview-empty-card"><div className="live-preview-empty-copy"><span className="live-preview-badge">● LIVE</span><h2>No hay transmisiones ahora</h2><p>{appLanguage==="en"?"When someone starts a LIVE, you can watch it here.":"Cuando alguien comience un LIVE, podrás verlo aquí."}</p></div></div>}
+        {!discoverLiveError&&discoverLiveRooms.length===0&&<div className="live-preview-card live-preview-empty-card"><div className="live-preview-empty-copy"><span className="live-preview-badge">● LIVE</span><h2>{t("No hay transmisiones ahora")}</h2><p>{appLanguage==="en"?"When someone starts a LIVE, you can watch it here.":"Cuando alguien comience un LIVE, podrás verlo aquí."}</p></div></div>}
         {discoverLiveRooms.map((room,index)=><div key={room.id} className="live-preview-card">
           {index===activeLivePreview&&(room.obs?<ObsViewer key={room.id} hostId={room.host_id} supabase={supabase} inline audible/>:<LivePreviewPlayer key={room.id} roomId={room.id} supabase={supabase} hostId={room.host_id} hostAvatar={room.host_avatar} hostName={room.host_name}/>)}
           <button type="button" className="rivyza-live-preview-enter" onClick={()=>{enterLiveById(room.id);}} aria-label={`Entrar al LIVE de ${room.host_name}`}>
-            <span className="rivyza-live-preview-host">{room.host_avatar&&<img src={room.host_avatar} alt=""/>}<strong>{room.host_name||'Usuario RIVYZA'}</strong><em>● LIVE</em></span>
-            <span className="rivyza-live-preview-entry">Toca para entrar al LIVE</span>
+            <span className="rivyza-live-preview-host">{room.host_avatar&&<img src={room.host_avatar} alt=""/>}<strong>{room.host_name||t("Usuario RIVYZA")}</strong><em>● LIVE</em></span>
+            <span className="rivyza-live-preview-entry">{t("Toca para entrar al LIVE")}</span>
           </button>
-          {index===activeLivePreview&&livePreviewInvite&&<button type="button" className="rivyza-live-preview-invite" onClick={()=>{enterLiveById(room.id);}}>¿Quieres entrar al LIVE de {room.host_name||'este usuario'}? Entrar</button>}
+          {index===activeLivePreview&&livePreviewInvite&&<button type="button" className="rivyza-live-preview-invite" onClick={()=>{enterLiveById(room.id);}}>{t("¿Quieres entrar al LIVE de")} {room.host_name||t("este usuario")}{t("? Entrar")}</button>}
         </div>)}
       </section>
       <nav className="bottom-nav live-preview-bottom-nav">
@@ -5496,17 +5504,17 @@ async function applyPostCrop(){
     const activeConnectionsTab=connectionsTab==="all"&&!canCommunity?"mine":connectionsTab;
     const matches=(activeConnectionsTab==="mine"?connectionsRows:activeConnectionsTab==="all"&&canCommunity?communityRows:[]).filter(p=>(`${p.display_name||""} ${p.username||""}`).toLowerCase().includes(connectionsSearch.toLowerCase()));
     return <main className="feed-shell connections-screen" style={{display:"flex",flexDirection:"column",height:"100dvh",minHeight:"100dvh",overflow:"hidden",paddingBottom:0}}>
-      <header className="connections-header"><button type="button" onClick={()=>{setView("home");changeFeedTab("forYou");}} aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button><h1>{activeConnectionsTab==="dj"?"DJ LIVE":activeConnectionsTab==="all"&&canCommunity?t("Comunidad"):t("Conexiones")}</h1><span></span></header>
+      <header className="connections-header"><button type="button" onClick={()=>{setView("home");changeFeedTab("forYou");}} aria-label={t("Volver")}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></button><h1>{activeConnectionsTab==="dj"?"DJ LIVE":activeConnectionsTab==="all"&&canCommunity?t("Comunidad"):t("Conexiones")}</h1><span></span></header>
       <div className="rivyza-community-tabs"><button type="button" className={activeConnectionsTab==="mine"?"active":""} onClick={()=>{setConnectionsTab("mine");setConnectionsSearch("");}}>{t("Conexiones")}</button><button type="button" className={activeConnectionsTab==="dj"?"active":""} onClick={()=>{setConnectionsTab("dj");setConnectionsSearch("");}}>🎧 DJ LIVE</button>{canCommunity&&<button type="button" className={activeConnectionsTab==="all"?"active":""} onClick={()=>{setConnectionsTab("all");setConnectionsSearch("");loadCommunity();}}>{t("Comunidad")} 🔒</button>}</div>
       <div className="connections-search"><Search size={18}/><input value={connectionsSearch} onChange={e=>setConnectionsSearch(e.target.value)} placeholder={activeConnectionsTab==="dj"?(appLanguage==="en"?"Search DJs":"Buscar DJs"):activeConnectionsTab==="mine"?(appLanguage==="en"?"Search connections":"Buscar conexiones"):(appLanguage==="en"?"Search registered users":"Buscar usuarios registrados")} aria-label={t("Buscar usuarios")}/></div>
       {activeConnectionsTab!=="dj"&&<p className="connections-hint">{activeConnectionsTab==="mine"?(appLanguage==="en"?"Friends, accounts you follow and followers.":"Amigos, personas que sigues y personas que te siguen."):(appLanguage==="en"?"Private administrator directory.":"Directorio privado del administrador.")}</p>}
-      {activeConnectionsTab==="dj"?<DjLiveDirectory rooms={discoverLiveRooms} query={connectionsSearch} lang={appLanguage} viewer={user?.id} onEnter={enterLiveById}/>:<section className="connections-list" style={{flex:"1 1 auto",minHeight:0,overflowY:"auto",overscrollBehavior:"contain",WebkitOverflowScrolling:"touch",paddingBottom:"110px"}}>
+      {activeConnectionsTab==="dj"?<DjLiveDirectory rooms={discoverLiveRooms} query={connectionsSearch} lang={appLanguage} viewer={user?.id} onEnter={enterLiveById} onStartDj={()=>openLiveCreator(false,false,'dj')}/>:<section className="connections-list" style={{flex:"1 1 auto",minHeight:0,overflowY:"auto",overscrollBehavior:"contain",WebkitOverflowScrolling:"touch",paddingBottom:"110px"}}>
         {(activeConnectionsTab==="mine"?connectionsLoading:communityLoading)&&<p className="connections-empty">{appLanguage==="en"?"Loading users…":"Cargando usuarios…"}</p>}
         {!(activeConnectionsTab==="mine"?connectionsLoading:communityLoading)&&!matches.length&&<p className="connections-empty">{appLanguage==="en"?"No users to show.":"No hay usuarios para mostrar."}</p>}
         {matches.map(person=><div className="connections-person" key={person.id}>
           <button type="button" className="connections-identity" onClick={()=>openUserProfile(person)}>
             <span className="rivyza-presence-avatar">{person.avatar_url?<img src={person.avatar_url} alt="" decoding="async"/>:<span className="connections-fallback">{(person.display_name||person.username||"R").slice(0,1).toUpperCase()}</span>}{onlineDot(person.id)}</span>
-            <span className="connections-names"><strong>{person.display_name||person.username||"Usuario"}</strong><small>@{person.username||"usuario"}</small></span>
+            <span className="connections-names"><strong>{person.display_name||person.username||t("Usuario")}</strong><small>@{person.username||t("usuario")}</small></span>
           </button>
           {person.i_follow&&person.follows_me?<span className="connections-friends">{t("Amigos")}</span>:person.i_follow?<span className="connections-following">{t("Siguiendo")}</span>:<div className="connections-follow-back">{person.follows_me&&<small>{t("Te sigue")}</small>}<button type="button" onClick={()=>followFromConnections(person)}>{t("Seguir")}</button></div>}
         </div>)}
@@ -5556,13 +5564,13 @@ async function applyPostCrop(){
 
       <section className="video-feed home-real-feed" onScroll={e=>{const y=e.currentTarget.scrollTop;setFriendsStoriesCompact(previous=>previous?(y>8):(y>24));}}>
         {feedLoading && !feedPosts.length && (
-          <div className="feed-empty-state">Cargando amigos…</div>
+          <div className="feed-empty-state">{t("Cargando amigos…")}</div>
         )}
 
         {!feedLoading && !feedPosts.length && (
           <div className="friends-empty-state">
             <AmigosIcon/>
-            <strong>{feedMessage||"Todavía no hay publicaciones de amigos."}</strong>
+            <strong>{feedMessage||t("Todavía no hay publicaciones de amigos.")}</strong>
           </div>
         )}
 
@@ -5577,13 +5585,13 @@ async function applyPostCrop(){
               <div className="rivyza-feed-brand-wrap"><RIVYZAWatermark post={post}/></div>
               {post.caption&&<div className="caption">{renderMentionText(post.caption)}</div>}
               <ReactionSourceLink supabase={supabase} userId={user?.id} post={post} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
-              <div className="post-date-time">{formatPostDateTime(post.created_at)}</div>
+              <div className="post-date-time">{formatPostDateTime(post.created_at,appLanguage)}</div>
             </div>
 
             <div className="side-actions">
               <div className="rivyza-quick-follow-wrap" style={{position:"relative",display:"grid",placeItems:"center",overflow:"visible",flexShrink:0,zIndex:2,marginBottom:6}}><button className="avatar-action" style={{position:"relative",width:48,height:48,minWidth:48,minHeight:48,boxSizing:"border-box",padding:0,borderRadius:"50%",border:"2px solid white",background:"linear-gradient(135deg,#168cff,#913aff 50%,#ff329b)",display:"grid",placeItems:"center",overflow:"visible"}} onClick={()=>openFeedCreator(post)}>
                 <span aria-hidden="true" style={{position:"absolute",inset:0,borderRadius:"50%",display:"grid",placeItems:"center",color:"white",fontSize:23,fontWeight:700,lineHeight:1}}>{(post.creator?.display_name?.[0]||post.creator?.username?.[0]||"R").toUpperCase()}</span>
-                {post.creator?.avatar_url && <img key={post.creator.avatar_url} src={post.creator.avatar_url} alt={post.creator.display_name||post.creator.username||"Usuario"} onError={event=>{event.currentTarget.style.visibility="hidden";}} style={{position:"absolute",inset:0,width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover",border:0,margin:0}}/>}
+                {post.creator?.avatar_url && <img key={post.creator.avatar_url} src={post.creator.avatar_url} alt={post.creator.display_name||post.creator.username||t("Usuario")} onError={event=>{event.currentTarget.style.visibility="hidden";}} style={{position:"absolute",inset:0,width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover",border:0,margin:0}}/>}
                             {onlineDot(post.creator?.id||post.user_id)}
               </button>{renderQuickFollow(post)}</div>
               <button className={post.liked_by_me?"feed-liked":""} disabled={feedLikeBusy===post.id} onClick={()=>toggleFeedLike(post)}>
@@ -5619,18 +5627,18 @@ async function applyPostCrop(){
   if(view==="profile"){
     return <main className="profile-setup-shell">
       <section className="profile-card">
-        {profile&&<button className="back-home" onClick={()=>{setUploadOpen(false);setView("publicProfile");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg> Volver</button>}
+        {profile&&<button className="back-home" onClick={()=>{setUploadOpen(false);setView("publicProfile");}}><svg aria-hidden="true" viewBox="0 0 48 48" width="32" height="32" style={{display:"inline-block",verticalAlign:"middle",flexShrink:0}}><circle cx="24" cy="24" r="21" fill="#131323" stroke="#8654ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 0 24 45" fill="none" stroke="#20d9ff" strokeWidth="1.5"/><path d="M24 3 A21 21 0 0 1 24 45" fill="none" stroke="#ff35b1" strokeWidth="1.5"/><path d="M20 15 L11 24 L20 33" stroke="#24d5ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M29 17 L22 24 L29 31" stroke="#9363ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M37 19 L32 24 L37 29" stroke="#ff35b1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg> {t("Volver")}</button>}
         <div className="edit-profile-mobile-banner">
           <div className="profile-brand">RIVYZA</div>
-          <p className="step-label">{profile?"EDITAR PERFIL":"PRIMER PASO"}</p>
+          <p className="step-label">{profile?t("EDITAR PERFIL"):t("PRIMER PASO")}</p>
           <div className="profile-avatar-wrap">
             {avatarUrl
-              ? <img className="profile-photo" src={avatarUrl} alt="Foto de perfil"/>
+              ? <img className="profile-photo" src={avatarUrl} alt={t("Foto de perfil")}/>
               : <div className="profile-photo-fallback">{(displayName?.[0]||user.email?.[0]||"R").toUpperCase()}</div>
             }
 
             <label className="change-photo-btn">
-              <Camera size={17}/>Cambiar foto
+              <Camera size={17}/>{t("Cambiar foto")}
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onPickPhoto} hidden/>
             </label>
           </div>
@@ -5638,22 +5646,22 @@ async function applyPostCrop(){
 
         <form onSubmit={saveProfile} className="profile-form">
           <label>
-            <span>@Usuario</span>
+            <span>{t("@Usuario")}</span>
             <div className="input-icon-wrap">
               <AtSign size={18}/>
               <input
                 value={username}
                 onChange={(e)=>!profile&&setUsername(norm(e.target.value))}
                 disabled={!!profile}
-                placeholder="ejemplo: djplus"
+                placeholder={t("ejemplo: djplus")}
               />
             </div>
             {profile&&<small className="locked-note">{appLanguage==="en"?"Your @username is permanent and preserves capitalization.":"Tu @usuario es permanente. Se mostrará respetando mayúsculas y minúsculas."}</small>}
           </label>
 
           <label>
-            <span>Nombre para mostrar</span>
-            <input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} placeholder="Tu nombre"/>
+            <span>{t("Nombre para mostrar")}</span>
+            <input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} placeholder={t("Tu nombre")}/>
           </label>
 
           <label>
@@ -5671,7 +5679,7 @@ async function applyPostCrop(){
             onChange={(e)=>{
               const code=e.target.value;
               setCountryCode(code);
-              setCountryName(code ? (regionNames.of(code)||code) : "");
+              setCountryName(code ? (new Intl.DisplayNames(["es"],{type:"region"}).of(code)||code) : "");
             }}
           >
             <option value="">{appLanguage==="en"?"Select a country":"Selecciona un país"}</option>
@@ -5693,14 +5701,14 @@ async function applyPostCrop(){
         </div>
 
         <div className="links-editor">
-          <div className="links-editor-title">Enlaces</div>
+          <div className="links-editor-title">{t("Enlaces")}</div>
 
           <label>
-            <span>Website</span>
+            <span>{t("Sitio web")}</span>
             <input
               value={websiteUrl}
               onChange={(e)=>setWebsiteUrl(e.target.value)}
-              placeholder="ejemplo.com"
+              placeholder={t("ejemplo.com")}
               inputMode="url"
             />
           </label>
@@ -5710,7 +5718,7 @@ async function applyPostCrop(){
             <input
               value={youtubeUrl}
               onChange={(e)=>setYoutubeUrl(e.target.value)}
-              placeholder="youtube.com/@tuusuario"
+              placeholder={t("youtube.com/@tuusuario")}
               inputMode="url"
             />
           </label>
@@ -5720,7 +5728,7 @@ async function applyPostCrop(){
             <input
               value={instagramUrl}
               onChange={(e)=>setInstagramUrl(e.target.value)}
-              placeholder="instagram.com/tuusuario"
+              placeholder={t("instagram.com/tuusuario")}
               inputMode="url"
             />
           </label>
@@ -5730,7 +5738,7 @@ async function applyPostCrop(){
             <input
               value={facebookUrl}
               onChange={(e)=>setFacebookUrl(e.target.value)}
-              placeholder="facebook.com/tuusuario"
+              placeholder={t("facebook.com/tuusuario")}
               inputMode="url"
             />
           </label>
@@ -5740,7 +5748,7 @@ async function applyPostCrop(){
 
           <button className="save-profile-btn" disabled={saving}>
             <Save size={18}/>
-            {saving?"Guardando…":profile?"Guardar cambios":"Crear mi perfil"}
+            {saving?t("Guardando…"):profile?t("Guardar cambios"):t("Crear mi perfil")}
           </button>
         </form>
 
@@ -5750,7 +5758,7 @@ async function applyPostCrop(){
       {cropOpen&&<div className="crop-modal">
         <div className="crop-card">
           <div className="crop-header">
-            <strong>Ajusta tu foto</strong>
+            <strong>{t("Ajusta tu foto")}</strong>
             <button onClick={()=>setCropOpen(false)}><X/></button>
           </div>
 
@@ -5775,7 +5783,7 @@ async function applyPostCrop(){
 
           <button className="save-profile-btn" onClick={uploadAvatar} disabled={uploadingAvatar}>
             <Check size={18}/>
-            {uploadingAvatar?"Guardando foto…":"Usar esta foto"}
+            {uploadingAvatar?t("Guardando foto…"):t("Usar esta foto")}
           </button>
         </div>
       </div>}
@@ -5803,13 +5811,13 @@ async function applyPostCrop(){
 
     {feedTab==="forYou"&&<LiveRankingStrip rooms={discoverLiveRooms} viewer={user?.id} lang={appLanguage} onEnter={enterLiveById}/>}
     <section className="video-feed home-real-feed" onScroll={async e=>{const el=e.currentTarget;if(feedTab!=="forYou"||!feedHasMore||feedLoading||feedMoreBusy.current||el.scrollHeight-el.scrollTop-el.clientHeight>el.clientHeight*2)return;feedMoreBusy.current=true;try{await loadHomeFeed("forYou",true);}finally{feedMoreBusy.current=false;}}}>
-      {newFeedPostsAvailable && <button type="button" className="feed-new-posts-banner" onClick={()=>{loadHomeFeed(feedTab);document.querySelector(".feed-shell > .home-real-feed")?.scrollTo({top:0,behavior:"smooth"});}}>↑ Nuevas publicaciones</button>}
+      {newFeedPostsAvailable && <button type="button" className="feed-new-posts-banner" onClick={()=>{loadHomeFeed(feedTab);document.querySelector(".feed-shell > .home-real-feed")?.scrollTo({top:0,behavior:"smooth"});}}>{t("↑ Nuevas publicaciones")}</button>}
       {feedLoading && !feedPosts.length && (
-        <div className="feed-empty-state">Cargando publicaciones…</div>
+        <div className="feed-empty-state">{t("Cargando publicaciones…")}</div>
       )}
 
       {!feedLoading && !feedPosts.length && (
-        <div className="feed-empty-state">{feedMessage||"Todavía no hay publicaciones."}</div>
+        <div className="feed-empty-state">{feedMessage||t("Todavía no hay publicaciones.")}</div>
       )}
 
       {(()=>{const lives=feedTab==='forYou'?discoverLiveRooms.filter(room=>room.host_id!==user?.id):[];const items=[];feedPosts.forEach((post,i)=>{items.push({post});if(feedTab==='forYou'&&(i+1)%5===0){const story=feedStories.filter(s=>Date.parse(s.expires_at)>Date.now())[Math.floor(i/5)];if(story)items.push({story});}if((i+1)%3===0&&lives.length) {const room=lives[Math.floor(i/3)];if(room)items.push({room});}});items.push(...lives.slice(Math.floor(feedPosts.length/3)).map(room=>({room})));return items;})().map(({post,room,story})=>story?<FeedStoryPreview key={"story-"+story.id} story={story} language={appLanguage} onOpen={()=>{const url=new URL(window.location.href);url.searchParams.set("story",story.id);window.history.replaceState(null,"",url);openSocialInbox("home");}}/>:room?<FeedLiveCard key={room.id} room={room} supabase={supabase} onEnter={()=>{enterLiveById(room.id);}}/>:(
@@ -5823,13 +5831,13 @@ async function applyPostCrop(){
             <div className="rivyza-feed-brand-wrap"><RIVYZAWatermark post={post}/></div>
             {post.caption&&<div className="caption">{renderMentionText(post.caption)}</div>}
               <ReactionSourceLink supabase={supabase} userId={user?.id} post={post} lang={appLanguage} onOpen={source=>window.location.assign("/?post="+encodeURIComponent(source.id))}/>
-              <div className="post-date-time">{formatPostDateTime(post.created_at)}</div>
+              <div className="post-date-time">{formatPostDateTime(post.created_at,appLanguage)}</div>
           </div>
 
           <div className="side-actions">
             <div className="rivyza-quick-follow-wrap" style={{position:"relative",display:"grid",placeItems:"center",overflow:"visible",flexShrink:0,zIndex:2,marginBottom:6}}><button className="avatar-action" style={{position:"relative",width:48,height:48,minWidth:48,minHeight:48,boxSizing:"border-box",padding:0,borderRadius:"50%",border:"2px solid white",background:"linear-gradient(135deg,#168cff,#913aff 50%,#ff329b)",display:"grid",placeItems:"center",overflow:"visible"}} onClick={()=>openFeedCreator(post)}>
               <span aria-hidden="true" style={{position:"absolute",inset:0,borderRadius:"50%",display:"grid",placeItems:"center",color:"white",fontSize:23,fontWeight:700,lineHeight:1}}>{(post.creator?.display_name?.[0]||post.creator?.username?.[0]||"R").toUpperCase()}</span>
-                {post.creator?.avatar_url && <img key={post.creator.avatar_url} src={post.creator.avatar_url} alt={post.creator.display_name||post.creator.username||"Usuario"} onError={event=>{event.currentTarget.style.visibility="hidden";}} style={{position:"absolute",inset:0,width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover",border:0,margin:0}}/>}
+                {post.creator?.avatar_url && <img key={post.creator.avatar_url} src={post.creator.avatar_url} alt={post.creator.display_name||post.creator.username||t("Usuario")} onError={event=>{event.currentTarget.style.visibility="hidden";}} style={{position:"absolute",inset:0,width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover",border:0,margin:0}}/>}
               {onlineDot(post.creator?.id||post.user_id)}
             </button>{renderQuickFollow(post)}</div>
 

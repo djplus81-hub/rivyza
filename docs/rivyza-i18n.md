@@ -1,0 +1,31 @@
+# RIVYZA internationalization
+
+## Release 1: consistent Spanish and English
+
+- The canonical preference is `rivyza-language`. The app, LIVE and Control Center use the shared locale helper. Legacy storage keys are recognized, but cannot override the canonical choice. Private calls use the same app language. Spanish remains the default with no explicit choice.
+- The main English dictionary has 602 distinct keys; the source fixes visible interface copy, accessibility labels, feedback, dates and country names. User content and server-provided free text remain original.
+- `es` and `en` are the only enabled public locales. The catalog is prepared for Simplified Chinese (`zh-Hans`) and Hebrew (`he`, RTL) but neither is advertised in the selector until the required coverage and layout checks pass.
+
+## Staged language resources
+
+`app/locales/zh-Hans.json` and `app/locales/he.json` contain the 1,473 exact English canonical keys in `scripts/i18n-inventory.json` from static bilingual literals, including the corrected English UI copy. The JSON files are not imported into the public bundle yet. Keep gift catalog names, gift IDs, coin prices, assets, user content, transport/API identifiers, and real-money feature flags out of translation changes. Locale identifiers and literal examples are deliberately retained.
+
+Static inventory does **not** equal complete UI coverage. Templated messages, nested language branches, single-language labels, errors returned by services, plural forms, and disambiguation of identical English keys still need to be addressed.
+
+## Enablement gates for new locales
+
+1. Replace direct UI-copy locale conditionals and per-component dictionaries with shared locale-aware lookup; pass the actual locale rather than only an `es` boolean. Load each new dictionary only when selected so existing phones do not download additional locales.
+2. Translate dynamic templates with explicit named placeholders and plural rules. Verify all public/authenticated surfaces and accessible labels; preserve user names, usernames, posts, in-room messages and gift branding. An opt-in user-content translator is a separate feature.
+3. Use locale-sensitive number/date/time formatting. Support Hebrew RTL layout deliberately; maintain LTR spatial coordinates for game boards, video/camera controls, editors and effect playback where position matters. Ensure text direction uses auto/bidi isolation for mixed usernames and messages.
+4. Test on small mobile and wide viewports in authenticated and unauthenticated states, both host and viewer, with the six games, gift tray, WARX, messages, Studio and privacy controls. Verify no purchase/recharge/withdrawal or private-directory behavior changes.
+5. Enable a locale separately only after its complete coverage and layout checks, then verify the production build and actual website. Until then, show only Spanish and English in the selector.
+
+## Regression checks
+
+```sh
+node --test scripts/test-rivyza-locale.mjs scripts/test-rivyza-static-copy.mjs scripts/test-rivyza-staged-locales.mjs
+node scripts/collect-rivyza-locale-pairs.cjs
+node scripts/test-live-domino.mjs
+node --test scripts/test-live-chess.mjs
+npm run build
+```

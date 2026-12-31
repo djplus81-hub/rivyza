@@ -1,3 +1,4 @@
+import {validateRequiredLiveCategory,canResumeRequiredLiveCategory} from '../../liveLaunchIntent.mjs';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { AccessToken, RoomServiceClient, IngressClient } from 'livekit-server-sdk';
@@ -357,7 +358,7 @@ export async function POST(req) {
     }
     if (input.action === 'start') {
       const category=validLiveCategory(input.category);
-      if(!category)return json({error:'Categoría LIVE inválida'},400);
+      if(!category||!validateRequiredLiveCategory(input.requireCategory,category))return json({error:'Categoría LIVE inválida'},400);
       await cleanupAbsentHosts(db);
       // OBS enabled is a reservation, not proof of an active RTMP signal.
       const {data:obs,error:obsError}=await db.from('rivyza_obs_test_sessions')
@@ -395,9 +396,9 @@ export async function POST(req) {
       // Las sanciones LIVE deberán validarse aquí cuando se habilite el control disciplinario.
       // Rejoin an existing LIVE instead of violating the one-LIVE-per-host constraint.
       const { data: existing, error: existingError } = await db.from('rivyza_live_rooms')
-        .select('id').eq('host_id', uid).eq('status', 'live').order('created_at', { ascending: false }).limit(1).maybeSingle();
+        .select('id,category').eq('host_id', uid).eq('status', 'live').order('created_at', { ascending: false }).limit(1).maybeSingle();
       if (existingError) throw existingError;
-      if (existing) return json({ roomId: existing.id, resumed: true });
+      if (existing) {if(!canResumeRequiredLiveCategory(input.requireCategory,existing.category))return json({error:'DJ_LIVE_ALREADY_NORMAL'},409);return json({ roomId: existing.id, resumed: true });}
       const { data, error } = await db.from('rivyza_live_rooms')
         .insert({ host_id: uid, title: String(input.title || 'RIVYZA LIVE').slice(0, 80), category })
         .select('id').single();
