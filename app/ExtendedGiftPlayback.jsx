@@ -1,12 +1,15 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
 import {extendedGift,giftSound} from './extendedLiveGifts.mjs';
+import GiftPlaybackWatermark from './GiftPlaybackWatermark.jsx';
 
 // Fetch the immutable gift bytes before announcing the event. A fresh object URL
 // restarts the animation, while a stable network URL reuses the browser's cache.
 export default function ExtendedGiftPlayback({gift,visible,onDone,onPrepared,audioEngineRef,readyToPlay=true}) {
   const meta=extendedGift(gift.type),key=gift.animationKey||gift.id;
-  const [asset,setAsset]=useState(null);
+  // Full-screen effects also include the transparent upper-half compositions.
+  const needsWatermark=Boolean(meta.fullscreen||meta.type==='libertycertificate');
+  const [asset,setAsset]=useState(null),[markVisible,setMarkVisible]=useState(false);
   const imageRef=useRef(null),started=useRef(false),ended=useRef(false),initialized=useRef(false);
   const watchdog=useRef(null),timer=useRef(null),cancelAudio=useRef(null);
   const doneRef=useRef(onDone),preparedRef=useRef(onPrepared),visibleRef=useRef(visible);
@@ -15,17 +18,17 @@ export default function ExtendedGiftPlayback({gift,visible,onDone,onPrepared,aud
   function stopAudio(){cancelAudio.current?.();cancelAudio.current=null;}
   function finish(){
     if(ended.current)return;
-    ended.current=true;clearTimeout(timer.current);clearTimeout(watchdog.current);stopAudio();doneRef.current(key);
+    ended.current=true;setMarkVisible(false);clearTimeout(timer.current);clearTimeout(watchdog.current);stopAudio();doneRef.current(key);
   }
   function start(){
     if(!readyToPlay||!initialized.current||started.current||ended.current)return;
-    started.current=true;clearTimeout(watchdog.current);
+    started.current=true;if(needsWatermark)setMarkVisible(true);clearTimeout(watchdog.current);
     timer.current=setTimeout(finish,meta.duration);
     if(visibleRef.current&&sound){try{cancelAudio.current=audioEngineRef?.current?.play(gift.type,key,performance.now());}catch{}}
   }
   useEffect(()=>{
     const ctrl=new AbortController();let alive=true,objectUrl=null;
-    started.current=false;ended.current=false;initialized.current=true;
+    started.current=false;ended.current=false;initialized.current=true;setMarkVisible(false);
     if(sound&&visibleRef.current){try{audioEngineRef?.current?.prepare(gift.type);}catch{}}
     watchdog.current=setTimeout(()=>{ctrl.abort();finish();},45000);
     (async()=>{try{
@@ -51,7 +54,8 @@ export default function ExtendedGiftPlayback({gift,visible,onDone,onPrepared,aud
   useEffect(()=>{if(!visible)stopAudio();},[visible]);
   const style=meta.fullscreen?{position:'fixed',inset:0,width:'100vw',height:'100dvh',objectFit:'contain'}:{position:'fixed',left:'50%',top:'50%',width:`min(${meta.width}vw,${meta.cap}px)`,height:`min(${meta.height}dvh,${Math.round(meta.cap*16/9)}px)`,transform:'translate(-50%,-50%)',objectFit:'contain'};
   if(!readyToPlay||!asset)return null;
-  return <img ref={imageRef} alt="" aria-hidden="true" src={asset} onLoad={start} onError={finish}
+  return <><img ref={imageRef} alt="" aria-hidden="true" src={asset} onLoad={start} onError={finish}
     className={meta.fullscreen?'rivyza-premium-gift':undefined}
-    style={{...style,visibility:visible?'visible':'hidden',pointerEvents:'none',zIndex:1050}}/>;
+    style={{...style,visibility:visible?'visible':'hidden',pointerEvents:'none',zIndex:1050}}/>
+    <GiftPlaybackWatermark visible={visible&&needsWatermark&&markVisible}/></>;
 }

@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
 import {oneShotGiftBytes} from './oneShotGiftBytes.mjs';
+import GiftPlaybackWatermark from './GiftPlaybackWatermark.jsx';
 
 const BASE='https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/';
 const remote=Object.freeze({butterfly:'Butterflv.webp'});
@@ -11,17 +12,18 @@ const centered=new Set(['guitar','motorcycle','dolphin','dragon']);
 // never mounted before loop normalization, and positioning changes do not reload it.
 export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunning,onDone,onPrepared,readyToPlay=true}) {
   const key=gift.animationKey||gift.id;
-  const [asset,setAsset]=useState(null);
+  const needsWatermark=gift.type==='earthquake';
+  const [asset,setAsset]=useState(null),[markVisible,setMarkVisible]=useState(false);
   const started=useRef(false),finished=useRef(false),timer=useRef(null),watchdog=useRef(null),doneRef=useRef(onDone),preparedRef=useRef(onPrepared);
   doneRef.current=onDone;preparedRef.current=onPrepared;
   function finish(){
     if(finished.current)return;
-    finished.current=true;clearTimeout(timer.current);clearTimeout(watchdog.current);
+    finished.current=true;setMarkVisible(false);clearTimeout(timer.current);clearTimeout(watchdog.current);
     doneRef.current(key);
   }
   useEffect(()=>{
     const ctrl=new AbortController();let alive=true,objectUrl=null;
-    started.current=false;finished.current=false;
+    started.current=false;finished.current=false;setMarkVisible(false);
     watchdog.current=setTimeout(()=>{ctrl.abort();finish();},45000);
     (async()=>{try{
       const name=local[gift.type]||remote[gift.type];if(!name)throw Error('unknown legacy gift');
@@ -39,7 +41,7 @@ export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunn
   },[key]);
   function start(){
     if(!readyToPlay||!asset||started.current||finished.current)return;
-    started.current=true;clearTimeout(watchdog.current);
+    started.current=true;if(needsWatermark)setMarkVisible(true);clearTimeout(watchdog.current);
     timer.current=setTimeout(finish,asset.duration);
   }
   if(!readyToPlay||!asset)return null;
@@ -61,7 +63,8 @@ export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunn
     show=show&&!!geometry&&(gaming||!!(rect&&points.length));
     style={position:'fixed',left:x,top:y,width:size,height:size,transform:'translate(-50%,-50%)',objectFit:'contain'};
   }
-  return <img alt="" aria-hidden="true" src={asset.src} onLoad={start} onError={finish}
-    style={{...style,visibility:show?'visible':'hidden',pointerEvents:'none',zIndex:1050,animation:'none'}}/>;
+  return <><img alt="" aria-hidden="true" src={asset.src} onLoad={start} onError={finish}
+    style={{...style,visibility:show?'visible':'hidden',pointerEvents:'none',zIndex:1050,animation:'none'}}/>
+    <GiftPlaybackWatermark visible={show&&needsWatermark&&markVisible}/></>;
 }
 
