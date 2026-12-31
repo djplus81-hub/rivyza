@@ -1,4 +1,5 @@
 import { extendedGift, giftSound } from './extendedLiveGifts.mjs';
+import {createSoundboardAudio} from './liveSoundboard.mjs';
 
 const MAX_BUFFERS=3, MAX_PCM_BYTES=12*1024*1024, MAX_AUDIO_BYTES=8*1024*1024;
 const MAX_PLAYED=256;
@@ -11,6 +12,7 @@ export function createLiveGiftAudio({
 }={}){
   let ctx=null,closed=false,pcmBytes=0;
   const buffers=new Map(), pending=new Map(), active=new Map(), played=new Set();
+  const board=createSoundboardAudio({getContext:()=>ctx,fetchAudio,onBlocked});
   function markPlayed(key){
     played.add(key);
     if(played.size>MAX_PLAYED)played.delete(played.values().next().value);
@@ -104,13 +106,14 @@ export function createLiveGiftAudio({
     }).catch(cleanup);
     return cancel;
   }
-  function stopAll(immediate=false){for(const cancel of [...active.values()])cancel(immediate);}
+  function stopAll(immediate=false){for(const cancel of [...active.values()])cancel(immediate);board.stop();}
   function close(){
-    if(closed)return;closed=true;stopAll(true);
+    if(closed)return;closed=true;stopAll(true);board.close();
     for(const p of pending.values())p.abort.abort();
     pending.clear();buffers.clear();played.clear();pcmBytes=0;
     try{Promise.resolve(ctx?.close()).catch(rejectNoop);}catch{}
     ctx=null;
   }
-  return {unlock,prepare,play,stopAll,close};
+  return {unlock,prepare,play,stopAll,close,playSoundEffect:board.play,preloadSoundEffects:board.preload,stopSoundEffects:board.stop};
 }
+

@@ -1,0 +1,44 @@
+{
+  "laugh": {
+    "source": "https://freesound.org/people/moxobna/sounds/76693/",
+    "author": "moxobna",
+    "title": "Crowd laugh",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/76/76693_43834-hq.mp3"
+  },
+  "applause": {
+    "source": "https://freesound.org/people/Breviceps/sounds/462362/",
+    "author": "Breviceps",
+    "title": "Small applause",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/462/462362_9159316-hq.mp3"
+  },
+  "cheer": {
+    "source": "https://freesound.org/people/jessepash/sounds/139971/",
+    "author": "jessepash",
+    "title": "Crowd.Yay.Applause.25ppl.Medium.wav",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/139/139971_968325-hq.mp3"
+  },
+  "wow": {
+    "source": "https://freesound.org/people/Alivvie/sounds/323436/",
+    "author": "Alivvie",
+    "title": "wow1.mp3",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/323/323436_4347097-hq.mp3"
+  },
+  "drumroll": {
+    "source": "https://freesound.org/people/Scheffler/sounds/201211/",
+    "author": "Scheffler",
+    "title": "Drum Roll Please.wav",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/201/201211_78957-hq.mp3"
+  },
+  "bell": {
+    "source": "https://freesound.org/people/Mateusz_Chenc/sounds/520998/",
+    "author": "Mateusz_Chenc",
+    "title": "Boxing Bell Signals",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/520/520998_10756146-hq.mp3"
+  }
+}
