@@ -63,6 +63,7 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:76,type:'jungleanimalparty',coins:7000,es:'Fiesta Animal en la Selva',en:'Jungle Animal Party',articleEs:'una',articleEn:'a',icon:'Fiesta_Animal_Selva_icon.png',file:'Fiesta_Animal_Selva.webp',duration:10000,fullscreen:true,sound:'Fiesta_Animal_Selva_SFX.m4a',soundGain:0.65},
   {slot:77,type:'impactrain',coins:7500,es:'Lluvia de Impactos',en:'Rain of Impacts',articleEs:'una',articleEn:'a',icon:'Lluvia_Impactos_icon.png',file:'Lluvia_Impactos_v2.webp',duration:8000,fullscreen:true,sound:'Lluvia_Impactos_SFX.m4a',soundGain:0.65},
   {slot:78,type:'militaryhelicopter',coins:8000,es:'Helicóptero Militar',en:'Military Helicopter',articleEs:'un',articleEn:'a',icon:'Helicoptero_Militar_icon.png',file:'Helicoptero_Militar.webp',duration:10000,fullscreen:true,sound:'Helicoptero_Militar_SFX.m4a',soundGain:0.65},
+  {slot:79,type:'imperialcruise',coins:9500,es:'Crucero Imperial RIVYZA',en:'RIVYZA Imperial Cruise',articleEs:'un',articleEn:'a',icon:'Crucero_Imperial_RIVYZA_icon.png',file:'Crucero_Imperial_RIVYZA.webp',duration:10000,fullscreen:true,sound:'Crucero_Imperial_RIVYZA_SFX.m4a',soundGain:0.65},
   {slot:54,type:'imperialtree',coins:2000,es:'Árbol de la Vida Imperial',en:'Imperial Tree of Life',articleEs:'un',articleEn:'an',icon:'Arbol_Vida_Imperial_Icono.png',file:'Arbol_Vida_Imperial_v2.webp',duration:12000,fullscreen:true,sound:'Arbol_Vida_Imperial_SFX.m4a',soundGain:0.55}
 ].map(Object.freeze));
 
