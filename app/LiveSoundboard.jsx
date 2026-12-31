@@ -39,7 +39,7 @@ export default function LiveSoundboard({room,isHost,hostId,liveRoomId,lang,opene
  const top=geometry?.h&&geometry?.grid?Math.max(70,Math.min(geometry.grid.y+geometry.grid.h+8,geometry.h-203)):null;
  return <section role="dialog" aria-label={tx('Efectos de audio','Audio effects')} className="rivyza-soundboard-panel" style={{position:'absolute',...(top!==null?{top}:{bottom:118}),left:8,right:8,maxWidth:390,margin:'0 auto',zIndex:1059,background:'linear-gradient(150deg,rgba(25,16,44,.96),rgba(9,17,38,.96))',border:'1px solid #a77aec88',boxShadow:'0 9px 26px #0009, inset 0 1px 0 #ffffff20',borderRadius:15,padding:'7px 8px 8px',pointerEvents:'auto',color:'white',boxSizing:'border-box'}}>
   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
-   <strong style={{fontSize:12,letterSpacing:'.065em',color:'#e4c7ff'}}>♫ AUDIO FX</strong>
+   <strong style={{fontSize:12,letterSpacing:'.065em',color:'#e4c7ff'}}>♫ {tx("Efectos de audio","Audio effects")}</strong>
    <button type="button" aria-label={tx('Cerrar efectos de audio','Close audio effects')} onClick={onClose} style={{width:25,height:25,borderRadius:9,background:'#ffffff15',color:'#fff',border:'1px solid #ffffff28',fontSize:16,lineHeight:'21px',padding:0}}>×</button>
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6}}>

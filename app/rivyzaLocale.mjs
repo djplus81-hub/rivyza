@@ -1,12 +1,12 @@
-// Application-language preference. New locales remain staged until coverage and
-// layout are verified; never expose a partly translated UI as a finished locale.
+// Application-language preference. Additional catalogs load only on demand.
+// Initial localization does not translate user-authored text or server free text.
 export const LANGUAGE_KEY = 'rivyza-language';
 export const DEFAULT_LANGUAGE = 'es';
 export const LANGUAGE_OPTIONS = Object.freeze([
   Object.freeze({code:'es',nativeName:'Español',format:'es-US',dir:'ltr',enabled:true}),
   Object.freeze({code:'en',nativeName:'English',format:'en-US',dir:'ltr',enabled:true}),
-  Object.freeze({code:'zh-Hans',nativeName:'简体中文',format:'zh-CN',dir:'ltr',enabled:false}),
-  Object.freeze({code:'he',nativeName:'עברית',format:'he-IL',dir:'rtl',enabled:false})
+  Object.freeze({code:'zh-Hans',nativeName:'简体中文',format:'zh-CN',dir:'ltr',enabled:true}),
+  Object.freeze({code:'he',nativeName:'עברית',format:'he-IL',dir:'rtl',enabled:true})
 ]);
 const definitions = new Map(LANGUAGE_OPTIONS.map(x=>[x.code,x]));
 export function normalizeLanguage(value) {

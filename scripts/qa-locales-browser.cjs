@@ -2,7 +2,7 @@
 // intercepted requests; never run this fixture against production.
 // Install Playwright and @sparticuz/chromium in a separate directory,
 // set QA_BROWSER_PACKAGES to that package directory and QA_ROOT to the
-// isolated test app (enable locale flags in the test copy only).
+// isolated test app with the four release languages enabled.
 const {createRequire}=require('node:module'),fs=require('fs'),path=require('path');
 const packageRoot=process.env.QA_BROWSER_PACKAGES;
 if(!packageRoot)throw Error('Set QA_BROWSER_PACKAGES to isolated browser package directory');
@@ -34,7 +34,12 @@ const header={'content-type':'application/json','access-control-allow-origin':'*
     if(req.method()==='HEAD')return route.fulfill({status:200,headers:header,body:''});
     return route.fulfill({status:200,headers:header,body:JSON.stringify(data)});
    });
-   await c.route('http://127.0.0.1:3413/api/**',route=>route.fulfill({status:200,contentType:'application/json',body:'{"rooms":[],"notifications":[],"ok":true}'}));
+   await c.route('http://127.0.0.1:3413/api/**',route=>{
+     const url=new URL(route.request().url());
+     const room={id:'qa-room',title:'QA room title (original)',startedAt:'2026-12-29T18:00:00Z',endedAt:'2026-12-29T18:02:00Z',duration:120,likes:2500,giftCount:1,topTap:[],topGifts:[],candidates:[],nextMarkerOffset:null};
+     const data=url.pathname==='/api/creator-studio'?(url.searchParams.has('room')?room:{rooms:[room],nextOffset:null}):{rooms:[],notifications:[],ok:true};
+     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+   });
    const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.goto('http://127.0.0.1:3413/?anon=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(l=>document.documentElement.lang===l,lang);await p.waitForTimeout(900);
    const entry=await p.locator('body').innerText();console.log('ENTRY',lang,entry.slice(0,140).replaceAll('\n',' | '));
@@ -52,6 +57,24 @@ const header={'content-type':'application/json','access-control-allow-origin':'*
    if(horizontal.scroll>horizontal.width+2)throw Error('horizontal overflow '+lang);
    if(horizontal.dir!==(lang==='he'?'rtl':'ltr'))throw Error('document direction mismatch');
    await p.screenshot({path:'/tmp/qa-profile-'+lang+'.png'});
+   await p.getByRole('button',{name:'RIVYZA Studio',exact:true}).click();
+   await p.getByText(cat['LIVE history'],{exact:true}).waitFor({timeout:8000});
+   await p.getByText('QA room title (original)',{exact:true}).click();
+   await p.getByText(cat['Large gift moments'],{exact:true}).waitFor({timeout:8000});
+   if(!(await p.locator('body').innerText()).includes(cat['No saved video'])&&!(await p.locator('body').innerText()).includes(cat['No events worth 1,000 points or more.']))throw Error('Studio markers missing');
+   console.log('STUDIO',lang,'history and detail localized');
+   await p.getByRole('button',{name:cat.Back,exact:true}).click();
+   await p.getByRole('button',{name:cat.Back,exact:true}).click();
+   await p.getByRole('button',{name:cat['Go LIVE'],exact:true}).click();
+   await p.getByText(cat['LIVE category'],{exact:true}).waitFor({timeout:8000});
+   await p.getByRole('button',{name:cat['🔴 Start my LIVE'],exact:true}).waitFor({timeout:8000});
+   console.log('NORMAL LOBBY',lang,'localized; start not pressed');
+   await p.getByRole('button',{name:cat['← Back'],exact:true}).click();
+   await p.locator('.bottom-nav').first().getByText(cat.Alerts,{exact:true}).click();
+   await p.getByText(cat['Activity & followers'],{exact:true}).waitFor({timeout:8000});
+   await p.getByText(cat['RIVYZA notifications'],{exact:true}).waitFor({timeout:8000});
+   console.log('ALERTS',lang,'localized');
+   await p.locator('.bottom-nav').first().getByText(cat.Profile,{exact:true}).click();
    await p.locator('.profile-menu').click();
    const setting=await p.locator('body').innerText();console.log('SETTINGS',lang,setting.slice(0,340).replaceAll('\n',' | '));
    if(!setting.includes(cat.Language))throw Error('language setting not localized');

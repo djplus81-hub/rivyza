@@ -16,23 +16,23 @@ test('legacy keys and region aliases remain compatible',()=>{
   assert.equal(normalizeLanguage('iw-IL'),'he');
   assert.equal(normalizeLanguage('zh-Hant'),null);
 });
-test('unfinished languages cannot be selected or displayed as complete',()=>{
-  assert.deepEqual(LANGUAGE_OPTIONS.filter(x=>x.enabled).map(x=>x.code),['es','en']);
-  assert.equal(publicLanguage('zh-Hans'),'es');
-  assert.equal(publicLanguage('he'),'es');
+test('four release languages can be selected; unsupported languages fall back',()=>{
+  assert.deepEqual(LANGUAGE_OPTIONS.filter(x=>x.enabled).map(x=>x.code),['es','en','zh-Hans','he']);
+  assert.equal(publicLanguage('zh-Hans'),'zh-Hans');
+  assert.equal(publicLanguage('he'),'he');
   assert.equal(getLanguageDefinition('he').dir,'rtl');
   assert.equal(getLanguageDefinition('zh-Hans').format,'zh-CN');
-  const s=storage();assert.equal(saveAppLanguage(s,'he'),'es');
-  assert.equal(s.getItem(LANGUAGE_KEY),'es');
+  const s=storage();assert.equal(saveAppLanguage(s,'he'),'he');
+  assert.equal(s.getItem(LANGUAGE_KEY),'he');
 });
 test('storage failure is nonfatal and saved selection is canonical',()=>{
   const unavailable={getItem(){throw Error('no storage')},setItem(){throw Error('no storage')}};
   assert.equal(readAppLanguage(unavailable),'es');assert.equal(saveAppLanguage(unavailable,'en'),'en');
   const s=storage();assert.equal(saveAppLanguage(s,'en-GB'),'en');assert.equal(s.getItem(LANGUAGE_KEY),'en');
 });
-test('document language agrees with public locale and staged RTL remains inactive',()=>{
+test('document language agrees with public locale and supports RTL',()=>{
   const doc={documentElement:{}};applyDocumentLanguage(doc,'en');assert.deepEqual(doc.documentElement,{lang:'en',dir:'ltr'});
-  applyDocumentLanguage(doc,'he');assert.deepEqual(doc.documentElement,{lang:'es',dir:'ltr'});
+  applyDocumentLanguage(doc,'he');assert.deepEqual(doc.documentElement,{lang:'he',dir:'rtl'});
 });
 test('literal dictionary lookups preserve exact text and fallback',()=>{
   const dict={'zh-Hans':{'Go LIVE':'开始直播'},he:{'Go LIVE':'התחלת שידור LIVE'}};
@@ -56,7 +56,7 @@ test('staged catalogs are loaded only on demand and target copy, not user data',
   assert.equal(uiCopy(code,{label:'Publicaciones ocultas'},{label:'Hidden posts'}).label,loaded['Hidden posts']);
   assert.equal(uiText(code,'Modo Amor y Amistad','Love & Friendship Mode'),loaded['Love & Friendship Mode']);
   assert.equal(uiText(code,'@DJ Plus','@DJ Plus'),'@DJ Plus');
-  assert.equal(publicLanguage(code),'es');
+  assert.equal(publicLanguage(code),code);
  }
  assert.equal(localeFormat('he'),'he-IL');
  assert.equal(localeFormat('zh-Hans'),'zh-CN');
