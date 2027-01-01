@@ -11736,6 +11736,559 @@
       "contexts": [
         "page.js"
       ]
+    },
+    {
+      "en": "Sign in to send likes",
+      "es": "Inicia sesión para dar likes",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Room unavailable",
+      "es": "Sala no disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "You do not have access to this LIVE.",
+      "es": "No tienes acceso a este LIVE",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The LIVE host is not ready. Please try again.",
+      "es": "El anfitrión del LIVE aún no está listo. Intenta nuevamente.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "LIVE is still being prepared.",
+      "es": "LIVE aún está en preparación",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "You do not have moderation permissions.",
+      "es": "No tienes permisos de moderación",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "You cannot manage that camera.",
+      "es": "No puedes administrar esa cámara",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Only the host can assign moderators.",
+      "es": "Solo el anfitrión asigna moderadores",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Only the host can move their camera or change the number of cameras.",
+      "es": "Solo el dueño puede mover su cámara o cambiar la cantidad",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "No camera slots available.",
+      "es": "No hay cámaras disponibles",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Camera unavailable.",
+      "es": "Cámara no disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The selected camera is no longer available.",
+      "es": "La cámara seleccionada ya no está disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "You must be inside the LIVE.",
+      "es": "Debes estar dentro del LIVE",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "You must be on camera.",
+      "es": "Debes estar en cámara",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Select a reason.",
+      "es": "Selecciona un motivo",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Participant disconnected.",
+      "es": "Participante desconectado",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Participant unavailable.",
+      "es": "Participante no disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Viewer unavailable.",
+      "es": "Espectador no disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "That device is already off.",
+      "es": "Ese dispositivo ya está apagado",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Invalid request.",
+      "es": "Solicitud inválida",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Request expired.",
+      "es": "Solicitud vencida",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Request unavailable.",
+      "es": "Solicitud no disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Request already used.",
+      "es": "Solicitud utilizada",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Request is no longer pending.",
+      "es": "La solicitud ya no está pendiente",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Invitation expired or already used.",
+      "es": "Invitación vencida o utilizada",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Invitation not authorized.",
+      "es": "Invitación no autorizada",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Invitation no longer available.",
+      "es": "Invitación ya no disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Invitation already used.",
+      "es": "Invitación utilizada",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "This person is no longer in the LIVE.",
+      "es": "La persona ya no está en el LIVE",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "You are already the host.",
+      "es": "Ya eres el anfitrión",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The host cannot leave their camera.",
+      "es": "El anfitrión no puede bajar de cámara",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not retrieve chat history. Check SQL v3.23 and the connection.",
+      "es": "No se pudo recuperar el historial. Verifica el SQL v3.23 y la conexión.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not load older messages.",
+      "es": "No se pudieron cargar mensajes anteriores.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not save the message. Check the Supabase connection.",
+      "es": "No se pudo guardar el mensaje. Revisa la conexión con Supabase.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not save likes. Check the connection or install SQL v3.64.",
+      "es": "No se pudieron guardar los likes. Revisa la conexión o instala el SQL v3.64.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not sync likes.",
+      "es": "Error al sincronizar likes",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not load the Top 8.",
+      "es": "No se pudo cargar el Top 8",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Check the likes SQL.",
+      "es": "Comprueba el SQL de likes.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not change the microphone.",
+      "es": "No se pudo cambiar el micrófono",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not turn on the camera. Check browser permissions.",
+      "es": "No se pudo encender la cámara. Comprueba los permisos del navegador.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Check permissions and available cameras.",
+      "es": "Comprueba los permisos y las cámaras disponibles.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "This device did not switch to the requested camera.",
+      "es": "Este dispositivo no cambió a la cámara solicitada.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not find the processed camera.",
+      "es": "No se encontró la cámara del procesador.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Turn the camera off and on again to switch lenses in this filter mode.",
+      "es": "Apaga y vuelve a encender la cámara para cambiar de lente en este modo de filtro.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The camera is not ready.",
+      "es": "La cámara no está lista.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not start the processed video.",
+      "es": "No se pudo iniciar el video procesado.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The preview does not have an image yet.",
+      "es": "La vista previa todavía no tiene imagen.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Safari does not support streaming this processed video.",
+      "es": "Safari no permite transmitir este video procesado.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not create the camera processor.",
+      "es": "No se pudo crear el procesador de cámara.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not create the video for LIVE.",
+      "es": "No se pudo crear el video para LIVE.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Unknown filter.",
+      "es": "Filtro desconocido",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Turn on your camera before applying the filter.",
+      "es": "Enciende tu cámara antes de aplicar el filtro.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "This browser does not support streaming video filters.",
+      "es": "Este navegador no permite transmitir filtros de video.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not start the video processor.",
+      "es": "No se pudo iniciar el procesador de video.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not create the processed camera.",
+      "es": "No se pudo crear la cámara procesada.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not turn on the processed camera.",
+      "es": "No se pudo encender la cámara procesada.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not apply.",
+      "es": "No se pudo aplicar.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not identify the LIVE host.",
+      "es": "No se pudo identificar al dueño del LIVE.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not get the LIVE host's name.",
+      "es": "No se pudo obtener el nombre del dueño del LIVE.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not connect to LIVE.",
+      "es": "No se pudo conectar al LIVE",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Error",
+      "es": "Error",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "LiveKit is not configured.",
+      "es": "LiveKit no está configurado",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Supabase is not configured.",
+      "es": "Supabase no está configurado",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The NEXT_PUBLIC_DEEPAR_LICENSE_KEY is missing in Vercel.",
+      "es": "Falta NEXT_PUBLIC_DEEPAR_LICENSE_KEY en Vercel.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The LiveKit keys are missing in Vercel.",
+      "es": "Faltan las claves de LiveKit en Vercel",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "The SUPABASE_SERVICE_ROLE_KEY is missing in Vercel.",
+      "es": "Falta SUPABASE_SERVICE_ROLE_KEY en Vercel",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Gaming Room: up to four participants on camera. Remove extra guests from their cameras first.",
+      "es": "Gaming Room: máximo cuatro participantes en cámara. Baja a los invitados adicionales primero.",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Host only",
+      "es": "Solo el anfitrión",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Battle unavailable",
+      "es": "Batalla no disponible",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Host no longer live",
+      "es": "El anfitrión ya no está en vivo",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Opponent no longer live",
+      "es": "El oponente ya no está en vivo",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Host busy",
+      "es": "Anfitrión ocupado",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Battle not ready for rematch",
+      "es": "La batalla aún no está lista para la revancha",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Retry battle action",
+      "es": "Reintenta la acción de batalla",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not load the Top 8: ",
+      "es": "No se pudo cargar el Top 8: ",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not flip the camera: ",
+      "es": "No se pudo voltear la cámara: ",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "LIVE filter: ",
+      "es": "Filtro LIVE: ",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not sync the background: ",
+      "es": "No se pudo sincronizar el fondo: ",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
+    },
+    {
+      "en": "Could not share the LIVE: ",
+      "es": "No se pudo compartir el LIVE: ",
+      "contexts": [
+        "liveFeedbackLocale.mjs"
+      ]
     }
   ]
 }
