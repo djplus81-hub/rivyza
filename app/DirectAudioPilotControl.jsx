@@ -1,6 +1,6 @@
 "use client";
 import {uiText} from './rivyzaLocale.mjs';
-import {DIRECT_MIX_BITRATE,directAudioMode} from './directAudioPilot.mjs';
+import {directAudioMode} from './directAudioPilot.mjs';
 const statusLabels={
   requested:['Solicitada','Requested'],verified:['Filtros verificados','Filters verified'],partial:['AEC verificada; resto no confirmado','AEC verified; other filters unconfirmed'],
   unverified:['No se confirmó AEC solicitada','Requested AEC not confirmed'],rejected:['Captura no compatible','Unsupported capture'],
@@ -27,8 +27,8 @@ export function LastAudioTrial({record,lang,onClear}){
   const s=record.settings||{},reason=reasonText(record,lang),issue=issueText(record,lang);
   const actual=[Number.isFinite(s.sampleRate)?Math.round(s.sampleRate/100)/10+' kHz':null,s.channelCount===2?uiText(lang,'Estéreo','Stereo'):s.channelCount===1?uiText(lang,'Mono','Mono'):null].filter(Boolean).join(' · ')||uiText(lang,'Formato no confirmado','Format unconfirmed');
   const hint=record.inputHint==='rode-label'?uiText(lang,'Etiqueta RØDE detectada','RØDE label detected'):record.inputHint==='other-label'?uiText(lang,'Etiqueta no identificada como RØDE','Label not identified as RØDE'):uiText(lang,'Etiqueta de entrada no disponible','Input label unavailable');
-  return <details style={{fontSize:12,lineHeight:1.55,marginTop:10,borderTop:'1px solid #ffffff24',paddingTop:8}}>
-    <summary style={{cursor:'pointer',fontWeight:700}}>{uiText(lang,'Última prueba en este dispositivo','Last test on this device')}: {statusText(record,lang)}</summary>
+  return <details className="rivyza-private-audio-details" style={{gridColumn:'1/-1',fontSize:12,lineHeight:1.55,border:'1px solid #ffffff24',borderRadius:10,padding:'8px 10px',color:'#d6c6db'}}>
+    <summary style={{cursor:'pointer',fontWeight:700}}>{uiText(lang,'Diagnóstico de audio','Audio diagnostics')}</summary>
     <p style={{margin:'6px 0'}}>{new Date(record.startedAt).toLocaleString()} · {profileText(record.profile,lang)} · {reason||statusText(record,lang)}<br/>
       AEC {filterText(s.echoCancellation,lang)} · NS {filterText(s.noiseSuppression,lang)} · AGC {filterText(s.autoGainControl,lang)}<br/>
       {actual} · {record.processorActive===false?uiText(lang,'Sin compresor RIVYZA','No RIVYZA compressor'):record.processorActive===true?uiText(lang,'Procesador activo','Processor active'):uiText(lang,'Procesador no confirmado','Processor unconfirmed')}<br/>
@@ -38,35 +38,31 @@ export function LastAudioTrial({record,lang,onClear}){
       <br/>{Number.isFinite(record.firstRtpMs)?uiText(lang,'Primer RTP observado','First observed RTP')+': '+(record.firstRtpMs/1000).toFixed(1)+' s · ':''}{Number.isFinite(record.startupMinKbps)?uiText(lang,'Mín. inicial medido','Startup min measured')+': '+record.startupMinKbps+' kb/s · ':''}{Number.isFinite(record.startupPeakJitterMs)?uiText(lang,'Jitter inicial máx.','Startup peak jitter')+': '+record.startupPeakJitterMs+' ms · ':''}{Number.isFinite(record.startupPacketsLost)?uiText(lang,'Pérdidas iniciales observadas','Observed startup loss')+': '+record.startupPacketsLost+' · ':''}{Number.isFinite(record.peakRttMs)?'RTT máx. '+record.peakRttMs+' ms · ':''}{Number.isFinite(record.stallIntervals)?uiText(lang,'Intervalos sin RTP activo','Active intervals without RTP')+': '+record.stallIntervals:''}
       {issue&&<><br/><strong style={{color:'#ffdaaa'}}>{uiText(lang,'Último incidente','Last incident')}: {issue} {Number.isFinite(record.issueAt)?new Date(record.issueAt).toLocaleTimeString():''}</strong></>}
     </p><small style={{color:'#d6c6db'}}>{uiText(lang,'Solo se guarda este resumen local; no grabamos ni enviamos tu audio. Los datos RTP describen el enlace anfitrión-servidor, no la reproducción del invitado.','Only this local summary is saved; no audio is recorded or sent. RTP stats describe the host-to-server link, not a guest’s playback.')}</small>
-    <button type="button" onClick={onClear} style={{display:'block',marginTop:6,color:'#fff',background:'#3b2946',border:'1px solid #83669b',borderRadius:7,padding:'5px 9px'}}>{uiText(lang,'Borrar resumen','Clear summary')}</button>
+    {onClear&&<button type="button" onClick={onClear} style={{display:'block',marginTop:6,color:'#fff',background:'#3b2946',border:'1px solid #83669b',borderRadius:7,padding:'5px 9px'}}>{uiText(lang,'Borrar resumen','Clear summary')}</button>}
   </details>;
 }
-export function DirectAudioLobbyChoice({visible,selected,busy,onChange,lang,lastTrial,onClearTrial}){
+export function DirectAudioLobbyChoice({visible,selected,busy,onChange,lang}){
   if(!visible)return null;
-  return <fieldset style={{border:'1px solid #ffbd70',borderRadius:14,padding:12,margin:'12px 0',color:'#fff',background:'#2d2131'}}>
-    <legend style={{fontWeight:800,padding:'0 8px',color:'#ffce9a'}}>🎧 {uiText(lang,'Prueba privada de audio','Private audio test')}</legend>
-    {[false,'music','conversation'].map(mode=><label key={String(mode)} style={{display:'flex',alignItems:'flex-start',gap:9,fontWeight:700,fontSize:14,margin:'8px 0'}}><input type="radio" name="rivyza-private-audio-profile" checked={directAudioMode(selected)===(mode||null)} disabled={busy} onChange={()=>onChange(mode)}/>{mode?profileText(mode,lang):uiText(lang,'Audio normal','Normal audio')}</label>)}
-    <p style={{fontSize:12,lineHeight:1.5,margin:'8px 0 0'}}>{uiText(lang,'Ambas pruebas solicitan 256 kb/s, NS/AGC OFF y sin compresor RIVYZA. Música usa AEC OFF: compara música sola, sin invitados en cámara; puede aparecer eco. Conversación solicita AEC ON: contrasta eco y nitidez con invitados; puede cambiar la música. Los invitados mantienen su configuración. Si no se confirman los filtros, se restaura el modo normal; si hay un error de entrada, puedes volver manualmente.','Both tests request 256 kb/s, NS/AGC OFF and no RIVYZA compressor. Music uses AEC OFF: compare music only with no guests on camera; echo may occur. Conversation requests AEC ON: compare echo and fidelity with guests; music may change. Guests keep their settings. If the filters cannot be verified, normal audio is restored; if there is an input error, you can return manually.')}</p>
-    <LastAudioTrial record={lastTrial} lang={lang} onClear={onClearTrial}/>
+  return <fieldset className="rivyza-creator-audio" style={{border:'1px solid #5b4274',borderRadius:12,padding:8,margin:0,minWidth:0,color:'#fff',background:'#21172b'}}>
+    <legend style={{fontWeight:800,padding:'0 6px'}}>🎧 {uiText(lang,'Audio','Audio')}</legend>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}>
+      {[false,'conversation'].map(mode=>{
+        const checked=directAudioMode(selected)===(mode||null);
+        return <label key={String(mode)} style={{display:'flex',alignItems:'center',gap:6,fontWeight:700,fontSize:13,lineHeight:1.2,minHeight:44,minWidth:0,boxSizing:'border-box',padding:'6px 7px',borderRadius:9,border:checked?'2px solid #80e9f8':'1px solid #644f83',background:checked?'#3d2f81':'#241a34'}}>
+          <input type="radio" name="rivyza-private-audio-profile" checked={checked} disabled={busy} onChange={()=>onChange(mode)} style={{flexShrink:0,margin:0}}/>
+          <span>{mode?uiText(lang,'Audio DJ mejorado (prueba)','Improved DJ audio (test)'):uiText(lang,'Audio normal','Normal audio')}</span>
+        </label>;
+      })}
+    </div>
   </fieldset>;
 }
-function captureText(check,lang,record,mode){
-  if(!check||check.status==='pending')return uiText(lang,'Comprobando entrada…','Checking input…');
-  if(check.status==='unverified')return uiText(lang,'AEC solicitada no confirmada','Requested AEC not confirmed');
-  if(check.status==='rejected')return uiText(lang,'Entrada no compatible','Unsupported input');
-  const s=check.settings||{};
-  const hz=Number.isFinite(s.sampleRate)?Math.round(s.sampleRate/100)/10+' kHz':null;
-  const ch=s.channelCount===2?uiText(lang,'Estéreo','Stereo'):s.channelCount===1?uiText(lang,'Mono','Mono'):null;
-  const aec='AEC '+(mode==='conversation'?'ON':'OFF');
-  const filters=check.status==='verified'?aec+' · NS / AGC OFF':aec+'; '+uiText(lang,'otros filtros no confirmados','other filters unconfirmed');
-  return [filters,hz,ch,(DIRECT_MIX_BITRATE/1000)+' kb/s '+uiText(lang,'solicitados','requested'),Number.isFinite(record?.measuredKbps)?record.measuredKbps+' kb/s '+uiText(lang,'medidos','measured'):null].filter(Boolean).join(' · ');
-}
-export function DirectAudioLiveControl({visible,active,busy,check,mic,lang,onChange,lastTrial}){
+export function DirectAudioLiveControl({visible,active,busy,check,mic,lang,onChange,lastTrial,onClearTrial}){
   if(!visible)return null;
-  const start=mode=>{const message=mode==='conversation'?uiText(lang,'El LIVE se reconectará brevemente. Se solicitará audio 256 con cancelación de eco ON; compara con un invitado si mejora el eco y cómo suena la música. ¿Continuar?','The LIVE briefly reconnects. Audio 256 with echo cancellation ON will be requested; compare with a guest whether echo improves and how music sounds. Continue?'):uiText(lang,'El LIVE se reconectará brevemente. Prueba 256 con música sola, sin invitados en cámara. Puede aparecer eco. ¿Continuar?','The LIVE briefly reconnects. Test 256 with music only, no guests on camera. Echo may occur. Continue?');if(window.confirm(message))onChange(mode);};
-  const mode=directAudioMode(active),issue=issueText(lastTrial,lang);
+  const mode=directAudioMode(active);
+  const start=()=>{if(window.confirm(uiText(lang,'El LIVE se reconectará brevemente. ¿Probar audio DJ mejorado?','The LIVE briefly reconnects. Try improved DJ audio?')))onChange('conversation');};
+  const status=mic&&(check?.status==='verified'||check?.status==='partial')?uiText(lang,'Prueba activa','Test active'):lastTrial?.state==='capture-error'?uiText(lang,'Error de entrada','Input error'):uiText(lang,'Comprobando audio','Checking audio');
   return <>
-    {mode?<button type="button" disabled={busy} onClick={()=>onChange(false)} style={{flexDirection:'column',borderColor:'#ffbd70'}}><span>🎧 {profileText(mode,lang)}</span><small style={{fontSize:10,lineHeight:1.35,color:'#ffdaaa'}}>{mic?captureText(check,lang,lastTrial,mode):lastTrial?.state==='capture-error'?uiText(lang,'Error de entrada','Input error'):uiText(lang,'Entrada silenciada o pendiente','Input muted or pending')}</small><small>{uiText(lang,'Volver al audio normal','Return to normal audio')}</small>{issue&&<small style={{fontSize:10,color:'#ffdaaa'}}>{uiText(lang,'Último incidente','Last incident')}: {issue}</small>}</button>:null}
-    {['music','conversation'].filter(next=>next!==mode).map(next=><button key={next} type="button" disabled={busy} onClick={()=>start(next)} style={{flexDirection:'column'}}><span>🎧 {profileText(next,lang)}</span>{!mode&&lastTrial?.profile===next&&<small style={{fontSize:10,color:'#ffdaaa'}}>{statusText(lastTrial,lang)}{reasonText(lastTrial,lang)?' · '+reasonText(lastTrial,lang):''}{issue?' · '+issue:''}</small>}</button>)}
+    {mode?<button type="button" disabled={busy} onClick={()=>onChange(false)} style={{flexDirection:'column',borderColor:'#ffbd70'}}><span>🎧 {uiText(lang,'Volver al audio normal','Return to normal audio')}</span><small style={{fontSize:10,color:'#ffdaaa'}}>{status}</small></button>:<button type="button" disabled={busy} onClick={start}><span>🎧 {uiText(lang,'Audio DJ mejorado (prueba)','Improved DJ audio (test)')}</span></button>}
+    <LastAudioTrial record={lastTrial} lang={lang} onClear={!mode?onClearTrial:undefined}/>
   </>;
 }
