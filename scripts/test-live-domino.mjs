@@ -11,8 +11,8 @@ const hookSource=text.slice(0,text.indexOf("const teams=")).replace(/^import .*;
 const engineKeys=['createLobby','claimSeat','beginRound','reconcile','publicView','privateView','applyAction','tileSet','legalSides'];
 const makeHook=new Function('useEffect','useRef','useState','RoomEvent',...engineKeys,hookSource+'\nreturn useDomino;');
 const packets=[],nodes=new Map(),topic='rivyza-domino-v1';
-function createRoom(id,publish){
-  const local={identity:id,sid:'SID-'+id,name:id,permissions:{canPublish:publish}};
+function createRoom(id,publish,publishData=publish){
+  const local={identity:id,sid:'SID-'+id,name:id,permissions:{canPublish:publish,canPublishData:publishData}};
   const handlers=new Map();
   const room={localParticipant:local,remoteParticipants:new Map(),
     on(event,fn){if(!handlers.has(event))handlers.set(event,new Set());handlers.get(event).add(fn);},
@@ -46,14 +46,17 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 const get=id=>nodes.get(id).read(),state=id=>get(id).game,hand=id=>get(id).hand;
 function forged(id,recipient,data){return nodes.get(id).room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({protocol:'domino-v1',...data})),{reliable:true,topic,destinationIdentities:[recipient]});}
 try{
-  for(const [id,publish] of [['host',true],['A',true],['B',true],['spectator',false]])createRoom(id,publish);
+  for(const [id,publish,publishData] of [['host',true,true],['A',true,true],['B',false,true],['spectator',false,false],['preview-fixture',false,true]])createRoom(id,publish,publishData);
   for(const id of nodes.keys())attachHook(id);
   await tick();get('host').open();await tick();
   assert.equal(state('spectator').status,'lobby');
-  get('host').claim(0);await tick();get('A').claim(1);await tick();get('B').claim(2);await tick();
+  get('host').claim(0);await tick();get('A').claim(1);get('B').claim(2);await tick();
+  assert.deepEqual(state('host').players.slice(0,3),['host','A','B']);
+  assert.equal(nodes.get('B').room.localParticipant.permissions.canPublish,false);
   const before=state('host');
   await forged('spectator','host',{kind:'command',action:'claim',seat:3,gameId:before.id,rev:before.rev,sender:'host'});await tick();
   assert.equal(state('host').players[3],null);
+  await forged('preview-fixture','host',{kind:'command',action:'claim',seat:3,gameId:before.id,rev:before.rev});await tick();assert.equal(state('host').players[3],null);
   get('host').start();await tick();
   const g=state('host');assert.equal(g.status,'playing');assert.equal(g.players.filter(Boolean).length,3);
   for(const id of ['host','A','B'])assert.equal(hand(id).length,7);

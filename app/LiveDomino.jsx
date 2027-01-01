@@ -18,7 +18,8 @@ export function useDomino(room,hostId,enabled){
   const incoming=useRef({epoch:null,seq:-1,old:new Set(),game:null,handPacket:null});
   const lastSync=useRef(0);
   const active=useRef(false);
-  const eligible=p=>Boolean(p?.identity&&(p.identity===hostId||p.permissions?.canPublish===true));
+  // Game access uses reliable data permission, not video or microphone permission. Preview identities may never claim seats.
+  const eligible=p=>Boolean(p?.identity&&!p.identity.startsWith('preview-')&&!p.permissions?.hidden&&(p.identity===hostId||p.permissions?.canPublishData===true||(p.permissions?.canPublishData==null&&p.permissions?.canPublish===true)));
   const participant=id=>id===identity?room?.localParticipant:room?.remoteParticipants?.get(id);
   function verified(p){const current=p?.identity&&participant(p.identity);return Boolean(current&&p.identity!==identity&&(!p.sid||!current.sid||p.sid===current.sid));}
   const activePlayers=()=>new Set([room?.localParticipant,...(room?.remoteParticipants?.values()||[])].filter(eligible).map(p=>p.identity));
@@ -67,7 +68,10 @@ export function useDomino(room,hostId,enabled){
     if(!host||!active.current||!eligible(participant(id)))return;
     updateConnections();
     const g=authoritative.current;
-    if(!g||command.gameId!==g.id||command.rev!==g.rev){reject(id,'Outdated move / Jugada desactualizada');return;}
+    // Concurrent lobby seat claims can safely use an earlier revision of the same lobby.
+    // The engine still validates the current available seat and enforces one seat per actual sender.
+    const lobbyClaim=g&&command.action==='claim'&&g.status==='lobby'&&Number.isSafeInteger(command.rev)&&command.rev>=0&&command.rev<=g.rev;
+    if(!g||command.gameId!==g.id||(!lobbyClaim&&command.rev!==g.rev)){reject(id,'Outdated move / Jugada desactualizada');return;}
     const result=command.action==='claim'?claimSeat(g,id,command.seat,participant(id)?.name):applyAction(g,id,command);
     if(result.error){reject(id,result.error);return;}
     if(id===identity)setError('');
