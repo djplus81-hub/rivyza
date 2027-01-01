@@ -5,9 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "prebuild": "node scripts/assemble-train-hd.mjs",
-    "predev": "node scripts/assemble-train-hd.mjs"
+    "start": "next start"
   },
   "dependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",

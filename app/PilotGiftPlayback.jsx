@@ -1,4 +1,5 @@
 "use client";
+import {giftAssetUrl} from "./giftStorage.mjs";
 import {useEffect,useRef,useState} from 'react';
 import {extendedGift,giftSound} from './extendedLiveGifts.mjs';
 import {pilotOpacity} from './giftMediaPilot.mjs';
@@ -90,7 +91,7 @@ export default function PilotGiftPlayback({gift,visible,onDone,onPrepared,audioE
     armWatchdog(25000);
     (async()=>{
       try{
-        const response=await fetch('/gifts/'+pilot.file,{cache:'force-cache',signal:ctrl.signal});
+        const response=await fetch(giftAssetUrl(pilot.file),{cache:'force-cache',signal:ctrl.signal});
         if(!response.ok)throw Error('video download');
         const blob=await response.blob();
         if(!blob.size)throw Error('empty video');

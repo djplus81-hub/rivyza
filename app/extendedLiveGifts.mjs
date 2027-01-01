@@ -1,3 +1,4 @@
+import {giftAssetUrl} from './giftStorage.mjs';
 // New centrally played LIVE gifts. Keep the existing 17 gifts and their rendering unchanged.
 // Slot is the zero-based index of the existing price grid; duplicate prices are intentional.
 // Sound effects start at 1000 coins, except the fictional release certificate's original stamping effect.
@@ -82,5 +83,5 @@ const bySlot = new Map(EXTENDED_LIVE_GIFTS.map(g=>[g.slot,g]));
 export const extendedGift = type=>byType.get(type);
 export const extendedGiftAt = slot=>bySlot.get(slot);
 export const extendedGiftAction = action=>{const gift=typeof action==='string'&&action.startsWith('test_')?byType.get(action.slice(5)):undefined;return gift&&gift.coins<=MAX_LIVE_GIFT_COINS?gift:undefined;};
-export const giftSound = gift=>(gift?.coins>=1000||gift?.type==='libertycertificate')&&typeof gift.sound==='string'&&/^[a-zA-Z0-9_-]+\.m4a$/.test(gift.sound)?{src:'/gifts/'+gift.sound,gain:Math.min(1,Math.max(0,Number.isFinite(gift.soundGain)?gift.soundGain:0.55))}:null;
+export const giftSound = gift=>(gift?.coins>=1000||gift?.type==='libertycertificate')&&typeof gift.sound==='string'&&/^[a-zA-Z0-9_-]+\.m4a$/.test(gift.sound)?{src:giftAssetUrl(gift.sound),gain:Math.min(1,Math.max(0,Number.isFinite(gift.soundGain)?gift.soundGain:0.55))}:null;
 

@@ -1,4 +1,5 @@
 "use client";
+import {giftAssetUrl} from "./giftStorage.mjs";
 import {useEffect,useRef,useState} from 'react';
 import {extendedGift,giftSound} from './extendedLiveGifts.mjs';
 import GiftPlaybackWatermark from './GiftPlaybackWatermark.jsx';
@@ -34,7 +35,7 @@ function LegacyExtendedGiftPlayback({gift,visible,onDone,onPrepared,audioEngineR
     if(sound&&visibleRef.current){try{audioEngineRef?.current?.prepare(gift.type);}catch{}}
     watchdog.current=setTimeout(()=>{ctrl.abort();finish();},45000);
     (async()=>{try{
-      const response=await fetch('/gifts/'+meta.file,{cache:'force-cache',signal:ctrl.signal});
+      const response=await fetch(giftAssetUrl(meta.file),{cache:'force-cache',signal:ctrl.signal});
       if(!response.ok)throw Error('gift download');
       const blob=await response.blob();
       if(!blob.size)throw Error('empty gift');

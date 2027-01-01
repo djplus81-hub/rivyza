@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {oneShotGiftBytes} from './oneShotGiftBytes.mjs';
 import GiftPlaybackWatermark from './GiftPlaybackWatermark.jsx';
 
-const BASE='https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-gift-animations/';
+import {giftAssetUrl,GIFT_LEGACY_BASE} from './giftStorage.mjs';
 const remote=Object.freeze({butterfly:'Butterflv.webp'});
 const local=Object.freeze({star:'legacy/star.webp',heart:'legacy/heart.webp',rose:'legacy/rose.webp',diamond:'legacy/diamond.webp',crown:'legacy/crown.webp',rocket:'legacy/rocket.webp',fire:'legacy/fire.webp',rainbow:'legacy/rainbow.webp',trophy:'legacy/trophy.webp',planet:'legacy/planet.webp',lion:'Leon_Dorado.webp',guitar:'Guitarra_Neon.webp',motorcycle:'Motocicleta.webp',dolphin:'Delfin_Cristal.webp',dragon:'Dragon_Esmeralda.webp',earthquake:'terremoto.webp'});
 const centered=new Set(['guitar','motorcycle','dolphin','dragon']);
@@ -27,7 +27,7 @@ export default function LegacyGiftPlayback({gift,visible,geometry,slots,warxRunn
     watchdog.current=setTimeout(()=>{ctrl.abort();finish();},45000);
     (async()=>{try{
       const name=local[gift.type]||remote[gift.type];if(!name)throw Error('unknown legacy gift');
-      const response=await fetch((local[gift.type]?'/gifts/':BASE)+name,{cache:'force-cache',signal:ctrl.signal});
+      const response=await fetch((local[gift.type]?giftAssetUrl(name):GIFT_LEGACY_BASE+name),{cache:'force-cache',signal:ctrl.signal});
       if(!response.ok)throw Error('gift download');
       const {bytes,duration,mime}=oneShotGiftBytes(await response.arrayBuffer());
       if(!alive||finished.current)return;
