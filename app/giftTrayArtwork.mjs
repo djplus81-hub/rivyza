@@ -17,6 +17,7 @@ const SQUARE_SCENE_ICONS=new Set([
   "Crucero_Imperial_RIVYZA_icon.png",
   "Reino_Celestial_RIVYZA_icon.png",
   "Despegue_Espacial_icon.png",
+  "Despegue_Espacial_icon_v2.png",
 ]);
 const PORTRAIT_SCENE_ICONS=new Set([
   "Reloj_Tiempo_Impacto_icon_sin_bordes.png",

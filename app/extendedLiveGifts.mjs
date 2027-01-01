@@ -65,7 +65,7 @@ export const EXTENDED_LIVE_GIFTS = Object.freeze([
   {slot:78,type:'militaryhelicopter',coins:8000,es:'Helicóptero Militar',en:'Military Helicopter',articleEs:'un',articleEn:'a',icon:'Helicoptero_Militar_icon.png',file:'Helicoptero_Militar.webp',duration:10000,fullscreen:true,sound:'Helicoptero_Militar_SFX.m4a',soundGain:0.65},
   {slot:79,type:'imperialcruise',coins:9500,es:'Crucero Imperial RIVYZA',en:'RIVYZA Imperial Cruise',articleEs:'un',articleEn:'a',icon:'Crucero_Imperial_RIVYZA_icon.png',file:'Crucero_Imperial_RIVYZA.webp',duration:10000,fullscreen:true,sound:'Crucero_Imperial_RIVYZA_SFX.m4a',soundGain:0.65},
   {slot:80,type:'celestialrivyza',coins:10000,es:'Reino Celestial RIVYZA',en:'RIVYZA Celestial Kingdom',articleEs:'un',articleEn:'a',icon:'Reino_Celestial_RIVYZA_icon.png',file:'Reino_Celestial_RIVYZA.webp',duration:10000,fullscreen:true,sound:'Reino_Celestial_RIVYZA_SFX.m4a',soundGain:0.65},
-  {slot:54,type:'imperialtree',coins:2000,es:'Despegue Espacial',en:'Space Launch',articleEs:'un',articleEn:'a',icon:'Despegue_Espacial_icon.png',file:'Despegue_Espacial_Final.webp',duration:10000,fullscreen:true,sound:'Despegue_Espacial_SFX.m4a',soundGain:0.55}
+  {slot:54,type:'imperialtree',coins:2000,es:'Despegue Espacial',en:'Space Launch',articleEs:'un',articleEn:'a',icon:'Despegue_Espacial_icon_v2.png',file:'Despegue_Espacial_Final.webp',duration:10000,fullscreen:true,sound:'Despegue_Espacial_SFX.m4a',soundGain:0.55}
 ].map(Object.freeze));
 
 // Premium ceiling and planned tiers. Only fully implemented catalog entries are visible.
