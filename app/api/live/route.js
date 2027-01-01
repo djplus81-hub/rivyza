@@ -5,6 +5,7 @@ import { AccessToken, RoomServiceClient, IngressClient } from 'livekit-server-sd
 import { cleanupAbsentHosts } from './cleanup-hosts';
 import { extendedGiftAction } from '../../extendedLiveGifts.mjs';
 import {validLiveCategory,rankActiveLives,visibleLiveHosts} from '../../liveDiscoveryRanking.mjs';
+import {canAuthorizeMusicPilot} from '../../directAudioPilot.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -792,7 +793,7 @@ export async function POST(req) {
         identity: preview ? `preview-${uid}-${crypto.randomUUID()}` : uid, name: publicProfile?.display_name || publicProfile?.username || 'Usuario RIVYZA', ttl: '15m',
       });
       token.addGrant({ roomJoin: true, room: `rivyza-${room.id}`, canPublish: publish, canSubscribe: true, canPublishData: !preview, hidden: preview });
-      return json({ token: await token.toJwt(), serverUrl, publish, host: room.host_id === uid, hostId: room.host_id, moderator: mod, moderatorIds, requestStatus:guest?.status || null });
+      return json({ token: await token.toJwt(), serverUrl, publish, host: room.host_id === uid, hostId: room.host_id, moderator: mod, moderatorIds, requestStatus:guest?.status || null, musicPilot:canAuthorizeMusicPilot({uid,hostId:room.host_id,publish,preview}) });
     }
     return json({ error: 'Acción inválida' }, 400);
   } catch (e) { return json({ error: e.message || 'No se pudo procesar LIVE' }, 500); }
