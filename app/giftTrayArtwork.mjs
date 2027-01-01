@@ -43,3 +43,30 @@ const PORTRAIT_SCENE_ICONS=new Set([
   "Supernova_RIVYZA_Cinematica_icon_sin_bordes.png",
 ]);
 export const giftTraySceneAspect=icon=>SQUARE_SCENE_ICONS.has(icon)?'1 / 1':PORTRAIT_SCENE_ICONS.has(icon)?'4 / 5':null;
+
+// Square thumbnail crops use the reviewed subject's focal point.
+const SCENE_THUMBNAIL_POSITION=Object.freeze({
+  "Reloj_Tiempo_Impacto_icon_sin_bordes.png": 'center 45%',
+  "Pantera_Neon_Cinematica_icon_sin_bordes.png": 'center 56%',
+  "Flores_Universo_Cinematica_icon_sin_bordes.png": 'center 47%',
+  "Escorpion_Obsidiana_Espejo_icon_sin_bordes.png": 'center 49%',
+  "Panda_DJ_Futurista_icon_sin_bordes.png": 'center 48%',
+  "Tiburon_Colosal_icon_sin_bordes.png": 'center 49%',
+  "Grifo_Oro_Cinematica_icon_sin_bordes.png": 'center 47%',
+  "Angel_Celestial_icon_sin_bordes.png": 'center 42%',
+  "Montana_Rusa_Animal_icon_sin_bordes.png": 'center 56%',
+  "Astronauta_Cosmico_icon_sin_bordes.png": 'center 40%',
+  "Portal_Obsidiana_Cinematica_icon_sin_bordes.png": 'center 52%',
+  "Templo_Sol_Cinematica_icon_sin_bordes.png": 'center 47%',
+  "Jardin_Encantado_Cinematica_icon_sin_bordes.png": 'center 53%',
+  "Trono_de_Diamantes_Realista_icon.png": 'center 43%',
+  "Ciudad_Futurista_Cinematica_icon_sin_bordes.png": 'center 49%',
+  "Palacio_Celestial_Cinematica_icon_sin_bordes.png": 'center 49%',
+  "Coloso_Cristal_Realista_icon_sin_bordes.png": 'center 44%',
+  "Reino_de_Auroras_Realista_icon.png": 'center 54%',
+  "Orbita_Real_Realista_icon.png": 'center 47%',
+  "Portal_Infinito_Cinematica_icon_sin_bordes.png": 'center 48%',
+  "Eclipse_Imperial_Cinematica_icon_sin_bordes.png": 'center 44%',
+  "Supernova_RIVYZA_Cinematica_icon_sin_bordes.png": 'center 44%',
+});
+export const giftTrayScenePosition=icon=>Object.hasOwn(SCENE_THUMBNAIL_POSITION,icon)?SCENE_THUMBNAIL_POSITION[icon]:'center';
