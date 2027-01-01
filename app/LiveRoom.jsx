@@ -19,9 +19,9 @@ import { LIVE_DEEPAR_EFFECTS } from './liveDeepAREffects';
 import LiveStickers from './LiveStickers';
 import LiveParticipation from './LiveParticipation';
 import LiveVoiceEffects from './LiveVoiceEffects';
-import {isMusicPilotOwner,useDirectMixedCapture,DIRECT_MIX_CAPTURE,DIRECT_MIX_BITRATE,inspectDirectMixedCapture} from './directAudioPilot.mjs';
+import {isMusicPilotOwner,useDirectMixedCapture,directAudioMode,directCaptureOptions,DIRECT_MIX_CAPTURE,CONVERSATION_MIX_CAPTURE,DIRECT_MIX_BITRATE,inspectDirectMixedCapture} from './directAudioPilot.mjs';
 import {DirectAudioLobbyChoice,DirectAudioLiveControl} from './DirectAudioPilotControl.jsx';
-import {makeAudioTrialRecord,readAudioTrialRecord,writeAudioTrialRecord,readMusicSenderStats} from './directAudioTrialDiagnostics.mjs';
+import {makeAudioTrialRecord,readAudioTrialRecord,writeAudioTrialRecord,readMusicSenderStats,accumulateMusicSenderStats,classifyMusicDeviceFailure} from './directAudioTrialDiagnostics.mjs';
 import { createPortal } from 'react-dom';
 import { LiveKitRoom, RoomAudioRenderer, VideoTrack, useTracks, useLocalParticipant, useParticipants, useRoomContext } from '@livekit/components-react';
 import { Track, RoomEvent, DisconnectReason, Room } from 'livekit-client';
@@ -85,6 +85,7 @@ const LIVE_AUDIO_ROOM_OPTIONS = {
 };
 
 const LIVE_DIRECT_AUDIO_ROOM_OPTIONS = {...LIVE_AUDIO_ROOM_OPTIONS,audioCaptureDefaults:DIRECT_MIX_CAPTURE,publishDefaults:{...LIVE_AUDIO_ROOM_OPTIONS.publishDefaults,audioPreset:{maxBitrate:DIRECT_MIX_BITRATE}}};
+const LIVE_CONVERSATION_AUDIO_ROOM_OPTIONS = {...LIVE_DIRECT_AUDIO_ROOM_OPTIONS,audioCaptureDefaults:CONVERSATION_MIX_CAPTURE};
 
 const liveSlotMemory = new Map();
 
@@ -101,19 +102,20 @@ function LaserOverlay({room}){
  },[room]);
  return createPortal(<iframe ref={frame} title="RIVYZA Laser" onLoad={()=>{ready.current=true;for(const d of pending.current.splice(0))frame.current?.contentWindow?.postMessage(d,location.origin);}} src="/rivyza-laser.html?obs=1" style={{position:'fixed',top:'35%',left:'50%',transform:'translate(-50%,-50%)',width:'min(90vw,480px)',aspectRatio:'900/760',border:0,background:'transparent',pointerEvents:'none',zIndex:2147481902}}/>,document.body);
 }
-function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onModerate, onStop, onLeaveCamera, onLeaveLive, onError, onViewProfile, onBlocked, blockedUsers, onUnblock, onRequest, onRefreshBlocked, requests, requestsOpen, setRequestsOpen, onRequestDecision, requestNames, requestStatus, supabase, onCancelRequest, lang, user, liveRoomId, welcomeMessage, welcomeVisit, privateVisitId, confirmStop, setConfirmStop, musicPilot=false, directAudio=false, audioModeBusy=false, onChangeDirectAudio, lastAudioTrial, onDirectDiagnostic }) {
+function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onModerate, onStop, onLeaveCamera, onLeaveLive, onError, onViewProfile, onBlocked, blockedUsers, onUnblock, onRequest, onRefreshBlocked, requests, requestsOpen, setRequestsOpen, onRequestDecision, requestNames, requestStatus, supabase, onCancelRequest, lang, user, liveRoomId, welcomeMessage, welcomeVisit, privateVisitId, confirmStop, setConfirmStop, musicPilot=false, directAudio=false, directMode=null, audioModeBusy=false, onChangeDirectAudio, lastAudioTrial, onDirectDiagnostic }) {
   const tr = uiCopy(lang,translations.es,translations.en);
   const tracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: false }]);
   const participants = useParticipants();
   const room = useRoomContext();
-  const captureOptions=directAudio?DIRECT_MIX_CAPTURE:LIVE_AUDIO_CAPTURE;
+  const captureOptions=directAudio?directCaptureOptions(directMode):LIVE_AUDIO_CAPTURE;
   const [directCaptureCheck,setDirectCaptureCheck]=useState(null);
   const directChangeRef=useRef(onChangeDirectAudio),directRejectedRef=useRef(false);directChangeRef.current=onChangeDirectAudio;
   const diagnosticRef=useRef(onDirectDiagnostic);diagnosticRef.current=onDirectDiagnostic;
   // Report the real device input (the SDK mediaStreamTrack might be a processed destination).
   // No audio samples, IDs or device names are captured or reported.
   useEffect(() => {
-    let retryTimer=null,alive=true,sampling=false;
+    let retryTimer=null,alive=true,sampling=false,lastCaptureFingerprint='',samplerState=null,lastPoll=-Infinity;
+    const started=performance.now();
     const returnToNormal=(reason,code)=>{
       if(!alive||directRejectedRef.current)return;
       directRejectedRef.current=true;
@@ -123,8 +125,9 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       void room.localParticipant.setMicrophoneEnabled(false).catch(()=>{}).finally(()=>{if(alive)directChangeRef.current?.(false,why,code||'capture-error');});
     };
     const check=(publication,final=false)=>{
-      if(!alive||publication?.source!==Track.Source.Microphone)return;
-      const inspected=inspectDirectMixedCapture(publication);
+      if(!alive||directRejectedRef.current||publication?.source!==Track.Source.Microphone)return;
+      const inspected=inspectDirectMixedCapture(publication,directMode);
+      lastCaptureFingerprint=JSON.stringify(inspected);
       const settings=inspected.settings;
       console.info('[RIVYZA audio] capture', {
         sampleRate:settings.sampleRate, channelCount:settings.channelCount,
@@ -141,20 +144,30 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
     };
     const report=publication=>check(publication);
     const refresh = () => report(room.localParticipant.getTrackPublication(Track.Source.Microphone));
-    const suspendTrial=()=>{if(directAudio){setDirectCaptureCheck({status:'pending',settings:{}});void room.localParticipant.setMicrophoneEnabled(false).catch(()=>{});}};
+    const suspendTrial=()=>{if(directAudio){diagnosticRef.current?.({issueSource:'transport-reconnect'});setDirectCaptureCheck({status:'pending',settings:{}});void room.localParticipant.setMicrophoneEnabled(false).catch(()=>{});}};
     const resumed=()=>{if(directAudio)returnToNormal(uiText(lang,"Conexión recuperada. La prueba directa se desactivó por seguridad.","Connection recovered. The direct test was disabled for safety."),'reconnect');else refresh();};
     // Sample only the opted-in owner's outbound RTP summary; never audio samples,
     // raw stats, stream IDs, IP addresses or device labels. Local record only.
     const sampleStats=async()=>{
       if(!directAudio||!musicPilot||!alive||directRejectedRef.current||sampling)return;
-      const track=room.localParticipant.getTrackPublication(Track.Source.Microphone)?.track;
-      if(!track)return;sampling=true;
+      const elapsed=performance.now()-started;
+      if(elapsed>12000&&elapsed-lastPoll<2900)return;
+      const publication=room.localParticipant.getTrackPublication(Track.Source.Microphone),track=publication?.track;
+      if(!track)return;sampling=true;lastPoll=elapsed;
       try{
+        const fingerprint=JSON.stringify(inspectDirectMixedCapture(publication,directMode));
+        if(fingerprint!==lastCaptureFingerprint)check(publication);
         const report=await track.getRTCStatsReport?.();
-        if(alive&&!directRejectedRef.current){const stats=readMusicSenderStats(track,report);if(Object.keys(stats).length)diagnosticRef.current?.(stats);}
+        if(alive&&!directRejectedRef.current){
+          const stats=readMusicSenderStats(track,report);
+          if(Object.keys(stats).length){
+            const result=accumulateMusicSenderStats(samplerState,stats,Math.round(elapsed),!track.isMuted&&track.mediaStreamTrack?.enabled!==false);
+            samplerState=result.state;diagnosticRef.current?.(result.patch);
+          }
+        }
       }catch{}finally{sampling=false;}
     };
-    const statsTimer=directAudio&&musicPilot?setInterval(sampleStats,3000):null;
+    const statsTimer=directAudio&&musicPilot?setInterval(sampleStats,1000):null;
     room.on(RoomEvent.LocalTrackPublished, report);
     room.on(RoomEvent.Reconnecting, suspendTrial);
     room.on(RoomEvent.Reconnected, resumed);
@@ -165,7 +178,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       room.off(RoomEvent.Reconnecting, suspendTrial);
       room.off(RoomEvent.Reconnected, resumed);
     };
-  }, [room,directAudio,musicPilot,lang]);
+  }, [room,directAudio,directMode,musicPilot,lang]);
 
   const [officialWarning,setOfficialWarning]=useState(null);
   useEffect(()=>{
@@ -2602,7 +2615,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       <div className="rivyza-options-heading"><strong>{tr.options} LIVE</strong><button type="button" aria-label={tr.close} onClick={()=>setDrawer(false)}>×</button></div><div className="rivyza-options-grid">
 {isHost && <div className="rivyza-camera-layout-picker"><span className="rivyza-camera-layout-label">{tr.slots}</span><div className="rivyza-camera-layout-grid" role="group" aria-label={tr.slots}>{[1,2,3,4,5,6,7,8,9,10].map(n=><button key={n} type="button" aria-pressed={(slots===14?9:slots===13?8:slots)===n} onClick={()=>broadcastLayout(positions,n===9?14:n===8?13:n)}>{n===5?'5 🎮':n}</button>)}</div></div>}
 {!directAudio&&<button type="button" onClick={()=>{setDrawer(false);setVoiceEffectsOpen(true);}}><span className="rivyza-option-symbol">♬</span> {uiText(lang,"Efectos de audio","Audio effects")}</button>}
-<DirectAudioLiveControl visible={musicPilot&&isHost&&publish} active={directAudio} busy={audioModeBusy} check={directCaptureCheck} mic={mic} lang={lang} lastTrial={lastAudioTrial} onChange={next=>{if(!next&&directAudio)void room.localParticipant.setMicrophoneEnabled(false).catch(()=>{});onChangeDirectAudio?.(next);}}/>
+<DirectAudioLiveControl visible={musicPilot&&isHost&&publish} active={directMode} busy={audioModeBusy} check={directCaptureCheck} mic={mic} lang={lang} lastTrial={lastAudioTrial} onChange={next=>{if(directAudio&&!directAudioMode(next)){void room.localParticipant.setMicrophoneEnabled(false).catch(()=>{}).finally(()=>onChangeDirectAudio?.(next));}else onChangeDirectAudio?.(next);}}/>
 <button type="button" onClick={()=>{setDrawer(false);setLiveParticipationOpen(true);}}><span className="rivyza-option-symbol">☷</span> {uiText(lang,"Encuestas · Preguntas","Polls · Q&A")}</button>
 {isHost&&<button type="button" onClick={()=>{setDrawer(false);setWarxTeams([[hostId],[]]);setWarxOpen(true);}}><img src="https://yxdwzsdyxejikekunojs.supabase.co/storage/v1/object/public/rivyza-warx/warx-icon.webp" alt="" style={{width:30,height:30,objectFit:'contain'}}/><span>{uiText(lang,"Batallas WARX","WARX Battles")}</span></button>}
 {(isHost || isModerator) && <button type="button" onClick={() => { setMoveMode(x => !x); setMoveTarget(null); setSelected(null); setDrawer(false); }}>
@@ -2752,6 +2765,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
   const [audioModeBusy,setAudioModeBusy]=useState(false);
   const audioModeLock=useRef(false);
   const directAudio=useDirectMixedCapture(session,directRequested);
+  const directMode=directAudio?directAudioMode(directRequested):null;
   const [lastAudioTrial,setLastAudioTrial]=useState(null),lastTrialRef=useRef(null);
   useEffect(()=>{
     let record=null;if(ownerMusicEligible){try{record=readAudioTrialRecord(window.localStorage);}catch{}}
@@ -2763,6 +2777,10 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
     lastTrialRef.current=record;setLastAudioTrial(record);
     try{writeAudioTrialRecord(window.localStorage,record);}catch{}
   },[ownerMusicEligible]);
+  // Ignore late stats/errors emitted by the old connection while switching profiles.
+  const saveProfileDiagnostic=useCallback(patch=>{
+    if(directMode&&lastTrialRef.current?.profile===directMode)saveAudioTrial(patch);
+  },[directMode,saveAudioTrial]);
   const clearAudioTrial=useCallback(()=>{
     if(!ownerMusicEligible)return;
     lastTrialRef.current=null;setLastAudioTrial(null);
@@ -2851,20 +2869,23 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
   // and recreate only the local connection to apply capture + publication defaults together.
   async function changeDirectAudio(next,reason='',diagnosticReason='manual') {
     if(!ownerMusicEligible||audioModeLock.current)return;
-    if(!roomId){setDirectRequested(next===true);return;}
-    if(!session?.host||!session?.publish||(next===true&&session.musicPilot!==true))return;
+    const mode=directAudioMode(next);
+    if(!roomId){setDirectRequested(mode||false);return;}
+    if(!session?.host||!session?.publish||(mode&&session.musicPilot!==true))return;
+    if(mode&&mode===directMode)return;
     audioModeLock.current=true;setAudioModeBusy(true);
-    if(next===true)saveAudioTrial({state:'requested'},true);else if(directAudio||directRequested)saveAudioTrial({state:'returned-normal',reason:diagnosticReason});
+    if(!mode&&(directAudio||directRequested))saveAudioTrial({state:'returned-normal',reason:diagnosticReason});
     try{
       const fresh=await api('token',{roomId});
-      if(next===true&&!useDirectMixedCapture(fresh,true))throw Error(uiText(lang,"Prueba de audio no autorizada.","Audio test not authorized."));
+      if(mode&&!useDirectMixedCapture(fresh,mode))throw Error(uiText(lang,"Prueba de audio no autorizada.","Audio test not authorized."));
+      if(mode)saveAudioTrial({state:'requested',profile:mode},true);
       setSession(previous=>({...fresh,joinEpoch:previous?.joinEpoch||0}));
-      setDirectRequested(next===true);
+      setDirectRequested(mode||false);
       setConnectionKey(value=>value+1);
       if(reason)setError(reason);
     }catch(e){
-      if(next===true)saveAudioTrial({state:'not-started',reason:'not-started'});
-      if(next!==true){
+      if(mode){if(directAudio)saveAudioTrial({issueSource:'room-or-publish'});else saveAudioTrial({state:'not-started',reason:'not-started',profile:mode},true);}
+      if(!mode){
         // Fail safe: restore normal capture even if the token refresh fails.
         setDirectRequested(false);setConnectionKey(value=>value+1);
       }
@@ -2904,7 +2925,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
   async function start() {
     if (busy) return;
     setBusy(true); setError('');
-    if(directRequested&&ownerMusicEligible)saveAudioTrial({state:'requested'},true);
+    if(directRequested&&ownerMusicEligible)saveAudioTrial({state:'requested',profile:directAudioMode(directRequested)||'music'},true);
     try {
       const result = await api('start', liveStartOptions(launchCategory,liveCategory));
       setRoomId(result.roomId);
@@ -3255,7 +3276,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
       <DirectAudioLobbyChoice visible={ownerMusicEligible} selected={directRequested} busy={busy||audioModeBusy} onChange={changeDirectAudio} lang={lang} lastTrial={lastAudioTrial} onClearTrial={clearAudioTrial}/>
       <button type="button" className="rivyza-live-start" disabled={busy} onClick={start}>{busy ? (uiText(lang,"Conectando…","Connecting…")) : djOnly?(uiText(lang,"🔴 Iniciar mi DJ LIVE","🔴 Start my DJ LIVE")):(uiText(lang,"🔴 Iniciar mi LIVE","🔴 Start my LIVE"))}</button>
     </section> : <section className="rivyza-live-stage" dir="ltr">
-      {session ? <LiveKitRoom key={`${roomId}-${session.joinEpoch||0}-${connectionKey}-${directAudio?"direct":"normal"}`} token={session.token} serverUrl={session.serverUrl}
+      {session ? <LiveKitRoom key={`${roomId}-${session.joinEpoch||0}-${connectionKey}-${directMode||"normal"}`} token={session.token} serverUrl={session.serverUrl}
         onConnected={()=>{if(session.host)void announceLiveStart(roomId);}}
         onDisconnected={async reason => {
           if (stoppingForRewards.current || reason === DisconnectReason.CLIENT_INITIATED) return;
@@ -3263,7 +3284,7 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
             exitToHome(); return;
           }
           if (session.host) {
-            if(directAudio){void changeDirectAudio(false,uiText(lang,"Se perdió la conexión. La prueba directa se desactivó por seguridad.","Connection lost. The direct test was disabled for safety."),'disconnect');return;}
+            if(directAudio){saveProfileDiagnostic({issueSource:'transport-disconnect'});void changeDirectAudio(false,uiText(lang,"Se perdió la conexión. La prueba directa se desactivó por seguridad.","Connection lost. The direct test was disabled for safety."),'disconnect');return;}
             setError((uiText(lang,"Se perdió la conexión. Tienes 3 minutos para volver a entrar.","Connection lost. You have 3 minutes to rejoin."))); return; }
           if (reason === DisconnectReason.DUPLICATE_IDENTITY) { exitToHome(); return; }
           try {
@@ -3271,8 +3292,8 @@ export default function LiveRoom({ supabase, user, onExit, onViewProfile, initia
             if (status.live === false) { exitToHome(); return; }
             await refreshSession(roomId); setConnectionKey(x=>x+1);
           } catch(e) { setError(e.message); setSession(null); }
-        }} connect={true} options={directAudio?LIVE_DIRECT_AUDIO_ROOM_OPTIONS:LIVE_AUDIO_ROOM_OPTIONS} audio={session.publish ? (directAudio?DIRECT_MIX_CAPTURE:LIVE_AUDIO_CAPTURE) : false} video={session.publish && session.host} onError={e => {if(directAudio)saveAudioTrial({state:'capture-error',reason:'capture-error'});setError(e.message);}}>
-        <CameraGrid musicPilot={session.musicPilot===true&&session.host===true&&session.publish===true} directAudio={directAudio} audioModeBusy={audioModeBusy} onChangeDirectAudio={changeDirectAudio} lastAudioTrial={lastAudioTrial} onDirectDiagnostic={saveAudioTrial} confirmStop={confirmStop} setConfirmStop={setConfirmStop} publish={session.publish} isHost={session.host} hostId={session.hostId} isModerator={session.moderator} moderatorIds={session.moderatorIds} onModerate={action} onStop={stopLive} onLeaveCamera={leaveCamera} onLeaveLive={leave} onError={setError} onViewProfile={onViewProfile} blockedUsers={blockedUsers} onUnblock={unblock} onRefreshBlocked={refreshBlocked} onRequest={()=>action("request")} requests={requests} requestsOpen={requestsOpen} setRequestsOpen={setRequestsOpen} onRequestDecision={(kind, guestId) => action(kind, {guestId})} requestNames={requestNames} requestStatus={requestStatus} supabase={supabase} onCancelRequest={()=>action('cancel_request')} lang={lang} user={user} liveRoomId={roomId} welcomeVisit={welcomeVisit} privateVisitId={privateVisitId} welcomeMessage={session.host && welcomeEnabled ? welcomeMessage : ""} />
+        }} connect={true} options={directMode==='conversation'?LIVE_CONVERSATION_AUDIO_ROOM_OPTIONS:directAudio?LIVE_DIRECT_AUDIO_ROOM_OPTIONS:LIVE_AUDIO_ROOM_OPTIONS} audio={session.publish ? (directAudio?directCaptureOptions(directMode):LIVE_AUDIO_CAPTURE) : false} video={session.publish && session.host} onMediaDeviceFailure={(failure,kind)=>{if(directAudio)saveProfileDiagnostic(classifyMusicDeviceFailure(kind,failure));}} onError={e => {if(directAudio)saveProfileDiagnostic({issueSource:'room-or-publish'});setError(e.message);}}>
+        <CameraGrid musicPilot={session.musicPilot===true&&session.host===true&&session.publish===true} directAudio={directAudio} directMode={directMode} audioModeBusy={audioModeBusy} onChangeDirectAudio={changeDirectAudio} lastAudioTrial={lastAudioTrial} onDirectDiagnostic={saveProfileDiagnostic} confirmStop={confirmStop} setConfirmStop={setConfirmStop} publish={session.publish} isHost={session.host} hostId={session.hostId} isModerator={session.moderator} moderatorIds={session.moderatorIds} onModerate={action} onStop={stopLive} onLeaveCamera={leaveCamera} onLeaveLive={leave} onError={setError} onViewProfile={onViewProfile} blockedUsers={blockedUsers} onUnblock={unblock} onRefreshBlocked={refreshBlocked} onRequest={()=>action("request")} requests={requests} requestsOpen={requestsOpen} setRequestsOpen={setRequestsOpen} onRequestDecision={(kind, guestId) => action(kind, {guestId})} requestNames={requestNames} requestStatus={requestStatus} supabase={supabase} onCancelRequest={()=>action('cancel_request')} lang={lang} user={user} liveRoomId={roomId} welcomeVisit={welcomeVisit} privateVisitId={privateVisitId} welcomeMessage={session.host && welcomeEnabled ? welcomeMessage : ""} />
       </LiveKitRoom> : <p>{uiText(lang,"Conectando cámaras…","Connecting cameras…")}</p>}
 
     </section>}

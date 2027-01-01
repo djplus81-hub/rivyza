@@ -5,15 +5,18 @@ export function isMusicPilotOwner(uid){return typeof uid==='string'&&uid===PLATF
 export function canAuthorizeMusicPilot({uid,hostId,publish,preview}={}){
   return isMusicPilotOwner(uid)&&uid===hostId&&publish===true&&preview!==true;
 }
+export function directAudioMode(selected){return selected===true||selected==='music'?'music':selected==='conversation'?'conversation':null;}
 export function useDirectMixedCapture(session,selected){
-  return selected===true&&session?.musicPilot===true&&session?.host===true&&session?.publish===true;
+  return directAudioMode(selected)!==null&&session?.musicPilot===true&&session?.host===true&&session?.publish===true;
 }
 export const DIRECT_MIX_CAPTURE=Object.freeze({
   sampleRate:48000,channelCount:2,echoCancellation:false,noiseSuppression:false,autoGainControl:false
 });
+export const CONVERSATION_MIX_CAPTURE=Object.freeze({...DIRECT_MIX_CAPTURE,echoCancellation:true});
+export function directCaptureOptions(mode){return directAudioMode(mode)==='conversation'?CONVERSATION_MIX_CAPTURE:DIRECT_MIX_CAPTURE;}
 export const DIRECT_MIX_BITRATE=256000;
 
-export function inspectDirectMixedCapture(publication){
+export function inspectDirectMixedCapture(publication,mode='music'){
   const track=publication?.track;
   if(!track)return {status:'pending',settings:{}};
   let s={};
@@ -26,9 +29,15 @@ export function inspectDirectMixedCapture(publication){
   let inputHint='unknown';try{const label=track.mediaStreamTrack?.label;if(!processor&&typeof label==='string'&&label.trim())inputHint=/r[øo]de|rodecaster/i.test(label)?'rode-label':'other-label';}catch{}
   const diagnostic={settings,processorActive:processor,inputHint};
   if(processor)return {status:'rejected',reason:'processor',...diagnostic};
-  for(const k of ['echoCancellation','noiseSuppression','autoGainControl'])
+  for(const k of ['noiseSuppression','autoGainControl'])
     if(settings[k]!==undefined&&settings[k]!==false)return {status:'rejected',reason:k,...diagnostic};
-  if(settings.echoCancellation!==false)return {status:'unverified',reason:'echoCancellation',...diagnostic};
-  const all=[settings.echoCancellation,settings.noiseSuppression,settings.autoGainControl].every(v=>v===false);
+  const expected=directAudioMode(mode)==='conversation';
+  const actual=settings.echoCancellation;
+  // AEC true or 'all' verifies the requested ON comparison. 'remote-only' is
+  // not a verified equivalent; never silently reinterpret unsupported constraints.
+  const confirmed=expected?(actual===true||actual==='all'):actual===false;
+  if(actual!==undefined&&!confirmed&&actual!=='remote-only')return {status:'rejected',reason:'echoCancellation',...diagnostic};
+  if(!confirmed)return {status:'unverified',reason:'echoCancellation',...diagnostic};
+  const all=settings.noiseSuppression===false&&settings.autoGainControl===false;
   return {status:all?'verified':'partial',...diagnostic};
 }

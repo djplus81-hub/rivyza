@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {makeAudioTrialRecord,readAudioTrialRecord,writeAudioTrialRecord,readMusicSenderStats} from '../app/directAudioTrialDiagnostics.mjs';
+import {makeAudioTrialRecord,readAudioTrialRecord,writeAudioTrialRecord,readMusicSenderStats,accumulateMusicSenderStats,classifyMusicDeviceFailure} from '../app/directAudioTrialDiagnostics.mjs';
 import {inspectDirectMixedCapture,DIRECT_MIX_BITRATE} from '../app/directAudioPilot.mjs';
 assert.equal(DIRECT_MIX_BITRATE,256000);
 let storageValue=null;const storage={getItem:()=>storageValue,setItem:(k,v)=>{storageValue=v},removeItem:()=>{storageValue=null}};
@@ -18,3 +18,21 @@ assert.equal(direct.inputHint,'rode-label');assert(!JSON.stringify(direct).inclu
 writeAudioTrialRecord(storage,null);assert.equal(readAudioTrialRecord(storage),null);
 console.log('HQ256 exact requested profile and anonymous persistent capture/fallback/RTP summary verified.');
 
+
+let q=makeAudioTrialRecord(null,{state:'requested',profile:'conversation'},200);
+q=makeAudioTrialRecord(q,classifyMusicDeviceFailure('audioinput','DeviceInUse'),300);
+q=makeAudioTrialRecord(q,{issueSource:'room-or-publish',rawError:'PRIVATE_TEXT'},400);
+assert.equal(q.issueSource,'audioinput');assert.equal(q.genericErrorAt,400);assert.equal(q.mediaFailure,'DeviceInUse');assert.equal(q.state,'capture-error');
+q=makeAudioTrialRecord(q,{state:'verified',settings:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}},500);assert.equal(q.state,'verified');assert.equal(q.issueSource,'audioinput');
+assert.equal(q.profile,'conversation');assert(!JSON.stringify(q).includes('PRIVATE'));
+assert.equal(classifyMusicDeviceFailure('videoinput','NotFound').state,undefined);
+q=makeAudioTrialRecord(q,classifyMusicDeviceFailure('videoinput','NotFound'),2000);assert.equal(q.state,'verified');assert.equal(q.issueSource,'videoinput');
+let v=accumulateMusicSenderStats(null,{packetsSent:10,bytesSent:3000,rtpTimestamp:1000,jitterMs:7,packetsLost:1},1000,true);
+assert.equal(v.patch.firstRtpMs,1000);
+v=accumulateMusicSenderStats(v.state,{packetsSent:40,bytesSent:35000,rtpTimestamp:2000,jitterMs:12,packetsLost:3},2000,true);
+assert.equal(v.patch.measuredKbps,256);assert.equal(v.patch.startupMinKbps,256);assert.equal(v.patch.startupPeakJitterMs,12);assert.equal(v.patch.startupPacketsLost,2);
+v=accumulateMusicSenderStats(v.state,{packetsSent:40,bytesSent:35000,rtpTimestamp:3000,jitterMs:14,packetsLost:3},3000,true);assert.equal(v.patch.stallIntervals,1);assert.equal(v.patch.startupMinKbps,0);
+v=accumulateMusicSenderStats(v.state,{packetsSent:40,bytesSent:35000,rtpTimestamp:4000},4000,false);assert.equal(v.patch.stallIntervals,1);
+v=accumulateMusicSenderStats(v.state,{packetsSent:1,bytesSent:200,rtpTimestamp:5000,packetsLost:0},5000,true);assert.equal(v.patch.measuredKbps,undefined);assert.equal(v.patch.stallIntervals,1);
+q=makeAudioTrialRecord(q,v.patch,3000);assert(!('bytesSent' in q));assert(!('rtpTimestamp' in q));
+console.log('Conversation profile, persistent device-specific errors, startup delta and reset/mute handling verified.');
