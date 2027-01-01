@@ -14,7 +14,11 @@ export const DIRECT_MIX_CAPTURE=Object.freeze({
 });
 export const CONVERSATION_MIX_CAPTURE=Object.freeze({...DIRECT_MIX_CAPTURE,echoCancellation:true});
 export function directCaptureOptions(mode){return directAudioMode(mode)==='conversation'?CONVERSATION_MIX_CAPTURE:DIRECT_MIX_CAPTURE;}
+// Historical music-only trial remains archived at 256 kb/s. The only
+// selectable private comparison (conversation) now requests 128 kb/s.
 export const DIRECT_MIX_BITRATE=256000;
+export const CONVERSATION_MIX_BITRATE=128000;
+export function directAudioBitrate(mode){return directAudioMode(mode)==='conversation'?CONVERSATION_MIX_BITRATE:DIRECT_MIX_BITRATE;}
 
 export function inspectDirectMixedCapture(publication,mode='music'){
   const track=publication?.track;

@@ -24,7 +24,8 @@ q=makeAudioTrialRecord(q,classifyMusicDeviceFailure('audioinput','DeviceInUse'),
 q=makeAudioTrialRecord(q,{issueSource:'room-or-publish',rawError:'PRIVATE_TEXT'},400);
 assert.equal(q.issueSource,'audioinput');assert.equal(q.genericErrorAt,400);assert.equal(q.mediaFailure,'DeviceInUse');assert.equal(q.state,'capture-error');
 q=makeAudioTrialRecord(q,{state:'verified',settings:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}},500);assert.equal(q.state,'verified');assert.equal(q.issueSource,'audioinput');
-assert.equal(q.profile,'conversation');assert(!JSON.stringify(q).includes('PRIVATE'));
+assert.equal(q.profile,'conversation');assert.equal(q.requestedKbps,128);
+const historic=makeAudioTrialRecord({version:1,profile:'conversation',requestedKbps:256,startedAt:100,updatedAt:200,state:'verified'},{},300);assert.equal(historic.requestedKbps,256);assert(!JSON.stringify(q).includes('PRIVATE'));
 assert.equal(classifyMusicDeviceFailure('videoinput','NotFound').state,undefined);
 q=makeAudioTrialRecord(q,classifyMusicDeviceFailure('videoinput','NotFound'),2000);assert.equal(q.state,'verified');assert.equal(q.issueSource,'videoinput');
 let v=accumulateMusicSenderStats(null,{packetsSent:10,bytesSent:3000,rtpTimestamp:1000,jitterMs:7,packetsLost:1},1000,true);

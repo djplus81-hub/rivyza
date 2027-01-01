@@ -1,3 +1,4 @@
+import {directAudioBitrate} from './directAudioPilot.mjs';
 // One anonymous diagnostic record, stored locally only on the owner's test device.
 // Never store raw device labels, track IDs, audio, IP addresses, or room/account IDs.
 const KEY='rivyza-private-audio-test-v1';
@@ -10,8 +11,11 @@ const mediaFailures=['PermissionDenied','NotFound','DeviceInUse','Other'];
 const fields=['sampleRate','channelCount','echoCancellation','noiseSuppression','autoGainControl'];
 function settings(value={}){return Object.fromEntries(fields.filter(k=>typeof value?.[k]==='boolean'||Number.isFinite(value?.[k])||(k==='echoCancellation'&&['all','remote-only'].includes(value?.[k]))).map(k=>[k,value[k]]));}
 export function makeAudioTrialRecord(previous,patch={},now=Date.now()){
-  const p=previous||{},next={version:1,startedAt:Number.isFinite(p.startedAt)?p.startedAt:now,updatedAt:now,state:states.includes(p.state)?p.state:'requested',requestedKbps:256,redRequested:true,profile:profiles.includes(p.profile)?p.profile:'music'};
+  const p=previous||{},next={version:1,startedAt:Number.isFinite(p.startedAt)?p.startedAt:now,updatedAt:now,state:states.includes(p.state)?p.state:'requested',requestedKbps:[128,256].includes(p.requestedKbps)?p.requestedKbps:256,redRequested:true,profile:profiles.includes(p.profile)?p.profile:'music'};
   if(profiles.includes(patch.profile))next.profile=patch.profile;
+  // Old stored conversation trials requested 256; retain that recorded value.
+  // New attempts use the current mode's requested bitrate, not measured RTP.
+  if(!previous||next.profile!==p.profile)next.requestedKbps=directAudioBitrate(next.profile)/1000;
   if(issueSources.includes(p.issueSource))next.issueSource=p.issueSource;
   if(mediaFailures.includes(p.mediaFailure))next.mediaFailure=p.mediaFailure;
   if(Number.isFinite(p.issueAt))next.issueAt=p.issueAt;

@@ -19,7 +19,7 @@ import { LIVE_DEEPAR_EFFECTS } from './liveDeepAREffects';
 import LiveStickers from './LiveStickers';
 import LiveParticipation from './LiveParticipation';
 import LiveVoiceEffects from './LiveVoiceEffects';
-import {isMusicPilotOwner,useDirectMixedCapture,directAudioMode,directCaptureOptions,DIRECT_MIX_CAPTURE,CONVERSATION_MIX_CAPTURE,DIRECT_MIX_BITRATE,inspectDirectMixedCapture} from './directAudioPilot.mjs';
+import {isMusicPilotOwner,useDirectMixedCapture,directAudioMode,directCaptureOptions,DIRECT_MIX_CAPTURE,CONVERSATION_MIX_CAPTURE,DIRECT_MIX_BITRATE,CONVERSATION_MIX_BITRATE,directAudioBitrate,inspectDirectMixedCapture} from './directAudioPilot.mjs';
 import {DirectAudioLobbyChoice} from './DirectAudioPilotControl.jsx';
 import LiveCreatorShell from './LiveCreatorShell.jsx';
 import {makeAudioTrialRecord,readAudioTrialRecord,writeAudioTrialRecord,readMusicSenderStats,accumulateMusicSenderStats,classifyMusicDeviceFailure} from './directAudioTrialDiagnostics.mjs';
@@ -86,7 +86,7 @@ const LIVE_AUDIO_ROOM_OPTIONS = {
 };
 
 const LIVE_DIRECT_AUDIO_ROOM_OPTIONS = {...LIVE_AUDIO_ROOM_OPTIONS,audioCaptureDefaults:DIRECT_MIX_CAPTURE,publishDefaults:{...LIVE_AUDIO_ROOM_OPTIONS.publishDefaults,audioPreset:{maxBitrate:DIRECT_MIX_BITRATE}}};
-const LIVE_CONVERSATION_AUDIO_ROOM_OPTIONS = {...LIVE_DIRECT_AUDIO_ROOM_OPTIONS,audioCaptureDefaults:CONVERSATION_MIX_CAPTURE};
+const LIVE_CONVERSATION_AUDIO_ROOM_OPTIONS = {...LIVE_DIRECT_AUDIO_ROOM_OPTIONS,audioCaptureDefaults:CONVERSATION_MIX_CAPTURE,publishDefaults:{...LIVE_DIRECT_AUDIO_ROOM_OPTIONS.publishDefaults,audioPreset:{maxBitrate:CONVERSATION_MIX_BITRATE}}};
 
 const liveSlotMemory = new Map();
 
@@ -132,7 +132,7 @@ function CameraGrid({ publish, isHost, hostId, isModerator, moderatorIds, onMode
       console.info('[RIVYZA audio] capture', {
         sampleRate:settings.sampleRate, channelCount:settings.channelCount,
         echoCancellation:settings.echoCancellation, noiseSuppression:settings.noiseSuppression, autoGainControl:settings.autoGainControl,
-        requestedMaxBitrate:directAudio?DIRECT_MIX_BITRATE:128000,
+        requestedMaxBitrate:directAudio?directAudioBitrate(directMode):128000,
       });
       if(!directAudio)return;
       diagnosticRef.current?.({state:inspected.status==='pending'?'requested':inspected.status,captureStatus:inspected.status,settings:inspected.settings,processorActive:inspected.processorActive,inputHint:inspected.inputHint,reason:inspected.reason});
