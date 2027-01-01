@@ -6,7 +6,7 @@ import {pilotOpacity} from './giftMediaPilot.mjs';
 import {createGiftAtlasRenderer} from './giftAtlasRenderer.mjs';
 import GiftPlaybackWatermark from './GiftPlaybackWatermark.jsx';
 
-// The four pilot clips are silent video-only media. The existing unlocked audio
+// Controlled premium clips are silent video-only media. The existing unlocked audio
 // engine remains the sole audio source. Fallback is permitted only before a
 // first displayed frame, so a gift and its sound cannot replay after starting.
 export default function PilotGiftPlayback({gift,visible,onDone,onPrepared,audioEngineRef,readyToPlay=true,pilot,fallback}){

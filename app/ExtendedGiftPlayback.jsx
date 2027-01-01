@@ -63,7 +63,7 @@ function LegacyExtendedGiftPlayback({gift,visible,onDone,onPrepared,audioEngineR
     <GiftPlaybackWatermark visible={visible&&needsWatermark&&markVisible}/></>;
 }
 
-// Keep every non-pilot gift on the unchanged one-shot WebP path.
+// Keep smaller gifts on the unchanged one-shot WebP path. Premium gifts may fall back to their original WebP before playback begins.
 export default function ExtendedGiftPlayback(props){
   const pilot=giftMediaPilot(props.gift.type);
   const fallback=<LegacyExtendedGiftPlayback {...props}/>;
