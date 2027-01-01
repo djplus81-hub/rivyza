@@ -2,10 +2,12 @@
 import {useEffect,useRef,useState} from 'react';
 import {extendedGift,giftSound} from './extendedLiveGifts.mjs';
 import GiftPlaybackWatermark from './GiftPlaybackWatermark.jsx';
+import PilotGiftPlayback from './PilotGiftPlayback.jsx';
+import {giftMediaPilot} from './giftMediaPilot.mjs';
 
 // Fetch the immutable gift bytes before announcing the event. A fresh object URL
 // restarts the animation, while a stable network URL reuses the browser's cache.
-export default function ExtendedGiftPlayback({gift,visible,onDone,onPrepared,audioEngineRef,readyToPlay=true}) {
+function LegacyExtendedGiftPlayback({gift,visible,onDone,onPrepared,audioEngineRef,readyToPlay=true}) {
   const meta=extendedGift(gift.type),key=gift.animationKey||gift.id;
   // Full-screen effects also include the transparent upper-half compositions.
   const needsWatermark=Boolean(meta.fullscreen||meta.type==='libertycertificate');
@@ -58,4 +60,11 @@ export default function ExtendedGiftPlayback({gift,visible,onDone,onPrepared,aud
     className={meta.fullscreen?'rivyza-premium-gift':undefined}
     style={{...style,visibility:visible?'visible':'hidden',pointerEvents:'none',zIndex:1050}}/>
     <GiftPlaybackWatermark visible={visible&&needsWatermark&&markVisible}/></>;
+}
+
+// Keep every non-pilot gift on the unchanged one-shot WebP path.
+export default function ExtendedGiftPlayback(props){
+  const pilot=giftMediaPilot(props.gift.type);
+  const fallback=<LegacyExtendedGiftPlayback {...props}/>;
+  return pilot?<PilotGiftPlayback {...props} pilot={pilot} fallback={fallback}/>:fallback;
 }
