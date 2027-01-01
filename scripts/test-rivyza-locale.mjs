@@ -51,7 +51,7 @@ test('staged catalogs are loaded only on demand and target copy, not user data',
  assert.equal(uiText('en','Editar perfil','Edit profile'),'Edit profile');
  for(const code of ['zh-Hans','he']){
   const first=loadLocaleCatalog(code);assert.equal(first,loadLocaleCatalog(code));
-  const loaded=await first;assert.equal(Object.keys(loaded).length,1643);
+  const loaded=await first;assert.equal(Object.keys(loaded).length,1722);
   assert.equal(uiText(code,'Editar perfil','Edit profile'),loaded['Edit profile']);
   assert.equal(uiCopy(code,{label:'Publicaciones ocultas'},{label:'Hidden posts'}).label,loaded['Hidden posts']);
   assert.equal(uiText(code,'Modo Amor y Amistad','Love & Friendship Mode'),loaded['Love & Friendship Mode']);
