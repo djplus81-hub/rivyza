@@ -6,6 +6,7 @@ import { cleanupAbsentHosts } from './cleanup-hosts';
 import { extendedGiftAction } from '../../extendedLiveGifts.mjs';
 import {validLiveCategory,rankActiveLives,visibleLiveHosts} from '../../liveDiscoveryRanking.mjs';
 import {canAuthorizeMusicPilot} from '../../directAudioPilot.mjs';
+import {CAPTAIN_GUEST_WARX,isCaptainGuestWarx,validateCaptainGuestInvite,validateWarxGuestRoster,warxRosterRooms,warxScoringTeams,deriveWarxBoostPlan,activateWarxBoost,battleGiftPoints} from '../../warxRoster.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -290,6 +291,36 @@ export async function GET(req) {
 }
 
 async function getWarxRoom(db,id){const {data,error}=await db.from('rivyza_live_rooms').select('id,host_id').eq('id',id).eq('status','live').maybeSingle();if(error)throw error;return data;}
+async function approvedWarxRoster(db,roomId,captain,teamSize,guestIds,otherIds=[]){
+  if(!Array.isArray(guestIds)||guestIds.length>2)return false;
+  if(!guestIds.length)return validateWarxGuestRoster({captain,teamSize,guestIds,allowedIds:[],otherIds});
+  const [approved,members]=await Promise.all([
+    db.from('rivyza_live_camera_requests').select('user_id').eq('room_id',roomId).eq('status','approved').in('user_id',guestIds),
+    roomService().listParticipants('rivyza-'+roomId)
+  ]);
+  if(approved.error)throw approved.error;
+  const publishing=new Set(members.filter(p=>p.permission?.canPublish).map(p=>p.identity));
+  const allowedIds=(approved.data||[]).map(p=>p.user_id).filter(id=>publishing.has(id));
+  return validateWarxGuestRoster({captain,teamSize,guestIds,allowedIds,otherIds});
+}
+async function warxRosterBlocked(db,captains,ids){
+  const [live,user]=await Promise.all([
+    db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',captains).in('user_id',ids),
+    db.from('rivyza_user_blocks').select('blocker_id,blocked_id').in('blocker_id',ids).in('blocked_id',ids)
+  ]);
+  if(live.error)throw live.error;if(user.error)throw user.error;
+  return Boolean(live.data?.length||user.data?.length);
+}
+async function publicWarxCaptains(db,captains){
+  // Cross-room battle video must not expose a private captain's LIVE to another audience.
+  const {data,error}=await db.from('rivyza_account_preferences').select('user_id,is_private').in('user_id',captains);
+  if(error)throw error;return !(data||[]).some(p=>p.is_private===true);
+}
+async function warxRosterNames(db,ids){
+  if(!ids.length)return {};
+  const {data,error}=await db.from('profiles').select('id,display_name,username').in('id',ids);if(error)throw error;
+  return Object.fromEntries((data||[]).map(p=>[p.id,p.display_name||p.username||'Host']));
+}
 export async function POST(req) {
   try {
     if (process.env.RIVYZA_LIVE_BETA_ENABLED !== 'true') return json({ error: 'LIVE aún está en preparación' }, 503);
@@ -304,35 +335,47 @@ export async function POST(req) {
       const table=()=>db.from('rivyza_warx_battles');
       if(input.command==='invite'){
         const teams=input.teams;
-        if(!Array.isArray(teams)||teams.length!==2||!teams.every(t=>Array.isArray(t)&&[1,2].includes(t.length))||teams[0].length!==teams[1].length)return json({error:'Invalid teams'},400);
-        const ids=teams.flat();
+        const guestFormat=input.format===CAPTAIN_GUEST_WARX;
+        const invitation=guestFormat?validateCaptainGuestInvite(input,uid):null;
+        if(guestFormat&&!invitation)return json({error:'Invalid captain or guest roster'},400);
+        if(!guestFormat&&(!Array.isArray(teams)||teams.length!==2||!teams.every(t=>Array.isArray(t)&&[1,2].includes(t.length))||teams[0].length!==teams[1].length))return json({error:'Invalid teams'},400);
+        const ids=guestFormat?invitation.captains:teams.flat();
         if(new Set(ids).size!==ids.length||!ids.includes(uid)||!ids.every(id=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id)))return json({error:'Invalid hosts'},400);
         const {data:rooms,error}=await db.from('rivyza_live_rooms').select('id,host_id').eq('status','live').in('host_id',ids);if(error)throw error;
         const roomIds=ids.map(id=>rooms.find(r=>r.host_id===id)?.id);
         if(roomIds.some(id=>!id)||!roomIds.includes(own.id))return json({error:'Host no longer live'},409);
-        const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',ids).in('user_id',ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
+        const captainRooms=Object.fromEntries(ids.map((id,i)=>[id,roomIds[i]]));
+        if(guestFormat){
+          if(!await publicWarxCaptains(db,ids))return json({error:'WARX requires public LIVE captains'},403);
+          if(!await approvedWarxRoster(db,own.id,uid,invitation.teamSize,invitation.guestIds,[ids[1]]))return json({error:'Select approved guests currently in your LIVE'},409);
+          if(await warxRosterBlocked(db,ids,teams.flat()))return json({error:'Battle unavailable'},403);
+        }else{
+          const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',ids).in('user_id',ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
+        }
         const {data:busy,error:ee}=await table().select('state').overlaps('host_ids',ids).gt('created_at',new Date(Date.now()-360000).toISOString());if(ee)throw ee;
         if(busy.some(r=>r.state.phase==='invite'&&r.state.deadline>Date.now()||r.state.phase==='running'&&r.state.end>Date.now()||['ready','countdown'].includes(r.state.phase)&&r.state.deadline>Date.now()))return json({error:'Host busy'},409);
-        const {data:people,error:pe}=await db.from('profiles').select('id,display_name,username').in('id',ids);if(pe)throw pe;
-        const id=crypto.randomUUID(),state={id,teams,rooms:Object.fromEntries(ids.map((id,i)=>[id,roomIds[i]])),names:Object.fromEntries((people||[]).map(p=>[p.id,p.display_name||p.username||'Host'])),accepted:[uid],phase:'invite',deadline:Date.now()+30000,scores:[0,0]};
-        const {error:ie}=await table().insert({id,creator_id:uid,room_ids:roomIds,host_ids:ids,state});if(ie)throw ie;return json({state});
+        const names=await warxRosterNames(db,guestFormat?teams.flat():ids);
+        const id=crypto.randomUUID(),state={id,teams,rooms:guestFormat?warxRosterRooms(teams,captainRooms):captainRooms,names,accepted:[uid],phase:'invite',deadline:Date.now()+30000,scores:[0,0]};
+        if(guestFormat)Object.assign(state,{format:CAPTAIN_GUEST_WARX,teamSize:invitation.teamSize,captains:ids,boostPlan:deriveWarxBoostPlan(id),boostWindow:null});
+        const {error:ie}=await table().insert({id,creator_id:uid,room_ids:roomIds,host_ids:ids,state});if(ie)throw ie;return json({state:guestFormat?{...state,serverNow:Date.now()}:state});
       }
       const {data:rows,error}=await table().select('*').contains('room_ids',[own.id]).order('created_at',{ascending:false}).limit(1);if(error)throw error;
       const b=rows?.[0];if(!b)return json({state:null});
-      const old=b.state;let state={...old};const now=Date.now();
+      const old=b.state;let state={...old};const now=Date.now();const guestFormat=isCaptainGuestWarx(old);
+      if(!b.host_ids.includes(uid))return json({error:'Host only'},403);
       if(old.phase==='invite'&&now>old.deadline)state.phase='cancelled';
       if(old.phase==='ready'&&now>old.deadline)state.phase='cancelled';
       if(old.phase==='countdown'&&now>=old.startAt){state.phase='running';state.end=old.startAt+300000;}
       if(old.phase==='running'){
         const start=old.end-300000;
-        const scores=await Promise.all(old.teams.map(async team=>{
+        const scores=await Promise.all(warxScoringTeams(old).map(async team=>{
           let total=0;
           for(const host of team){
             let offset=0;
             for(;;){
-              const {data:gifts,error:ge}=await db.from('rivyza_live_test_gifts').select('coins,event_id').eq('room_id',old.rooms?.[host]||b.room_ids[b.host_ids.indexOf(host)]).eq('recipient_id',host).gte('sent_at',new Date(start).toISOString()).lt('sent_at',new Date(Math.min(now,old.end)).toISOString()).order('event_id').range(offset,offset+499);
+              const {data:gifts,error:ge}=await db.from('rivyza_live_test_gifts').select('coins,event_id,sent_at').eq('room_id',old.rooms?.[host]||b.room_ids[b.host_ids.indexOf(host)]).eq('recipient_id',host).gte('sent_at',new Date(start).toISOString()).lt('sent_at',new Date(Math.min(now,old.end)).toISOString()).order('event_id').range(offset,offset+499);
               if(ge)throw ge;
-              total+=(gifts||[]).reduce((sum,g)=>sum+Number(g.coins||0),0);
+              total+=(gifts||[]).reduce((sum,g)=>sum+battleGiftPoints(g.coins,g.sent_at,guestFormat?old.boostWindow:null),0);
               if(!gifts||gifts.length<500)break;
               offset+=500;
             }
@@ -340,7 +383,7 @@ export async function POST(req) {
           return total;
         }));
         state.scores=scores;
-        const rankings=await Promise.all(old.teams.map(async team=>{
+        const rankings=await Promise.all(warxScoringTeams(old).map(async team=>{
           const totals=new Map();
           for(const host of team){
             for(let offset=0;;offset+=500){
@@ -359,24 +402,51 @@ export async function POST(req) {
       }
       if(input.command==='answer'&&input.id===b.id&&state.phase==='invite'){
         if(input.accept!==true)state.phase='cancelled';
-        else {state.accepted=[...new Set([...state.accepted,uid])];if(b.host_ids.every(id=>state.accepted.includes(id))){state.phase='ready';state.ready=[];state.deadline=now+120000;}}
+        else {
+          if(guestFormat&&!state.accepted.includes(uid)){
+            const side=state.captains.indexOf(uid);if(side<0)return json({error:'Captain only'},403);
+            const guests=input.guestIds||[],other=state.teams[1-side];
+            if(!await approvedWarxRoster(db,own.id,uid,state.teamSize,guests,other))return json({error:'Select approved guests currently in your LIVE'},409);
+            const next=state.teams.map((t,i)=>i===side?[uid,...guests]:t);
+            if(!await publicWarxCaptains(db,state.captains)||await warxRosterBlocked(db,state.captains,next.flat()))return json({error:'Battle unavailable'},403);
+            state.teams=next;state.rooms=warxRosterRooms(next,state.rooms);
+            state.names={...state.names,...await warxRosterNames(db,guests)};
+          }
+          state.accepted=[...new Set([...state.accepted,uid])];if(b.host_ids.every(id=>state.accepted.includes(id))){state.phase='ready';state.ready=[];state.deadline=now+120000;}
+        }
       }
       if(input.command==='ready'&&input.id===b.id&&state.phase==='ready'&&b.host_ids.includes(uid)){
+        if(guestFormat){
+          const side=state.captains.indexOf(uid);
+          if(side<0||!await approvedWarxRoster(db,own.id,uid,state.teamSize,state.teams[side].slice(1),state.teams[1-side]))return json({error:'WARX guests must still be in camera'},409);
+        }
         state.ready=[...new Set([...(state.ready||[]),uid])];
-        if(b.host_ids.every(id=>state.ready.includes(id))){state.phase='countdown';state.startAt=now+4000;state.deadline=state.startAt+300000;}
+        if(b.host_ids.every(id=>state.ready.includes(id))){
+          if(guestFormat){
+            const valid=await Promise.all(state.captains.map((id,i)=>approvedWarxRoster(db,state.rooms[id],id,state.teamSize,state.teams[i].slice(1),state.teams[1-i])));
+            if(valid.some(x=>!x)||!await publicWarxCaptains(db,state.captains)||await warxRosterBlocked(db,state.captains,state.teams.flat()))return json({error:'WARX roster changed; restart the invitation'},409);
+          }
+          state.phase='countdown';state.startAt=now+4000;state.deadline=state.startAt+300000;
+          if(guestFormat)state.boostWindow=activateWarxBoost(state.boostPlan,state.startAt);
+        }
       }
       if(input.command==='rematch'){
         if(input.id!==b.id||old.phase!=='done'||!b.host_ids.includes(uid))return json({error:'Battle not ready for rematch'},409);
         const {data:live,error:le}=await db.from('rivyza_live_rooms').select('id,host_id').eq('status','live').in('id',b.room_ids);if(le)throw le;
         if(!b.host_ids.every(id=>live?.some(r=>r.host_id===id&&r.id===old.rooms?.[id])))return json({error:'Opponent no longer live'},409);
         const {data:blocks,error:be}=await db.from('rivyza_live_blocks').select('host_id,user_id').in('host_id',b.host_ids).in('user_id',b.host_ids);if(be)throw be;if(blocks?.length)return json({error:'Battle unavailable'},403);
+        if(guestFormat){
+          const valid=await Promise.all(old.captains.map((id,i)=>approvedWarxRoster(db,old.rooms[id],id,old.teamSize,old.teams[i].slice(1),old.teams[1-i])));
+          if(valid.some(x=>!x)||!await publicWarxCaptains(db,old.captains)||await warxRosterBlocked(db,old.captains,old.teams.flat()))return json({error:'WARX roster changed; start a new invitation'},409);
+        }
         state={...old,phase:'ready',ready:[],deadline:now+120000,end:null,startAt:null,scores:[0,0],supporters:[[],[]]};
+        if(guestFormat){state.boostPlan=deriveWarxBoostPlan(crypto.randomUUID());state.boostWindow=null;}
       }
       if(input.command==='leave'&&input.id===b.id)state.phase='cancelled';
       if(JSON.stringify(state)!==JSON.stringify(old)){
         const {data:updated,error:ue}=await table().update(input.command==='rematch'?{state,created_at:new Date(now).toISOString()}:{state}).eq('id',b.id).eq('state',JSON.stringify(old)).select('state').maybeSingle();if(ue)throw ue;if(!updated)return json({error:'Retry battle action'},409);
       }
-      return json({state:state.phase==='cancelled'?null:state});
+      return json({state:state.phase==='cancelled'?null:guestFormat?{...state,serverNow:Date.now()}:state});
     }
     if (input.action === 'start') {
       const category=validLiveCategory(input.category);
@@ -779,6 +849,17 @@ export async function POST(req) {
         .select('status').eq('room_id', room.id).eq('user_id', uid).maybeSingle();
       if (error) throw error;
       const preview = input.preview === true;
+      if(input.warxId!==undefined){
+        // Link the read-only opponent preview to an active battle and a viewer already in its other LIVE.
+        if(!preview||typeof input.warxId!=='string'||typeof input.sourceRoomId!=='string'||input.sourceRoomId===room.id)return json({error:'Invalid WARX preview'},400);
+        const {data:b,error:bx}=await db.from('rivyza_warx_battles').select('state,room_ids').eq('id',input.warxId).maybeSingle();if(bx)throw bx;
+        if(!b||!isCaptainGuestWarx(b.state)||!['ready','countdown','running','done'].includes(b.state.phase)||!b.room_ids.includes(room.id)||!b.room_ids.includes(input.sourceRoomId))return json({error:'WARX preview unavailable'},403);
+        if(!await publicWarxCaptains(db,b.state.captains))return json({error:'WARX preview unavailable'},403);
+        const source=await getWarxRoom(db,input.sourceRoomId);if(!source)return json({error:'WARX preview unavailable'},403);
+        const members=await roomService().listParticipants('rivyza-'+source.id);
+        if(!members.some(p=>p.identity===uid))return json({error:'Join the linked LIVE first'},403);
+        if(await warxRosterBlocked(db,[room.host_id],[uid,room.host_id]))return json({error:'WARX preview unavailable'},403);
+      }
       const publish = !preview && (room.host_id === uid || guest?.status === 'approved');
       const { data: moderators, error: modError } = await db.from('rivyza_live_permanent_moderators').select('user_id').eq('host_id', room.host_id);
       if (modError) throw modError;
