@@ -1,4 +1,4 @@
-import {directAudioBitrate} from './directAudioPilot.mjs';
+import {directAudioBitrate,directCaptureOptions} from './directAudioPilot.mjs';
 // One anonymous diagnostic record, stored locally only on the owner's test device.
 // Never store raw device labels, track IDs, audio, IP addresses, or room/account IDs.
 const KEY='rivyza-private-audio-test-v1';
@@ -15,7 +15,13 @@ export function makeAudioTrialRecord(previous,patch={},now=Date.now()){
   if(profiles.includes(patch.profile))next.profile=patch.profile;
   // Old stored conversation trials requested 256; retain that recorded value.
   // New attempts use the current mode's requested bitrate, not measured RTP.
-  if(!previous||next.profile!==p.profile)next.requestedKbps=directAudioBitrate(next.profile)/1000;
+  if(!previous||next.profile!==p.profile){
+    next.requestedKbps=directAudioBitrate(next.profile)/1000;
+    next.requestedEchoCancellation=directCaptureOptions(next.profile).echoCancellation;
+  }else{
+    // Prior conversation records without this field were from the AEC ON comparison.
+    next.requestedEchoCancellation=typeof p.requestedEchoCancellation==='boolean'?p.requestedEchoCancellation:p.profile==='conversation';
+  }
   if(issueSources.includes(p.issueSource))next.issueSource=p.issueSource;
   if(mediaFailures.includes(p.mediaFailure))next.mediaFailure=p.mediaFailure;
   if(Number.isFinite(p.issueAt))next.issueAt=p.issueAt;

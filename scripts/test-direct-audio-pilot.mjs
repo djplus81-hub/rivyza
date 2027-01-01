@@ -10,7 +10,7 @@ assert(useDirectMixedCapture(session,true));assert(!useDirectMixedCapture(sessio
 assert.deepEqual(DIRECT_MIX_CAPTURE,{sampleRate:48000,channelCount:2,echoCancellation:false,noiseSuppression:false,autoGainControl:false});
 assert.equal(DIRECT_MIX_BITRATE,256000);assert.equal(CONVERSATION_MIX_BITRATE,128000);
 assert.equal(directAudioBitrate('music'),256000);assert.equal(directAudioBitrate('conversation'),128000);
-assert.deepEqual(CONVERSATION_MIX_CAPTURE,{...DIRECT_MIX_CAPTURE,echoCancellation:true});
+assert.deepEqual(CONVERSATION_MIX_CAPTURE,{...DIRECT_MIX_CAPTURE,echoCancellation:false});
 assert.equal(directCaptureOptions('conversation'),CONVERSATION_MIX_CAPTURE);
 assert.equal(directCaptureOptions('music'),DIRECT_MIX_CAPTURE);
 assert.equal(directAudioMode(false),null);assert.equal(directAudioMode('unknown'),null);
@@ -25,7 +25,14 @@ assert.equal(inspectDirectMixedCapture(pub({...s,noiseSuppression:undefined})).s
 assert.equal(inspectDirectMixedCapture(pub({...s,echoCancellation:undefined})).status,'unverified');
 for(const k of ['echoCancellation','noiseSuppression','autoGainControl'])assert.equal(inspectDirectMixedCapture(pub({...s,[k]:true})).status,'rejected');
 assert.equal(inspectDirectMixedCapture(pub(s,{})).reason,'processor');
-const conv={...s,echoCancellation:true};assert.equal(inspectDirectMixedCapture(pub(conv),'conversation').status,'verified');assert.equal(inspectDirectMixedCapture(pub({...conv,echoCancellation:'all'}),'conversation').status,'verified');assert.equal(inspectDirectMixedCapture(pub({...conv,noiseSuppression:undefined}),'conversation').status,'partial');assert.equal(inspectDirectMixedCapture(pub({...conv,echoCancellation:undefined}),'conversation').status,'unverified');assert.equal(inspectDirectMixedCapture(pub({...conv,echoCancellation:'remote-only'}),'conversation').status,'unverified');assert.equal(inspectDirectMixedCapture(pub(s),'conversation').status,'rejected');assert.equal(inspectDirectMixedCapture(pub({...conv,autoGainControl:true}),'conversation').status,'rejected');
+const conv={...s,echoCancellation:false};assert.equal(inspectDirectMixedCapture(pub(conv),'conversation').status,'verified');
+assert.equal(inspectDirectMixedCapture(pub({...conv,echoCancellation:true}),'conversation').status,'rejected');
+assert.equal(inspectDirectMixedCapture(pub({...conv,echoCancellation:'all'}),'conversation').status,'rejected');
+assert.equal(inspectDirectMixedCapture(pub({...conv,noiseSuppression:undefined}),'conversation').status,'partial');
+assert.equal(inspectDirectMixedCapture(pub({...conv,echoCancellation:undefined}),'conversation').status,'unverified');
+assert.equal(inspectDirectMixedCapture(pub({...conv,echoCancellation:'remote-only'}),'conversation').status,'unverified');
+assert.equal(inspectDirectMixedCapture(pub({...conv,autoGainControl:true}),'conversation').status,'rejected');
+
 const live=fs.readFileSync(new URL('../app/LiveRoom.jsx',import.meta.url),'utf8');
 const api=fs.readFileSync(new URL('../app/api/live/route.js',import.meta.url),'utf8');
 assert(live.includes('const [directRequested,setDirectRequested]=useState(false)'));

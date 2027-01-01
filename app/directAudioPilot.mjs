@@ -12,7 +12,9 @@ export function useDirectMixedCapture(session,selected){
 export const DIRECT_MIX_CAPTURE=Object.freeze({
   sampleRate:48000,channelCount:2,echoCancellation:false,noiseSuppression:false,autoGainControl:false
 });
-export const CONVERSATION_MIX_CAPTURE=Object.freeze({...DIRECT_MIX_CAPTURE,echoCancellation:true});
+// The owner-only checkbox now tests raw audio without echo cancellation at 128 kb/s.
+// The internal conversation mode key is retained for compatibility with stored diagnostics.
+export const CONVERSATION_MIX_CAPTURE=Object.freeze({...DIRECT_MIX_CAPTURE});
 export function directCaptureOptions(mode){return directAudioMode(mode)==='conversation'?CONVERSATION_MIX_CAPTURE:DIRECT_MIX_CAPTURE;}
 // Historical music-only trial remains archived at 256 kb/s. The only
 // selectable private comparison (conversation) now requests 128 kb/s.
@@ -35,10 +37,10 @@ export function inspectDirectMixedCapture(publication,mode='music'){
   if(processor)return {status:'rejected',reason:'processor',...diagnostic};
   for(const k of ['noiseSuppression','autoGainControl'])
     if(settings[k]!==undefined&&settings[k]!==false)return {status:'rejected',reason:k,...diagnostic};
-  const expected=directAudioMode(mode)==='conversation';
+  const expected=directCaptureOptions(mode).echoCancellation;
   const actual=settings.echoCancellation;
-  // AEC true or 'all' verifies the requested ON comparison. 'remote-only' is
-  // not a verified equivalent; never silently reinterpret unsupported constraints.
+  // Validate the actual requested capture setting. 'remote-only' does not
+  // confirm AEC is OFF; never silently reinterpret unsupported constraints.
   const confirmed=expected?(actual===true||actual==='all'):actual===false;
   if(actual!==undefined&&!confirmed&&actual!=='remote-only')return {status:'rejected',reason:'echoCancellation',...diagnostic};
   if(!confirmed)return {status:'unverified',reason:'echoCancellation',...diagnostic};
