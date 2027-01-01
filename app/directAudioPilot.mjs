@@ -11,7 +11,7 @@ export function useDirectMixedCapture(session,selected){
 export const DIRECT_MIX_CAPTURE=Object.freeze({
   sampleRate:48000,channelCount:2,echoCancellation:false,noiseSuppression:false,autoGainControl:false
 });
-export const DIRECT_MIX_BITRATE=192000;
+export const DIRECT_MIX_BITRATE=256000;
 
 export function inspectDirectMixedCapture(publication){
   const track=publication?.track;
@@ -23,11 +23,12 @@ export function inspectDirectMixedCapture(publication){
   }catch{}
   const settings=Object.fromEntries(['sampleRate','channelCount','echoCancellation','noiseSuppression','autoGainControl'].filter(k=>typeof s[k]==='number'||typeof s[k]==='boolean'||typeof s[k]==='string').map(k=>[k,s[k]]));
   let processor=false;try{processor=Boolean(track.getProcessor?.());}catch{}
-  if(processor)return {status:'rejected',reason:'processor',settings};
+  let inputHint='unknown';try{const label=track.mediaStreamTrack?.label;if(!processor&&typeof label==='string'&&label.trim())inputHint=/r[øo]de|rodecaster/i.test(label)?'rode-label':'other-label';}catch{}
+  const diagnostic={settings,processorActive:processor,inputHint};
+  if(processor)return {status:'rejected',reason:'processor',...diagnostic};
   for(const k of ['echoCancellation','noiseSuppression','autoGainControl'])
-    if(settings[k]!==undefined&&settings[k]!==false)return {status:'rejected',reason:k,settings};
-  if(settings.echoCancellation!==false)return {status:'unverified',reason:'echoCancellation',settings};
+    if(settings[k]!==undefined&&settings[k]!==false)return {status:'rejected',reason:k,...diagnostic};
+  if(settings.echoCancellation!==false)return {status:'unverified',reason:'echoCancellation',...diagnostic};
   const all=[settings.echoCancellation,settings.noiseSuppression,settings.autoGainControl].every(v=>v===false);
-  return {status:all?'verified':'partial',settings};
+  return {status:all?'verified':'partial',...diagnostic};
 }
-

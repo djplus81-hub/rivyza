@@ -8,7 +8,7 @@ for(const p of [{uid:'guest',hostId:OWNER,publish:true},{uid:'otherHost',hostId:
 const session={host:true,publish:true,musicPilot:true};
 assert(useDirectMixedCapture(session,true));assert(!useDirectMixedCapture(session,false));assert(!useDirectMixedCapture({...session,musicPilot:false},true));assert(!useDirectMixedCapture({...session,host:false},true));assert(!useDirectMixedCapture({...session,publish:false},true));
 assert.deepEqual(DIRECT_MIX_CAPTURE,{sampleRate:48000,channelCount:2,echoCancellation:false,noiseSuppression:false,autoGainControl:false});
-assert.equal(DIRECT_MIX_BITRATE,192000);
+assert.equal(DIRECT_MIX_BITRATE,256000);
 function pub(source,processor=null){return {track:{getSourceTrackSettings:()=>({...source,deviceId:'PRIVATE'}),mediaStreamTrack:{getSettings:()=>({echoCancellation:true,deviceId:'OTHER_PRIVATE'})},getProcessor:()=>processor}};}
 const s={sampleRate:48000,channelCount:2,echoCancellation:false,noiseSuppression:false,autoGainControl:false};
 const good=inspectDirectMixedCapture(pub(s));

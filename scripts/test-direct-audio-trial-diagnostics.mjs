@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {makeAudioTrialRecord,readAudioTrialRecord,writeAudioTrialRecord,readMusicSenderStats} from '../app/directAudioTrialDiagnostics.mjs';
+import {inspectDirectMixedCapture,DIRECT_MIX_BITRATE} from '../app/directAudioPilot.mjs';
+assert.equal(DIRECT_MIX_BITRATE,256000);
+let storageValue=null;const storage={getItem:()=>storageValue,setItem:(k,v)=>{storageValue=v},removeItem:()=>{storageValue=null}};
+let r=makeAudioTrialRecord(null,{state:'requested',roomId:'PRIVATE_ROOM'},1000);
+r=makeAudioTrialRecord(r,{state:'rejected',captureStatus:'rejected',reason:'echoCancellation',settings:{echoCancellation:true,sampleRate:48000,channelCount:1,deviceId:'PRIVATE_DEVICE'},inputHint:'rode-label',processorActive:false},2000);
+r=makeAudioTrialRecord(r,{state:'returned-normal',reason:'echoCancellation'},3000);
+assert.equal(r.state,'returned-normal');assert.equal(r.settings.echoCancellation,true);assert.equal(r.captureStatus,'rejected');assert(!JSON.stringify(r).includes('PRIVATE'));
+writeAudioTrialRecord(storage,r);const got=readAudioTrialRecord(storage,4000);
+assert.equal(got.reason,'echoCancellation');assert.equal(got.state,'returned-normal');assert.equal(got.requestedKbps,256);assert(!JSON.stringify(got).includes('PRIVATE'));
+assert.equal(readAudioTrialRecord(storage,3000+8*86400000),null);
+const report=new Map([['out',{type:'outbound-rtp',kind:'audio',packetsSent:100,codecId:'codec',remoteId:'remote',ip:'PRIVATE_IP'}],['remote',{packetsLost:3,jitter:.004}],['codec',{mimeType:'audio/opus',clockRate:48000,channels:2,sdpFmtpLine:'minptime=10;stereo=1;useinbandfec=1'}]]);
+const stats=readMusicSenderStats({currentBitrate:185000},report);assert.equal(stats.measuredKbps,185);assert.equal(stats.opusStereo,true);assert.equal(stats.packetsLost,3);assert.equal(stats.jitterMs,4);assert(!JSON.stringify(stats).includes('PRIVATE'));
+r=makeAudioTrialRecord(r,stats,5000);r=makeAudioTrialRecord(r,{measuredKbps:140},6000);assert.equal(r.peakKbps,185);assert.equal(r.measuredKbps,140);assert.equal(r.state,'returned-normal');
+const direct=inspectDirectMixedCapture({track:{getSourceTrackSettings:()=>({echoCancellation:false,noiseSuppression:false,autoGainControl:false}),mediaStreamTrack:{label:'RØDECaster PRIVATE DEVICE'},getProcessor:()=>null}});
+assert.equal(direct.inputHint,'rode-label');assert(!JSON.stringify(direct).includes('PRIVATE'));
+writeAudioTrialRecord(storage,null);assert.equal(readAudioTrialRecord(storage),null);
+console.log('HQ256 exact requested profile and anonymous persistent capture/fallback/RTP summary verified.');
+
