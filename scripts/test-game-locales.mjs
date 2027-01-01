@@ -59,3 +59,16 @@ test('gift display localization does not change price, ID or protocol names',asy
  }
  assert.equal(JSON.stringify(gift),before);assert.equal(gift.coins,2750);
 });
+
+test('LIVE ranking and DJ directory render nonempty active rooms in every locale',async()=>{
+ const Strip=board('LiveDiscoveryRanking.jsx','LiveRankingStrip'),Directory=board('LiveDiscoveryRanking.jsx','DjLiveDirectory');
+ const rooms=[{id:'room-fixture',host_id:'other-fixture',host_name:'QA LIVE',title:'Fixture LIVE',category:'dj',tap_taps:123,created_at:'2026-12-31T00:00:00Z'}];
+ for(const lang of ['es','en','zh-Hans','he']){
+  await loadLocaleCatalog(lang);
+  for(const Component of [Strip,Directory]){
+   const rendered=renderToStaticMarkup(React.createElement(Component,{rooms,viewer:'viewer-fixture',lang,onEnter:()=>{},onStartDj:()=>{}}));
+   assert.ok(rendered.includes('QA LIVE'),lang);
+   assert.ok(rendered.includes('123'),lang);
+  }
+ }
+});

@@ -1,5 +1,5 @@
 "use client";
-import {uiText} from "./rivyzaLocale.mjs";
+import {uiText,localeFormat} from "./rivyzaLocale.mjs";
 import {rankActiveLives,tapCount} from './liveDiscoveryRanking.mjs';
 const display=(v,lang)=>new Intl.NumberFormat(localeFormat(lang),{notation:'compact',maximumFractionDigits:1}).format(tapCount(v));
 function Portrait({room,size=36}){
