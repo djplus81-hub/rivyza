@@ -7,7 +7,7 @@ const manifest=json('./i18n-inventory.json'),keys=manifest.messages.map(m=>m.en)
 const catalog=Object.fromEntries(['zh-Hans','he'].map(l=>[l,json('../app/locales/'+l+'.json')]));
 test('catalogs cover the exact static UI inventory; four release languages',()=>{
  assert.equal(manifest.staged,true);
- assert.equal(new Set(keys).size,1643);
+ assert.equal(new Set(keys).size,1722);
  assert.equal(LANGUAGE_OPTIONS.filter(x=>x.enabled).length,4);
  for(const l of Object.keys(catalog)){
   assert.deepEqual(Object.keys(catalog[l]).sort(),keys.slice().sort());
