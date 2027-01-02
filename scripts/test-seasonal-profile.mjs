@@ -38,3 +38,10 @@ test('Love and Friendship reaches the media divider in owner and visitor profile
  const ownerTabs=s.indexOf('<section className="profile-content-section">',owner);
  assert.ok(owner>=0&&owner<ownerClub&&ownerClub<ownerTabs);
 });
+test('Love frame preserves flower shapes while extending the vine gaps',()=>{
+ const s=readFileSync(new URL('../app/page.js',import.meta.url),'utf8');
+ assert.match(s,/const LOVE_FRAME_BANDS=\[\[0,270,true\],\[270,400,true\],\[400,530,false\],\[530,655,true\],\[655,805,false\],\[805,900,true\],\[900,977,false\],\[977,1312,true\]\]/);
+ assert.match(s,/enabled&&season==="love"&&<RivyzaLoveFrame\/>/);
+ assert.match(s,/\.rv-love-frame\{position:absolute;inset:0;display:flex;flex-direction:column/);
+ assert.match(s,/\.rv-love-frame>span\{display:block;min-height:0;width:100%;background-image:url\("\/seasonal\/love-friendship\.webp\?v=2"\);background-repeat:no-repeat/);
+});
