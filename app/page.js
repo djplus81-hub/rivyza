@@ -198,6 +198,8 @@ function RivyzaChristmas({supabase,userId,own=false,lang}){
 .public-profile-shell:has(.rv-xmas-decor) .profile-content-tabs{top:calc(46px + env(safe-area-inset-top,0px))!important;}
 .rv-xmas-decor{position:absolute;top:0;left:0;width:100%;height:var(--rv-xmas-height,100%);pointer-events:none;overflow:hidden;z-index:1;border-radius:inherit;}
 .profile-hero:has(.rv-xmas-decor[data-season="love"]){padding-left:18px!important;padding-right:18px!important;padding-bottom:18px!important;}
+.profile-hero:has(.rv-xmas-decor[data-season="love"])>.rv-profile-fan-club{margin-top:5px!important;margin-bottom:5px!important;}
+.profile-hero:has(.rv-xmas-decor[data-season="love"])>.rv-profile-fan-club+.edit-profile-main-btn{margin-top:4px!important;}
 .profile-hero:has(.rv-xmas-decor[data-season="love"])::before{content:none;}
 .rv-love-frame{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;z-index:-1;pointer-events:none;background:#0c0949;}
 .rv-love-frame>span{display:block;min-height:0;width:100%;background-image:url("/seasonal/love-friendship.webp?v=2");background-repeat:no-repeat;}

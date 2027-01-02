@@ -56,7 +56,7 @@ export function FanClub({supabase,userId,creatorId,lang="es",blocked=false,priva
     }catch{setError(label(lang,"No se pudieron cambiar los avisos.","Could not change notifications."));}finally{setBusy(false);}
   }
   if(!loaded||blocked||(!own&&!club&&!member))return null;
-  return <section style={panelStyle} aria-label={label(lang,"Club de fans","Fan club")}>
+  return <section className="rv-profile-fan-club" style={panelStyle} aria-label={label(lang,"Club de fans","Fan club")}>
     <Heart size={17} color="#ff82c5" fill={member?"#ff82c5":"none"}/>
     <strong>{label(lang,"Club de fans","Fan club")}</strong>
     {own&&club&&<span style={{fontSize:12,color:"#d9cbff"}}><Users size={14} style={{verticalAlign:"middle"}}/> {count.toLocaleString(localeFormat(lang))} {label(lang,"miembros","members")}</span>}
