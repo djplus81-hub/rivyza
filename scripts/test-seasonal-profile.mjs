@@ -25,3 +25,16 @@ test('reuses member preference, frame boundary, decoration animation and opt-out
  assert.match(s,/if\(!season\)return null/);
  assert.match(s,/seasonalProfileTheme\(now\)/);
 });
+test('Love and Friendship reaches the media divider in owner and visitor profiles',()=>{
+ const s=readFileSync(new URL('../app/page.js',import.meta.url),'utf8');
+ assert.match(s,/const end=own&&season==="christmas"\?hero\.querySelector\("\[data-rv-christmas-end\]"\):null/);
+ assert.match(s,/height=end\?Math\.max\(0,end\.getBoundingClientRect\(\)\.bottom-bounds\.top\):bounds\.height/);
+ const visitor=s.indexOf('<RivyzaProfileAchievements lang={appLanguage} own={false} userId={viewedProfile.id}');
+ const club=s.indexOf('creatorId={viewedProfile?.id} lang={appLanguage}');
+ const tabs=s.indexOf('<section className="profile-content-section">',visitor);
+ assert.ok(visitor>=0&&visitor<club&&club<tabs);
+ const owner=s.indexOf('<RivyzaProfileAchievements lang={appLanguage} own={true} userId={user.id}');
+ const ownerClub=s.indexOf('creatorId={user?.id} lang={appLanguage}');
+ const ownerTabs=s.indexOf('<section className="profile-content-section">',owner);
+ assert.ok(owner>=0&&owner<ownerClub&&ownerClub<ownerTabs);
+});
