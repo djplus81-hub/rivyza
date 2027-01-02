@@ -45,3 +45,9 @@ test('Love frame preserves flower shapes while extending the vine gaps',()=>{
  assert.match(s,/\.rv-love-frame\{position:absolute;inset:0;display:flex;flex-direction:column/);
  assert.match(s,/\.rv-love-frame>span\{display:block;min-height:0;width:100%;background-image:url\("\/seasonal\/love-friendship\.webp\?v=2"\);background-repeat:no-repeat/);
 });
+test('Love profile uses the same horizontal and bottom spacing as normal profile',()=>{
+ const s=readFileSync(new URL('../app/page.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8');
+ assert.match(css,/\.profile-hero\{\s*padding:22px 18px 18px;/);
+ assert.match(s,/\.profile-hero:has\(\.rv-xmas-decor\[data-season="love"\]\)\{padding-left:18px!important;padding-right:18px!important;padding-bottom:18px!important;\}/);
+});
